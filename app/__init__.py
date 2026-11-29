@@ -60,6 +60,7 @@ def create_app():
     from app.audit_views import audit_views_bp
     from app.results_publication import results_publication_bp
     from app.reports import reports_bp
+    from app.account_management import account_management_bp
 
     # Register administrative database models.
     from app import admin_models
@@ -78,6 +79,7 @@ def create_app():
     app.register_blueprint(audit_views_bp)
     app.register_blueprint(results_publication_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(account_management_bp)
 
     # ==========================================
     # ERROR HANDLERS

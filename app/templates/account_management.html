@@ -1,0 +1,693 @@
+
+{% extends "base.html" %}
+
+{% block title %}Account Management | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+    .account-page {
+        max-width: 1450px;
+        margin: 0 auto;
+        padding: 28px 24px 60px;
+        color: #24352d;
+    }
+
+    .account-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .account-eyebrow {
+        color: #a68a45;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .account-header h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(27px, 4vw, 38px);
+        color: #123c2b;
+        margin: 0 0 8px;
+    }
+
+    .account-header p {
+        color: #718078;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .account-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border: 1px solid #dce5df;
+        border-radius: 8px;
+        color: #174b35;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        background: white;
+    }
+
+    .account-back:hover {
+        background: #f1f6f2;
+    }
+
+    .account-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .account-stat {
+        background: white;
+        border: 1px solid #e5ebe6;
+        border-radius: 12px;
+        padding: 19px;
+        box-shadow: 0 3px 12px rgba(20, 55, 38, 0.035);
+    }
+
+    .account-stat span {
+        display: block;
+        color: #77847c;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .account-stat strong {
+        display: block;
+        color: #174b35;
+        font-family: Georgia, serif;
+        font-size: 29px;
+    }
+
+    .account-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .account-panel {
+        background: white;
+        border: 1px solid #e5ebe6;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(20, 55, 38, 0.035);
+    }
+
+    .account-panel-header {
+        padding: 19px 21px;
+        border-bottom: 1px solid #edf0ed;
+    }
+
+    .account-panel-header h2 {
+        color: #174b35;
+        font-family: Georgia, serif;
+        font-size: 20px;
+        margin: 0 0 5px;
+    }
+
+    .account-panel-header p {
+        color: #839087;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .account-panel-body {
+        padding: 21px;
+    }
+
+    .account-form-group {
+        margin-bottom: 16px;
+    }
+
+    .account-form-group label {
+        display: block;
+        color: #43564b;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .account-form-group input,
+    .account-form-group select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 12px;
+        border: 1px solid #dce5df;
+        border-radius: 7px;
+        background: #fff;
+        color: #263a2f;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .account-form-group input:focus,
+    .account-form-group select:focus {
+        border-color: #28734d;
+        box-shadow: 0 0 0 3px rgba(40, 115, 77, 0.09);
+    }
+
+    .account-hint {
+        display: block;
+        color: #87938b;
+        font-size: 11px;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .account-primary-btn {
+        width: 100%;
+        border: none;
+        border-radius: 7px;
+        padding: 12px 16px;
+        background: #174b35;
+        color: white;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .account-primary-btn:hover {
+        background: #236744;
+    }
+
+    .account-filter {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 17px 20px;
+        border-bottom: 1px solid #edf0ed;
+    }
+
+    .account-filter select {
+        min-width: 190px;
+        padding: 9px 11px;
+        border: 1px solid #dce5df;
+        border-radius: 7px;
+        background: white;
+        color: #35483d;
+        font-size: 12px;
+    }
+
+    .account-filter button {
+        padding: 9px 15px;
+        background: #174b35;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .account-filter a {
+        color: #718078;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .account-table-wrap {
+        overflow-x: auto;
+    }
+
+    .account-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .account-table th {
+        background: #f7f9f7;
+        color: #78867d;
+        text-align: left;
+        padding: 13px 16px;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    .account-table td {
+        padding: 15px 16px;
+        border-top: 1px solid #edf0ed;
+        color: #43564b;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .account-name {
+        color: #174b35;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .account-email {
+        color: #87938b;
+        margin-top: 4px;
+        font-size: 11px;
+    }
+
+    .account-role {
+        display: inline-block;
+        padding: 5px 9px;
+        background: #edf4ef;
+        color: #245b3e;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .account-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .account-status.active {
+        background: #e7f5eb;
+        color: #267346;
+    }
+
+    .account-status.inactive {
+        background: #fbecec;
+        color: #a33d3d;
+    }
+
+    .account-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .account-action-btn {
+        display: inline-block;
+        padding: 7px 10px;
+        border: 1px solid #dce5df;
+        border-radius: 6px;
+        background: white;
+        color: #315943;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .account-action-btn:hover {
+        background: #f1f6f2;
+    }
+
+    .account-action-btn.danger {
+        color: #a33d3d;
+        border-color: #efdada;
+    }
+
+    .account-edit {
+        margin-top: 12px;
+        padding: 15px;
+        border: 1px solid #e5ebe6;
+        border-radius: 9px;
+        background: #fafcfb;
+    }
+
+    .account-edit summary {
+        color: #245b3e;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .account-edit form {
+        margin-top: 14px;
+    }
+
+    .account-empty {
+        padding: 40px 20px;
+        text-align: center;
+        color: #87938b;
+        font-size: 13px;
+    }
+
+    .account-security-note {
+        margin-top: 18px;
+        padding: 13px 15px;
+        background: #f8f6ef;
+        border-left: 3px solid #b49a54;
+        border-radius: 5px;
+        color: #756b50;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 1000px) {
+        .account-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .account-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .account-page {
+            padding: 20px 13px 40px;
+        }
+
+        .account-stats {
+            gap: 9px;
+        }
+
+        .account-stat {
+            padding: 14px;
+        }
+
+        .account-stat strong {
+            font-size: 24px;
+        }
+
+        .account-panel-body {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="account-page">
+
+    <div class="account-header">
+        <div>
+            <div class="account-eyebrow">A&A 2027 · Administration</div>
+            <h1>Account Management</h1>
+            <p>Create, update, and manage authorized system accounts and access.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}" class="account-back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- ACCOUNT COUNTS -->
+
+    <div class="account-stats">
+
+        <div class="account-stat">
+            <span>Master Tabulators</span>
+            <strong>{{ counts.get('master', 0) }}</strong>
+        </div>
+
+        <div class="account-stat">
+            <span>Content Managers</span>
+            <strong>{{ counts.get('content_manager', 0) }}</strong>
+        </div>
+
+        <div class="account-stat">
+            <span>Judges</span>
+            <strong>{{ counts.get('judge', 0) }}</strong>
+        </div>
+
+        <div class="account-stat">
+            <span>Event Heads</span>
+            <strong>{{ counts.get('event_head', 0) }}</strong>
+        </div>
+
+    </div>
+
+    <div class="account-layout">
+
+        <!-- CREATE ACCOUNT -->
+
+        <section class="account-panel">
+
+            <div class="account-panel-header">
+                <h2>Create New Account</h2>
+                <p>Register an authorized A&A 2027 system user.</p>
+            </div>
+
+            <div class="account-panel-body">
+
+                <form method="POST"
+                      action="{{ url_for('account_management.add_account') }}">
+
+                    <div class="account-form-group">
+                        <label for="new-name">Full Name</label>
+                        <input
+                            type="text"
+                            id="new-name"
+                            name="name"
+                            placeholder="Enter full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="account-form-group">
+                        <label for="new-email">Email Address</label>
+                        <input
+                            type="email"
+                            id="new-email"
+                            name="email"
+                            placeholder="Enter email address"
+                            required
+                        >
+                    </div>
+
+                    <div class="account-form-group">
+                        <label for="new-password">Temporary Password</label>
+                        <input
+                            type="password"
+                            id="new-password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="12"
+                            required
+                        >
+                        <span class="account-hint">
+                            Password must contain at least 12 characters.
+                        </span>
+                    </div>
+
+                    <div class="account-form-group">
+                        <label for="new-role">Account Role</label>
+                        <select id="new-role" name="role" required>
+                            <option value="">Select account role</option>
+                            {% for role_key, role_label in roles.items() %}
+                                <option value="{{ role_key }}">
+                                    {{ role_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="account-primary-btn">
+                        + Create Account
+                    </button>
+
+                </form>
+
+                <div class="account-security-note">
+                    <strong>Security Reminder</strong><br>
+                    Only create accounts for authorized personnel. Share
+                    temporary credentials privately and instruct users to
+                    keep their passwords confidential.
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ACCOUNT DIRECTORY -->
+
+        <section class="account-panel">
+
+            <div class="account-panel-header">
+                <h2>Account Directory</h2>
+                <p>View and manage all administrative and operational accounts.</p>
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('account_management.accounts') }}"
+                  class="account-filter">
+
+                <select name="role">
+                    <option value="">All Account Roles</option>
+
+                    {% for role_key, role_label in roles.items() %}
+                        <option value="{{ role_key }}"
+                            {% if selected_role == role_key %}selected{% endif %}>
+                            {{ role_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Filter</button>
+
+                <a href="{{ url_for('account_management.accounts') }}">
+                    Clear Filter
+                </a>
+
+            </form>
+
+            <div class="account-table-wrap">
+
+                <table class="account-table">
+
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+                            <td>
+                                <div class="account-name">
+                                    {{ user.name }}
+                                </div>
+                                <div class="account-email">
+                                    {{ user.email }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="account-role">
+                                    {{ roles.get(user.role, user.role|replace('_', ' ')|title) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="account-status active">
+                                        ACTIVE
+                                    </span>
+                                {% else %}
+                                    <span class="account-status inactive">
+                                        INACTIVE
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if user.created_at %}
+                                    {{ user.created_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="account-actions">
+
+                                    <form method="POST"
+                                          action="{{ url_for('account_management.toggle_account_status', user_id=user.id) }}"
+                                          onsubmit="return confirm('Are you sure you want to {{ 'deactivate' if user.is_active else 'activate' }} this account?');">
+
+                                        <button type="submit"
+                                                class="account-action-btn {% if user.is_active %}danger{% endif %}">
+                                            {{ 'Deactivate' if user.is_active else 'Activate' }}
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                                <details class="account-edit">
+                                    <summary>Edit Account Details</summary>
+
+                                    <form method="POST"
+                                          action="{{ url_for('account_management.edit_account', user_id=user.id) }}">
+
+                                        <div class="account-form-group">
+                                            <label>Full Name</label>
+                                            <input
+                                                type="text"
+                                                name="name"
+                                                value="{{ user.name }}"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="account-form-group">
+                                            <label>Email Address</label>
+                                            <input
+                                                type="email"
+                                                name="email"
+                                                value="{{ user.email }}"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="account-form-group">
+                                            <label>New Password</label>
+                                            <input
+                                                type="password"
+                                                name="password"
+                                                minlength="12"
+                                                placeholder="Leave blank to keep current password"
+                                            >
+                                            <span class="account-hint">
+                                                Leave blank if you do not want to change the password.
+                                                New passwords must contain at least 12 characters.
+                                            </span>
+                                        </div>
+
+                                        <button type="submit"
+                                                class="account-primary-btn">
+                                            Save Account Changes
+                                        </button>
+
+                                    </form>
+                                </details>
+
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                <div class="account-empty">
+                                    No accounts found for the selected filter.
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

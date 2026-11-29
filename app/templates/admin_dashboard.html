@@ -5,23 +5,6 @@
 
 {% block content %}
 
-<style>
-    .module-disabled {
-        opacity: .55;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-
-    .module-status {
-        display: inline-block;
-        margin-top: 10px;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: .8px;
-        color: #a88745;
-    }
-</style>
-
 <section class="admin-welcome">
     <div>
         <p class="eyebrow">LA SALLE UNIVERSITY · A&A 2027</p>
@@ -114,12 +97,14 @@
 
         <!-- MODULE 04 -->
 
-        <div class="admin-module module-disabled">
+        <a href="{{ url_for('account_management.accounts') }}"
+           class="admin-module">
+
             <span class="module-number">04</span>
             <h3>Account Management</h3>
-            <p>Manage system users, administrative roles, permissions, and account access.</p>
-            <span class="module-status">UNDER DEVELOPMENT</span>
-        </div>
+            <p>Create and manage system users, administrative roles, account details, and access status.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
 
         <!-- MODULE 05 -->
 
