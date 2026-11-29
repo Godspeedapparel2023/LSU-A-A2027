@@ -1,0 +1,403 @@
+
+{% extends "base.html" %}
+
+{% block title %}Candidate Evaluation | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="judge-page">
+    <div class="container">
+
+        <a href="{{ url_for('judge.dashboard') }}" class="back-link">
+            ← Back to Judge Dashboard
+        </a>
+
+        <header class="page-header">
+            <p class="eyebrow">A&A 2027 • JUDGE PORTAL</p>
+            <h1>{{ component.name }}</h1>
+            <p>
+                Select a candidate to open your individual evaluation sheet.
+            </p>
+        </header>
+
+        <div class="evaluation-summary">
+            <div>
+                <span class="summary-label">COMPETITION COMPONENT</span>
+                <strong>{{ component.name }}</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">ASSIGNED JUDGE</span>
+                <strong>{{ current_user.name }}</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">CANDIDATES</span>
+                <strong>{{ candidates|length }}</strong>
+            </div>
+        </div>
+
+        <div class="candidate-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">OFFICIAL EVALUATION</p>
+                    <h2>Candidate List</h2>
+                </div>
+            </div>
+
+            {% if candidates %}
+
+                <div class="candidate-table-wrapper">
+                    <table class="candidate-table">
+
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>College</th>
+                                <th>Division</th>
+                                <th>Evaluation Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for candidate in candidates %}
+
+                                {% set submission = submissions.get(candidate.id) %}
+
+                                {% if submission and submission.locked_at %}
+                                    {% set status = "locked" %}
+                                {% elif submission and submission.status == "submitted" %}
+                                    {% set status = "submitted" %}
+                                {% elif submission %}
+                                    {% set status = "draft" %}
+                                {% else %}
+                                    {% set status = "not_started" %}
+                                {% endif %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="candidate-identity">
+                                            <strong>{{ candidate.full_name }}</strong>
+                                            <span>
+                                                Candidate No.
+                                                {{ candidate.candidate_number or "—" }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>{{ candidate.college or "—" }}</td>
+
+                                    <td>
+                                        {{ candidate.division or "—" }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge status-{{ status }}">
+                                            {% if status == "locked" %}
+                                                Locked
+                                            {% elif status == "submitted" %}
+                                                Submitted
+                                            {% elif status == "draft" %}
+                                                Draft
+                                            {% else %}
+                                                Not Started
+                                            {% endif %}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if status == "locked" or status == "submitted" %}
+
+                                            <button
+                                                type="button"
+                                                class="action-button disabled-button"
+                                                disabled
+                                            >
+                                                Submitted
+                                            </button>
+
+                                        {% else %}
+
+                                            <a
+                                                href="{{ url_for(
+                                                    'judge.score_candidate',
+                                                    component_id=component.id,
+                                                    candidate_id=candidate.id
+                                                ) }}"
+                                                class="action-button"
+                                            >
+                                                {% if status == "draft" %}
+                                                    Continue Scoring
+                                                {% else %}
+                                                    Evaluate Candidate
+                                                {% endif %}
+                                            </a>
+
+                                        {% endif %}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Candidates Available</h3>
+                    <p>
+                        There are currently no active candidates available
+                        for this competition component.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="evaluation-notice">
+            <strong>Scoring Guidelines</strong>
+            <p>
+                Evaluate each candidate independently and ensure that all
+                scores are accurate before submitting. Submitted score
+                sheets cannot be modified through the Judge Portal.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<style>
+.judge-page {
+    padding: 45px 0 80px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 30px;
+    color: var(--forest, #092D22);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: var(--gold, #B99A45);
+}
+
+.page-header {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: var(--gold, #B99A45);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.page-header h1 {
+    font-family: "Cormorant Garamond", serif;
+    color: var(--forest, #092D22);
+    font-size: clamp(36px, 5vw, 54px);
+    margin-bottom: 8px;
+}
+
+.page-header > p:last-child {
+    color: #777;
+    font-size: 14px;
+}
+
+.evaluation-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 45px;
+}
+
+.evaluation-summary > div {
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.summary-label {
+    display: block;
+    color: #999;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 9px;
+}
+
+.evaluation-summary strong {
+    display: block;
+    color: var(--forest, #092D22);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-family: "Cormorant Garamond", serif;
+    color: var(--forest, #092D22);
+    font-size: 32px;
+    margin: 0;
+}
+
+.candidate-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 12px;
+}
+
+.candidate-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.candidate-table th {
+    background: #f7f5ef;
+    color: #777;
+    text-align: left;
+    padding: 16px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.candidate-table td {
+    padding: 18px 16px;
+    border-top: 1px solid #f0ede6;
+    color: #555;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.candidate-identity strong {
+    display: block;
+    color: var(--forest, #092D22);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.candidate-identity span {
+    color: #999;
+    font-size: 10px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status-not_started {
+    background: #f1f1f1;
+    color: #777;
+}
+
+.status-draft {
+    background: #fff3dc;
+    color: #986c1c;
+}
+
+.status-submitted {
+    background: #e8f3ec;
+    color: #176443;
+}
+
+.status-locked {
+    background: #e9edf2;
+    color: #44546a;
+}
+
+.action-button {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--forest, #092D22);
+    color: #fff;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background: #14543c;
+    color: #fff;
+}
+
+.disabled-button {
+    background: #e9edf2;
+    color: #687386;
+    cursor: not-allowed;
+}
+
+.empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #d8d2c4;
+    border-radius: 12px;
+}
+
+.empty-state h3 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 27px;
+    color: var(--forest, #092D22);
+}
+
+.empty-state p {
+    color: #777;
+    font-size: 13px;
+}
+
+.evaluation-notice {
+    margin-top: 35px;
+    padding: 20px 24px;
+    background: #f8f5ed;
+    border-left: 4px solid var(--gold, #B99A45);
+    border-radius: 5px;
+}
+
+.evaluation-notice strong {
+    color: var(--forest, #092D22);
+    font-size: 13px;
+}
+
+.evaluation-notice p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 7px 0 0;
+}
+
+@media (max-width: 700px) {
+    .evaluation-summary {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

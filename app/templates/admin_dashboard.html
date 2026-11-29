@@ -1,0 +1,182 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Executive Dashboard | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+    .module-disabled {
+        opacity: .55;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .module-status {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        color: #a88745;
+    }
+</style>
+
+<section class="admin-welcome">
+    <div>
+        <p class="eyebrow">LA SALLE UNIVERSITY · A&A 2027</p>
+        <h1>Executive Dashboard</h1>
+        <p>Central command center for pageant administration and system management.</p>
+    </div>
+
+    <div class="admin-welcome-mark">
+        <span>A&A</span>
+        <small>2027</small>
+    </div>
+</section>
+
+<section class="admin-stat-grid">
+
+    <article class="admin-stat">
+        <span>TOTAL CANDIDATES</span>
+        <strong>{{ stats.candidates }}</strong>
+        <small>{{ stats.published_candidates }} published profiles</small>
+    </article>
+
+    <article class="admin-stat">
+        <span>AMBASSADORS</span>
+        <strong>{{ stats.ambassadors }}</strong>
+        <small>Male division</small>
+    </article>
+
+    <article class="admin-stat">
+        <span>AMBASSADRESSES</span>
+        <strong>{{ stats.ambassadresses }}</strong>
+        <small>Female division</small>
+    </article>
+
+    <article class="admin-stat">
+        <span>TOTAL JUDGES</span>
+        <strong>{{ stats.judges }}</strong>
+        <small>{{ stats.active_judges }} active accounts</small>
+    </article>
+
+    <article class="admin-stat">
+        <span>COMPETITION COMPONENTS</span>
+        <strong>{{ stats.components }}</strong>
+        <small>Active components</small>
+    </article>
+
+    <article class="admin-stat">
+        <span>JUDGE ASSIGNMENTS</span>
+        <strong>{{ stats.assignments }}</strong>
+        <small>Current assignments</small>
+    </article>
+
+</section>
+
+<section class="admin-management">
+
+    <div class="admin-section-heading">
+        <p class="eyebrow">ADMINISTRATIVE CONTROL CENTER</p>
+        <h2>System Management</h2>
+        <p>Manage the operations and administrative functions of A&A 2027.</p>
+    </div>
+
+    <div class="admin-module-grid">
+
+        <!-- MODULE 01 -->
+
+        <a href="{{ url_for('content.candidates') }}" class="admin-module">
+            <span class="module-number">01</span>
+            <h3>Candidate Management</h3>
+            <p>Manage candidate information, college representation, photographs, biographies, and advocacy profiles.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 02 -->
+
+        <a href="{{ url_for('admin.judges') }}" class="admin-module">
+            <span class="module-number">02</span>
+            <h3>Judge Management</h3>
+            <p>Create and manage judge accounts, access status, and competition assignments.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 03 -->
+
+        <a href="{{ url_for('admin.competitions') }}" class="admin-module">
+            <span class="module-number">03</span>
+            <h3>Competition Management</h3>
+            <p>Configure Workshop and Final Night components, scoring criteria, percentages, and maximum scores.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 04 -->
+
+        <div class="admin-module module-disabled">
+            <span class="module-number">04</span>
+            <h3>Account Management</h3>
+            <p>Manage system users, administrative roles, permissions, and account access.</p>
+            <span class="module-status">UNDER DEVELOPMENT</span>
+        </div>
+
+        <!-- MODULE 05 -->
+
+        <a href="{{ url_for('configuration.pageant_configuration') }}"
+           class="admin-module">
+
+            <span class="module-number">05</span>
+            <h3>Pageant Configuration</h3>
+            <p>Manage event information, website content, branding, and general system settings.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 06 -->
+
+        <a href="{{ url_for('results_publication.results_publication_dashboard') }}"
+           class="admin-module">
+
+            <span class="module-number">06</span>
+            <h3>Results and Publication</h3>
+            <p>Review qualifying scores, final rankings, approval status, and official results publication.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 07 -->
+
+        <a href="{{ url_for('audit_views.audit_logs') }}"
+           class="admin-module">
+
+            <span class="module-number">07</span>
+            <h3>Audit Logs</h3>
+            <p>Review administrative activities, account changes, and important system actions.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+        <!-- MODULE 08 -->
+
+        <a href="{{ url_for('reports.system_reports') }}"
+           class="admin-module">
+
+            <span class="module-number">08</span>
+            <h3>System Reports</h3>
+            <p>View administrative summaries, candidate statistics, workshop attendance, and judging submissions.</p>
+            <span class="module-action">ACCESS MODULE →</span>
+        </a>
+
+    </div>
+
+</section>
+
+<section class="admin-note">
+    <p class="eyebrow">SUPER ADMINISTRATOR AUTHORITY</p>
+    <h3>One Platform. Complete Administrative Control.</h3>
+    <p>
+        The Super Administrator oversees the entire A&A 2027 platform.
+        Judging, scoring, and tabulation operations will remain under
+        their designated workspaces and permissions.
+    </p>
+</section>
+
+{% endblock %}

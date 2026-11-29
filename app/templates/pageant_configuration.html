@@ -1,0 +1,341 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pageant Configuration | A&A 2027{% endblock %}
+
+{% block content %}
+<style>
+    .configuration-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px 20px 60px;
+        color: #20352b;
+    }
+
+    .configuration-header {
+        margin-bottom: 28px;
+    }
+
+    .configuration-header .eyebrow {
+        color: #a88745;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .configuration-header h1 {
+        margin: 8px 0;
+        font-family: Georgia, serif;
+        font-size: clamp(28px, 4vw, 40px);
+        color: #173d2b;
+    }
+
+    .configuration-header p {
+        color: #748078;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .configuration-card {
+        background: #fff;
+        border: 1px solid #e7e9e3;
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(25, 50, 35, 0.04);
+    }
+
+    .configuration-card h2 {
+        font-family: Georgia, serif;
+        color: #214832;
+        font-size: 21px;
+        margin: 0 0 8px;
+    }
+
+    .configuration-card .section-description {
+        color: #7a857e;
+        font-size: 13px;
+        margin: 0 0 24px;
+        line-height: 1.5;
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .setting-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .setting-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .setting-field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #344c3c;
+    }
+
+    .setting-field input,
+    .setting-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #dfe5df;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-family: inherit;
+        font-size: 14px;
+        color: #263a2e;
+        background: #fcfdfb;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .setting-field input:focus,
+    .setting-field textarea:focus {
+        border-color: #557c60;
+        box-shadow: 0 0 0 3px rgba(85, 124, 96, .10);
+    }
+
+    .setting-field textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .setting-field small {
+        color: #89938c;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .configuration-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        border: none;
+        border-radius: 8px;
+        background: #1d4932;
+        color: white;
+        padding: 13px 22px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .btn-save:hover {
+        background: #28613f;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #dfe5df;
+        border-radius: 8px;
+        padding: 12px 18px;
+        color: #526359;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .btn-back:hover {
+        background: #f5f7f3;
+    }
+
+    @media (max-width: 700px) {
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .setting-field.full-width {
+            grid-column: auto;
+        }
+
+        .configuration-card {
+            padding: 20px;
+        }
+
+        .configuration-actions {
+            flex-direction: column-reverse;
+        }
+
+        .configuration-actions a,
+        .configuration-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="configuration-page">
+
+    <div class="configuration-header">
+        <div class="eyebrow">System Administration / Module 05</div>
+        <h1>Pageant Configuration</h1>
+        <p>
+            Manage the official information and public-facing details
+            of Ambassador and Ambassadress 2027.
+        </p>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('configuration.save_pageant_configuration') }}">
+
+        <div class="configuration-card">
+            <h2>General Information</h2>
+            <p class="section-description">
+                Official pageant identity and institutional information.
+            </p>
+
+            <div class="settings-grid">
+                {% for key in [
+                    'pageant_title',
+                    'academic_year',
+                    'university_name',
+                    'organizer_name'
+                ] %}
+                    {% set field = fields[key] %}
+                    {% set setting = setting_lookup.get(key) %}
+
+                    <div class="setting-field">
+                        <label for="{{ key }}">{{ field.label }}</label>
+                        <input
+                            type="text"
+                            id="{{ key }}"
+                            name="{{ key }}"
+                            value="{{ setting.setting_value if setting else field.default }}"
+                        >
+                        <small>{{ field.description }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="configuration-card">
+            <h2>Event Details</h2>
+            <p class="section-description">
+                Configure the official event schedule and venue.
+                Leave fields blank if details have not yet been finalized.
+            </p>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="event_date">Event Date</label>
+                    <input
+                        type="text"
+                        id="event_date"
+                        name="event_date"
+                        value="{{ setting_lookup.get('event_date').setting_value if setting_lookup.get('event_date') else fields['event_date'].default }}"
+                        placeholder="To be announced"
+                    >
+                    <small>{{ fields['event_date'].description }}</small>
+                </div>
+
+                <div class="setting-field">
+                    <label for="event_venue">Event Venue</label>
+                    <input
+                        type="text"
+                        id="event_venue"
+                        name="event_venue"
+                        value="{{ setting_lookup.get('event_venue').setting_value if setting_lookup.get('event_venue') else fields['event_venue'].default }}"
+                        placeholder="To be announced"
+                    >
+                    <small>{{ fields['event_venue'].description }}</small>
+                </div>
+
+                <div class="setting-field full-width">
+                    <label for="pageant_tagline">Pageant Tagline</label>
+                    <input
+                        type="text"
+                        id="pageant_tagline"
+                        name="pageant_tagline"
+                        value="{{ setting_lookup.get('pageant_tagline').setting_value if setting_lookup.get('pageant_tagline') else fields['pageant_tagline'].default }}"
+                    >
+                    <small>{{ fields['pageant_tagline'].description }}</small>
+                </div>
+
+                <div class="setting-field full-width">
+                    <label for="event_description">Event Description</label>
+                    <textarea
+                        id="event_description"
+                        name="event_description"
+                    >{{ setting_lookup.get('event_description').setting_value if setting_lookup.get('event_description') else fields['event_description'].default }}</textarea>
+                    <small>{{ fields['event_description'].description }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="configuration-card">
+            <h2>Contact Information</h2>
+            <p class="section-description">
+                Official contact details displayed to students and visitors.
+            </p>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="contact_email">Contact Email</label>
+                    <input
+                        type="email"
+                        id="contact_email"
+                        name="contact_email"
+                        value="{{ setting_lookup.get('contact_email').setting_value if setting_lookup.get('contact_email') else fields['contact_email'].default }}"
+                    >
+                    <small>{{ fields['contact_email'].description }}</small>
+                </div>
+
+                <div class="setting-field">
+                    <label for="contact_information">Additional Contact Information</label>
+                    <input
+                        type="text"
+                        id="contact_information"
+                        name="contact_information"
+                        value="{{ setting_lookup.get('contact_information').setting_value if setting_lookup.get('contact_information') else fields['contact_information'].default }}"
+                    >
+                    <small>{{ fields['contact_information'].description }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="configuration-card">
+            <h2>Website Information</h2>
+            <p class="section-description">
+                Customize the footer text shown on the website.
+            </p>
+
+            <div class="settings-grid">
+                <div class="setting-field full-width">
+                    <label for="website_footer">Website Footer</label>
+                    <input
+                        type="text"
+                        id="website_footer"
+                        name="website_footer"
+                        value="{{ setting_lookup.get('website_footer').setting_value if setting_lookup.get('website_footer') else fields['website_footer'].default }}"
+                    >
+                    <small>{{ fields['website_footer'].description }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="configuration-actions">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn-back">
+                Back to Dashboard
+            </a>
+
+            <button type="submit" class="btn-save">
+                Save Configuration
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,548 @@
+
+{% extends "base.html" %}
+
+{% block title %}Scoring Sheet | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="scoring-page">
+    <div class="container">
+
+        <a
+            href="{{ url_for(
+                'judge.component_candidates',
+                component_id=component.id
+            ) }}"
+            class="back-link"
+        >
+            ← Back to Candidate List
+        </a>
+
+        <header class="scoring-header">
+            <p class="eyebrow">A&A 2027 • OFFICIAL JUDGING SYSTEM</p>
+            <h1>Evaluation Sheet</h1>
+            <p>Enter your individual scores for the selected candidate.</p>
+        </header>
+
+        <div class="candidate-information">
+
+            <div>
+                <span class="info-label">CANDIDATE</span>
+                <h2>{{ candidate.full_name }}</h2>
+                <p>
+                    Candidate No. {{ candidate.candidate_number or "—" }}
+                </p>
+            </div>
+
+            <div class="candidate-details">
+                <div>
+                    <span class="info-label">COLLEGE</span>
+                    <strong>{{ candidate.college or "—" }}</strong>
+                </div>
+
+                <div>
+                    <span class="info-label">DIVISION</span>
+                    <strong>{{ candidate.division or "—" }}</strong>
+                </div>
+
+                <div>
+                    <span class="info-label">COMPONENT</span>
+                    <strong>{{ component.name }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <form
+            method="POST"
+            id="scoringForm"
+            onsubmit="return confirmSubmission(event)"
+        >
+
+            <div class="scoring-card">
+
+                <div class="scoring-card-header">
+                    <div>
+                        <p class="eyebrow">INDIVIDUAL ASSESSMENT</p>
+                        <h2>Scoring Criteria</h2>
+                        <p>
+                            Enter a score for every criterion using the
+                            maximum score indicated.
+                        </p>
+                    </div>
+
+                    <div class="judge-label">
+                        JUDGE
+                        <strong>{{ current_user.name }}</strong>
+                    </div>
+                </div>
+
+                <div class="criteria-list">
+
+                    {% for criterion in criteria %}
+
+                        <div class="criterion-row">
+
+                            <div class="criterion-information">
+                                <span class="criterion-number">
+                                    {{ "%02d"|format(loop.index) }}
+                                </span>
+
+                                <div>
+                                    <h3>{{ criterion.name }}</h3>
+
+                                    <p>
+                                        Maximum score:
+                                        <strong>{{ criterion.max_score }}</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="score-input-wrapper">
+
+                                <label for="criterion_{{ criterion.id }}">
+                                    YOUR SCORE
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="criterion_{{ criterion.id }}"
+                                    name="criterion_{{ criterion.id }}"
+                                    class="score-input"
+                                    min="0"
+                                    max="{{ criterion.max_score }}"
+                                    step="0.01"
+                                    value="{{ existing_scores.get(criterion.id, '') }}"
+                                    placeholder="0"
+                                    required
+                                    oninput="calculateTotal()"
+                                >
+
+                                <span>
+                                    / {{ criterion.max_score }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="score-total">
+                    <div>
+                        <span class="info-label">RAW TOTAL SCORE</span>
+                        <p>
+                            This is the sum of the entered criterion scores.
+                            It is not the final weighted component score.
+                        </p>
+                    </div>
+
+                    <div class="total-display">
+                        <strong id="totalScore">0.00</strong>
+                        <span>/ <span id="maximumTotal">0</span></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="submission-notice">
+                <strong>Before submitting</strong>
+                <p>
+                    Please review every score carefully. Once submitted,
+                    your evaluation sheet will no longer be editable
+                    through the Judge Portal.
+                </p>
+            </div>
+
+            <div class="scoring-actions">
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="save"
+                    class="save-button"
+                >
+                    Save as Draft
+                </button>
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="submit"
+                    class="submit-button"
+                >
+                    Submit Final Scores
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</section>
+
+<style>
+.scoring-page {
+    padding: 45px 0 80px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: var(--forest, #092D22);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--gold, #B99A45);
+}
+
+.scoring-header {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: var(--gold, #B99A45);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.scoring-header h1 {
+    color: var(--forest, #092D22);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(40px, 5vw, 56px);
+    margin-bottom: 8px;
+}
+
+.scoring-header > p:last-child {
+    color: #777;
+    font-size: 14px;
+}
+
+.candidate-information {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    background: var(--forest, #092D22);
+    color: #fff;
+    padding: 27px 30px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+}
+
+.info-label {
+    display: block;
+    color: var(--gold, #C6A66A);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.candidate-information h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 30px;
+    margin: 0 0 5px;
+}
+
+.candidate-information p {
+    color: #d7ded9;
+    font-size: 12px;
+    margin: 0;
+}
+
+.candidate-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.candidate-details strong {
+    display: block;
+    color: #fff;
+    font-size: 12px;
+}
+
+.scoring-card {
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.scoring-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 27px 30px;
+    border-bottom: 1px solid #eee9df;
+}
+
+.scoring-card-header h2 {
+    color: var(--forest, #092D22);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 30px;
+    margin: 0 0 5px;
+}
+
+.scoring-card-header p:last-child {
+    color: #888;
+    font-size: 12px;
+    margin: 0;
+}
+
+.judge-label {
+    color: #999;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: right;
+}
+
+.judge-label strong {
+    display: block;
+    color: var(--forest, #092D22);
+    font-size: 12px;
+    letter-spacing: 0;
+    margin-top: 6px;
+}
+
+.criterion-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 22px 30px;
+    border-bottom: 1px solid #f0ede6;
+}
+
+.criterion-information {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.criterion-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #f6f3eb;
+    color: var(--gold, #B99A45);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.criterion-information h3 {
+    color: var(--forest, #092D22);
+    font-size: 14px;
+    margin: 0 0 6px;
+}
+
+.criterion-information p {
+    color: #999;
+    font-size: 11px;
+    margin: 0;
+}
+
+.criterion-information p strong {
+    color: #666;
+}
+
+.score-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.score-input-wrapper label {
+    color: #999;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.score-input {
+    width: 100px;
+    padding: 11px;
+    border: 1px solid #ddd8cc;
+    border-radius: 7px;
+    outline: none;
+    color: var(--forest, #092D22);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.score-input:focus {
+    border-color: var(--gold, #B99A45);
+    box-shadow: 0 0 0 3px rgba(198, 166, 106, 0.12);
+}
+
+.score-input-wrapper > span {
+    color: #999;
+    font-size: 12px;
+}
+
+.score-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 30px;
+    background: #f8f6f0;
+}
+
+.score-total p {
+    color: #888;
+    font-size: 11px;
+    margin: 0;
+}
+
+.total-display {
+    color: var(--forest, #092D22);
+    white-space: nowrap;
+}
+
+.total-display strong {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 35px;
+}
+
+.total-display > span {
+    color: #999;
+    font-size: 13px;
+}
+
+.submission-notice {
+    margin-top: 25px;
+    padding: 20px 24px;
+    background: #f8f5ed;
+    border-left: 4px solid var(--gold, #B99A45);
+    border-radius: 5px;
+}
+
+.submission-notice strong {
+    color: var(--forest, #092D22);
+    font-size: 13px;
+}
+
+.submission-notice p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 7px 0 0;
+}
+
+.scoring-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.scoring-actions button {
+    padding: 13px 22px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.save-button {
+    background: #fff;
+    border: 1px solid var(--forest, #092D22);
+    color: var(--forest, #092D22);
+}
+
+.submit-button {
+    background: var(--forest, #092D22);
+    border: 1px solid var(--forest, #092D22);
+    color: #fff;
+}
+
+.save-button:hover {
+    background: #f5f3ec;
+}
+
+.submit-button:hover {
+    background: #14543c;
+}
+
+@media (max-width: 700px) {
+    .candidate-information,
+    .scoring-card-header,
+    .criterion-row,
+    .score-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .candidate-details {
+        gap: 18px;
+    }
+
+    .score-input-wrapper {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .scoring-actions {
+        flex-direction: column;
+    }
+
+    .scoring-actions button {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+function calculateTotal() {
+    const inputs = document.querySelectorAll(".score-input");
+
+    let total = 0;
+    let maximum = 0;
+
+    inputs.forEach(input => {
+        const max = parseFloat(input.max) || 0;
+        const score = parseFloat(input.value) || 0;
+
+        total += score;
+        maximum += max;
+    });
+
+    document.getElementById("totalScore").textContent =
+        total.toFixed(2);
+
+    document.getElementById("maximumTotal").textContent =
+        maximum.toFixed(2);
+}
+
+function confirmSubmission(event) {
+    const submitter = event.submitter;
+
+    if (submitter && submitter.value === "submit") {
+        return confirm(
+            "Are you sure you want to submit your final scores? You will not be able to edit this evaluation afterward."
+        );
+    }
+
+    return true;
+}
+
+document.addEventListener("DOMContentLoaded", calculateTotal);
+</script>
+
+{% endblock %}

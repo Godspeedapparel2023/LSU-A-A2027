@@ -1,0 +1,489 @@
+
+{% extends "base.html" %}
+
+{% block title %}Master Tabulator | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="master-page">
+    <div class="container">
+
+        <header class="master-header">
+            <div>
+                <p class="eyebrow">A&A 2027 • OFFICIAL TABULATION SYSTEM</p>
+                <h1>Master Tabulator</h1>
+                <p>
+                    Centralized monitoring and management of competition
+                    evaluations and judging progress.
+                </p>
+            </div>
+
+            <div class="master-role">
+                <span>AUTHORIZED ACCESS</span>
+                <strong>{{ current_user.name }}</strong>
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>ACTIVE JUDGES</span>
+                <strong>{{ total_judges }}</strong>
+                <p>Registered judge accounts</p>
+            </article>
+
+            <article class="stat-card">
+                <span>ACTIVE COMPONENTS</span>
+                <strong>{{ total_components }}</strong>
+                <p>Workshop and Final Night</p>
+            </article>
+
+            <article class="stat-card">
+                <span>SUBMITTED SHEETS</span>
+                <strong>{{ total_submissions }}</strong>
+                <p>Completed evaluations</p>
+            </article>
+
+            <article class="stat-card">
+                <span>DRAFT SHEETS</span>
+                <strong>{{ total_drafts }}</strong>
+                <p>Pending judge submissions</p>
+            </article>
+
+            <article class="stat-card">
+                <span>LOCKED SHEETS</span>
+                <strong>{{ locked_submissions }}</strong>
+                <p>Restricted from further editing</p>
+            </article>
+
+            <article class="stat-card">
+                <span>JUDGE ASSIGNMENTS</span>
+                <strong>{{ total_assignments }}</strong>
+                <p>Component assignments</p>
+            </article>
+
+        </section>
+
+
+        <!-- TABULATION WORKSPACE -->
+
+        <section class="master-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SYSTEM MANAGEMENT</p>
+                    <h2>Tabulation Workspace</h2>
+                    <p>Access the major tabulation functions.</p>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+
+                <a href="{{ url_for('admin.scoring') }}"
+                   class="workspace-card">
+
+                    <span class="workspace-number">01</span>
+                    <h3>Score Review</h3>
+                    <p>
+                        Review submitted score sheets and inspect
+                        individual criterion scores.
+                    </p>
+                    <span class="workspace-link">Open Score Review →</span>
+                </a>
+
+
+                <a href="{{ url_for('admin.judges') }}"
+                   class="workspace-card">
+
+                    <span class="workspace-number">02</span>
+                    <h3>Judge Management</h3>
+                    <p>
+                        View judge accounts, assignments, and
+                        evaluation responsibilities.
+                    </p>
+                    <span class="workspace-link">Manage Judges →</span>
+                </a>
+
+
+                <a href="{{ url_for('admin.competitions') }}"
+                   class="workspace-card">
+
+                    <span class="workspace-number">03</span>
+                    <h3>Competition Components</h3>
+                    <p>
+                        Review competition components and their
+                        corresponding scoring criteria.
+                    </p>
+                    <span class="workspace-link">Manage Components →</span>
+                </a>
+
+
+                <a href="{{ url_for('main.workshop_attendance') }}"
+                   class="workspace-card attendance-card">
+
+                    <span class="workspace-number">04</span>
+                    <h3>Workshop Attendance</h3>
+                    <p>
+                        Monitor and manage candidate attendance
+                        records for Workshops 1, 2, 3, and 4.
+                    </p>
+                    <span class="workspace-link">Manage Attendance →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMPETITION MONITORING -->
+
+        <section class="master-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">COMPETITION MONITORING</p>
+                    <h2>Evaluation Components</h2>
+                    <p>Monitor the configured components by phase.</p>
+                </div>
+            </div>
+
+            <div class="component-monitor-grid">
+
+                <div class="monitor-card">
+                    <h3>Workshops</h3>
+
+                    {% if workshop_components %}
+
+                        {% for component in workshop_components %}
+
+                            <div class="monitor-item">
+                                <span>{{ component.name }}</span>
+                                <span class="monitor-status">Active</span>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty-message">
+                            No active workshop components.
+                        </p>
+
+                    {% endif %}
+                </div>
+
+
+                <div class="monitor-card">
+                    <h3>Final Night</h3>
+
+                    {% if final_components %}
+
+                        {% for component in final_components %}
+
+                            <div class="monitor-item">
+                                <span>{{ component.name }}</span>
+                                <span class="monitor-status">Active</span>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty-message">
+                            No active final-night components.
+                        </p>
+
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TABULATION NOTICE -->
+
+        <div class="master-notice">
+            <strong>Tabulation Integrity</strong>
+            <p>
+                All official scores must remain confidential until
+                authorized for release. Review submitted evaluations
+                carefully and ensure that all scoring procedures follow
+                the approved competition mechanics. Attendance records
+                must also be maintained accurately and transparently.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+
+<style>
+
+.master-page {
+    padding: 55px 0 85px;
+}
+
+.master-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.eyebrow {
+    color: var(--gold, #B99A45);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.master-header h1 {
+    font-family: "Cormorant Garamond", serif;
+    color: var(--forest, #092D22);
+    font-size: clamp(42px, 5vw, 58px);
+    margin-bottom: 8px;
+}
+
+.master-header p:not(.eyebrow) {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.master-role {
+    min-width: 190px;
+    padding: 18px 22px;
+    border: 1px solid #e8e2d5;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.master-role span {
+    display: block;
+    color: var(--gold, #B99A45);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 8px;
+}
+
+.master-role strong {
+    color: var(--forest, #092D22);
+    font-size: 13px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 55px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 10px;
+    padding: 23px;
+}
+
+.stat-card > span {
+    display: block;
+    color: #999;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 12px;
+}
+
+.stat-card strong {
+    display: block;
+    color: var(--forest, #092D22);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 37px;
+    line-height: 1;
+}
+
+.stat-card p {
+    color: #999;
+    font-size: 11px;
+    margin: 10px 0 0;
+}
+
+.master-section {
+    margin-bottom: 50px;
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-family: "Cormorant Garamond", serif;
+    color: var(--forest, #092D22);
+    font-size: 34px;
+    margin: 0 0 5px;
+}
+
+.section-heading p:last-child {
+    color: #888;
+    font-size: 12px;
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.workspace-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 235px;
+    padding: 26px;
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 11px;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.workspace-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(0,0,0,.07);
+}
+
+.workspace-number {
+    color: var(--gold, #B99A45);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.workspace-card h3 {
+    color: var(--forest, #092D22);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.workspace-card p {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.7;
+    flex-grow: 1;
+}
+
+.workspace-link {
+    color: var(--forest, #092D22);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.attendance-card {
+    border-bottom: 3px solid var(--gold, #B99A45);
+}
+
+.attendance-card:hover {
+    border-color: var(--gold, #B99A45);
+}
+
+.component-monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.monitor-card {
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #eee9df;
+    border-radius: 10px;
+}
+
+.monitor-card h3 {
+    color: var(--forest, #092D22);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 26px;
+    margin-bottom: 18px;
+}
+
+.monitor-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid #f0ede6;
+    color: #555;
+    font-size: 12px;
+}
+
+.monitor-status {
+    flex-shrink: 0;
+    color: #176443;
+    background: #eaf4ee;
+    border-radius: 30px;
+    padding: 5px 9px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.empty-message {
+    color: #999;
+    font-size: 12px;
+}
+
+.master-notice {
+    padding: 22px 25px;
+    background: #f8f5ed;
+    border-left: 4px solid var(--gold, #B99A45);
+    border-radius: 5px;
+}
+
+.master-notice strong {
+    color: var(--forest, #092D22);
+    font-size: 13px;
+}
+
+.master-notice p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+@media (max-width: 850px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .workspace-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .master-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats-grid,
+    .workspace-grid,
+    .component-monitor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,326 @@
+
+{% extends "base.html" %}
+
+{% block title %}Judge Dashboard | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="page-header">
+            <p class="eyebrow">A&A 2027 • OFFICIAL TABULATION SYSTEM</p>
+            <h1>Judge Portal</h1>
+            <p>
+                Welcome, {{ current_user.name }}.
+                Access your assigned competition components and evaluate candidates.
+            </p>
+        </div>
+
+        <div class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PHASE ONE</p>
+                    <h2>Workshops</h2>
+                    <p>Your assigned workshop evaluation sheets.</p>
+                </div>
+            </div>
+
+            {% if workshop_assignments %}
+
+                <div class="judge-component-grid">
+
+                    {% for component in workshop_assignments %}
+
+                        <article class="judge-component-card">
+
+                            <div class="component-card-top">
+                                <span class="component-label">WORKSHOP</span>
+                                <span class="component-status">Assigned</span>
+                            </div>
+
+                            <h3>{{ component.name }}</h3>
+
+                            <p>
+                                Open this component to view the candidates
+                                and complete your individual score sheets.
+                            </p>
+
+                            <a
+                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
+                                class="btn btn-primary"
+                            >
+                                Open Evaluation
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="judge-empty-state">
+                    <h3>No Workshop Assignments</h3>
+                    <p>
+                        You currently have no assigned workshop components.
+                        Please contact the Master Tabulator.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PHASE TWO</p>
+                    <h2>Final Night</h2>
+                    <p>Your assigned final-night evaluation sheets.</p>
+                </div>
+            </div>
+
+            {% if final_assignments %}
+
+                <div class="judge-component-grid">
+
+                    {% for component in final_assignments %}
+
+                        <article class="judge-component-card">
+
+                            <div class="component-card-top">
+                                <span class="component-label">FINAL NIGHT</span>
+                                <span class="component-status">Assigned</span>
+                            </div>
+
+                            <h3>{{ component.name }}</h3>
+
+                            <p>
+                                Open this component to view the candidates
+                                and complete your individual score sheets.
+                            </p>
+
+                            <a
+                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
+                                class="btn btn-primary"
+                            >
+                                Open Evaluation
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="judge-empty-state">
+                    <h3>No Final Night Assignments</h3>
+                    <p>
+                        You currently have no assigned final-night components.
+                        Please contact the Master Tabulator.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="judge-notice">
+            <strong>Important Reminder</strong>
+            <p>
+                Review your scores carefully before submitting.
+                Submitted score sheets cannot be edited by judges.
+                Contact the Master Tabulator if you need assistance.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<style>
+.page-section {
+    padding: 55px 0 80px;
+}
+
+.page-header {
+    margin-bottom: 48px;
+}
+
+.eyebrow {
+    color: var(--gold, #B99A45);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.page-header h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(42px, 6vw, 64px);
+    color: var(--forest, #092D22);
+    margin-bottom: 10px;
+}
+
+.page-header > p:last-child,
+.section-heading p:last-child {
+    color: #777;
+    line-height: 1.7;
+}
+
+.dashboard-section {
+    margin-bottom: 48px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 34px;
+    color: var(--forest, #092D22);
+    margin: 0 0 5px;
+}
+
+.judge-component-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.judge-component-card {
+    background: #fff;
+    border: 1px solid rgba(185, 154, 69, 0.22);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.045);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.judge-component-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+}
+
+.component-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.component-label {
+    color: var(--gold, #B99A45);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.component-status {
+    color: #176443;
+    background: #eaf4ee;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.judge-component-card h3 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 27px;
+    line-height: 1.2;
+    color: var(--forest, #092D22);
+    margin-bottom: 12px;
+}
+
+.judge-component-card p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    flex-grow: 1;
+}
+
+.judge-component-card .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.judge-component-card .btn-primary {
+    background: var(--forest, #092D22);
+    color: #fff;
+}
+
+.judge-component-card .btn-primary:hover {
+    background: #14543c;
+}
+
+.judge-empty-state {
+    padding: 35px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #d8d2c4;
+    border-radius: 12px;
+}
+
+.judge-empty-state h3 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 25px;
+    color: var(--forest, #092D22);
+}
+
+.judge-empty-state p {
+    color: #777;
+    font-size: 13px;
+}
+
+.judge-notice {
+    background: #f8f5ed;
+    border-left: 4px solid var(--gold, #B99A45);
+    padding: 20px 24px;
+    border-radius: 5px;
+}
+
+.judge-notice strong {
+    color: var(--forest, #092D22);
+    font-size: 13px;
+}
+
+.judge-notice p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 7px 0 0;
+}
+
+@media (max-width: 600px) {
+    .page-section {
+        padding: 35px 0 55px;
+    }
+
+    .judge-component-card {
+        padding: 21px;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,495 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit Logs | A&A 2027{% endblock %}
+
+{% block content %}
+<style>
+    .audit-page {
+        max-width: 1250px;
+        margin: auto;
+        padding: 30px 20px 60px;
+        color: #26392e;
+    }
+
+    .audit-header {
+        margin-bottom: 25px;
+    }
+
+    .audit-eyebrow {
+        color: #a88745;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .audit-header h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(28px, 4vw, 38px);
+        color: #173d2b;
+        margin: 8px 0;
+    }
+
+    .audit-header p {
+        color: #7b877f;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .audit-filters {
+        background: white;
+        border: 1px solid #e6eae5;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .filter-field label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #46594b;
+    }
+
+    .filter-field input,
+    .filter-field select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #dfe5df;
+        border-radius: 7px;
+        background: #fcfdfb;
+        color: #34483a;
+        font-size: 13px;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .filter-button,
+    .clear-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        padding: 10px 17px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .filter-button {
+        border: 0;
+        background: #1d4932;
+        color: white;
+    }
+
+    .clear-button {
+        border: 1px solid #dfe5df;
+        color: #536459;
+        background: white;
+    }
+
+    .audit-table-card {
+        background: white;
+        border: 1px solid #e6eae5;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .audit-table-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 19px 22px;
+        border-bottom: 1px solid #edf0eb;
+        gap: 12px;
+    }
+
+    .audit-table-heading h2 {
+        font-family: Georgia, serif;
+        font-size: 19px;
+        color: #214832;
+        margin: 0;
+    }
+
+    .audit-count {
+        font-size: 12px;
+        color: #7b877f;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    .audit-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .audit-table th {
+        background: #f7f9f6;
+        color: #647268;
+        font-size: 10px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        text-align: left;
+        padding: 14px 15px;
+        white-space: nowrap;
+    }
+
+    .audit-table td {
+        padding: 15px;
+        border-top: 1px solid #edf0eb;
+        font-size: 12px;
+        vertical-align: top;
+        color: #46574b;
+    }
+
+    .audit-table tr:hover td {
+        background: #fcfdfb;
+    }
+
+    .actor-name {
+        font-weight: 700;
+        color: #2d4635;
+    }
+
+    .actor-role {
+        display: block;
+        margin-top: 4px;
+        color: #879188;
+        font-size: 10px;
+        text-transform: capitalize;
+    }
+
+    .audit-tag {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: #edf3ee;
+        color: #315a3d;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .audit-description {
+        max-width: 300px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-details {
+        margin-top: 7px;
+        color: #849087;
+        font-size: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-details summary {
+        cursor: pointer;
+        color: #58715f;
+        font-weight: 700;
+    }
+
+    .audit-details pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f7f9f6;
+        padding: 9px;
+        border-radius: 6px;
+        margin-top: 6px;
+        max-width: 260px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+        color: #879188;
+        font-size: 13px;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 22px;
+        border-top: 1px solid #edf0eb;
+        gap: 12px;
+    }
+
+    .pagination a {
+        text-decoration: none;
+        color: #315a3d;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .pagination .disabled {
+        color: #b5bdb7;
+        pointer-events: none;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 22px;
+        color: #52685a;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+        .filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+        .filter-button,
+        .clear-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="audit-page">
+
+    <div class="audit-header">
+        <div class="audit-eyebrow">System Administration / Module 07</div>
+        <h1>Audit Logs</h1>
+        <p>
+            Review recorded administrative actions, account activities,
+            configuration changes, and other system events.
+        </p>
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('audit_views.audit_logs') }}"
+          class="audit-filters">
+
+        <div class="filter-grid">
+
+            <div class="filter-field">
+                <label for="search">Search Records</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Search name, description, or record..."
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="module">Module</label>
+                <select id="module" name="module">
+                    <option value="">All Modules</option>
+                    {% for item in modules %}
+                        <option value="{{ item }}"
+                            {% if selected_module == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="action">Action</label>
+                <select id="action" name="action">
+                    <option value="">All Actions</option>
+                    {% for item in actions %}
+                        <option value="{{ item }}"
+                            {% if selected_action == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="role">User Role</label>
+                <select id="role" name="role">
+                    <option value="">All Roles</option>
+                    {% for item in roles %}
+                        <option value="{{ item }}"
+                            {% if selected_role == item %}selected{% endif %}>
+                            {{ item|replace('_', ' ')|title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="filter-button">
+                Apply Filters
+            </button>
+
+            <a href="{{ url_for('audit_views.audit_logs') }}"
+               class="clear-button">
+                Clear Filters
+            </a>
+        </div>
+
+    </form>
+
+    <div class="audit-table-card">
+
+        <div class="audit-table-heading">
+            <h2>Activity Records</h2>
+            <span class="audit-count">
+                {{ pagination.total }} record(s) found
+            </span>
+        </div>
+
+        <div class="table-scroll">
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Date and Time</th>
+                        <th>Performed By</th>
+                        <th>Module</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Record</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>
+                            {{ log.created_at.strftime('%b %d, %Y') if log.created_at else '—' }}
+                            <br>
+                            <span class="audit-role">
+                                {{ log.created_at.strftime('%I:%M:%S %p') if log.created_at else '' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="actor-name">
+                                {{ log.actor_name or 'System' }}
+                            </span>
+                            <span class="actor-role">
+                                {{ (log.actor_role or 'system')|replace('_', ' ') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ log.module or '—' }}
+                        </td>
+
+                        <td>
+                            <span class="audit-tag">
+                                {{ log.action or '—' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="audit-description">
+                                {{ log.description or 'No description provided.' }}
+                            </div>
+
+                            {% if log.previous_value or log.new_value %}
+                            <details class="audit-details">
+                                <summary>View change details</summary>
+
+                                {% if log.previous_value %}
+                                <strong>Previous value</strong>
+                                <pre>{{ log.previous_value }}</pre>
+                                {% endif %}
+
+                                {% if log.new_value %}
+                                <strong>New value</strong>
+                                <pre>{{ log.new_value }}</pre>
+                                {% endif %}
+                            </details>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ log.entity_type or '—' }}
+                            {% if log.entity_id %}
+                                <div class="audit-role">
+                                    ID: {{ log.entity_id }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ log.ip_address or '—' }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                No audit records found.
+                                Try changing your filters.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span class="audit-count">
+                Page {{ pagination.page }} of {{ pagination.pages or 1 }}
+            </span>
+
+            <div>
+                <a
+                    href="{{ url_for('audit_views.audit_logs', page=pagination.prev_num, search=search, module=selected_module, action=selected_action, role=selected_role) }}"
+                    class="{% if not pagination.has_prev %}disabled{% endif %}">
+                    Previous
+                </a>
+
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+
+                <a
+                    href="{{ url_for('audit_views.audit_logs', page=pagination.next_num, search=search, module=selected_module, action=selected_action, role=selected_role) }}"
+                    class="{% if not pagination.has_next %}disabled{% endif %}">
+                    Next
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+{% endblock %}

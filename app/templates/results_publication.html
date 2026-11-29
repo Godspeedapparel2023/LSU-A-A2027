@@ -1,0 +1,699 @@
+
+{% extends "base.html" %}
+
+{% block title %}Results and Publication | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+    .results-page {
+        max-width: 1250px;
+        margin: auto;
+        padding: 30px 20px 60px;
+        color: #26392e;
+    }
+
+    .results-header { margin-bottom: 28px; }
+
+    .results-eyebrow {
+        color: #a88745;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .results-header h1 {
+        font-family: Georgia, serif;
+        color: #173d2b;
+        font-size: clamp(28px, 4vw, 40px);
+        margin: 8px 0;
+    }
+
+    .results-header p {
+        color: #7b877f;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .division-section {
+        background: #fff;
+        border: 1px solid #e5eae4;
+        border-radius: 14px;
+        margin-bottom: 28px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(25, 50, 35, .04);
+    }
+
+    .division-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 23px 25px;
+        background: #f8faf7;
+        border-bottom: 1px solid #e8ede7;
+    }
+
+    .division-heading h2 {
+        font-family: Georgia, serif;
+        color: #214832;
+        font-size: 23px;
+        margin: 0;
+    }
+
+    .division-heading p {
+        color: #849087;
+        font-size: 12px;
+        margin: 6px 0 0;
+    }
+
+    .status-label {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        white-space: nowrap;
+    }
+
+    .status-unpublished {
+        background: #eef0ed;
+        color: #667168;
+    }
+
+    .status-approved {
+        background: #fff3d9;
+        color: #936b20;
+    }
+
+    .status-published {
+        background: #e3f2e6;
+        color: #28613b;
+    }
+
+    .division-content { padding: 24px; }
+
+    .notice {
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .notice-warning {
+        background: #fff6e5;
+        border: 1px solid #f0dfb9;
+        color: #795d24;
+    }
+
+    .notice-success {
+        background: #edf6ee;
+        border: 1px solid #d7e9d9;
+        color: #315b3c;
+    }
+
+    .notice-info {
+        background: #f0f4f1;
+        border: 1px solid #e0e8e1;
+        color: #52675a;
+    }
+
+    .section-title {
+        font-family: Georgia, serif;
+        color: #254a33;
+        font-size: 18px;
+        margin: 25px 0 13px;
+    }
+
+    .results-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ede8;
+        border-radius: 8px;
+    }
+
+    .results-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+    }
+
+    .results-table th {
+        background: #f7f9f6;
+        color: #657268;
+        font-size: 10px;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        text-align: left;
+        padding: 13px 14px;
+        white-space: nowrap;
+    }
+
+    .results-table td {
+        padding: 13px 14px;
+        border-top: 1px solid #edf0eb;
+        font-size: 12px;
+        color: #46574b;
+    }
+
+    .candidate-name {
+        font-weight: 700;
+        color: #294532;
+    }
+
+    .score-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: #234c32;
+    }
+
+    .rank-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: #edf3ee;
+        color: #315a3d;
+        font-weight: 800;
+    }
+
+    .rank-empty { color: #a0aaa2; }
+
+    .completion-text {
+        color: #758279;
+        font-size: 11px;
+    }
+
+    .action-panel {
+        margin-top: 25px;
+        padding: 20px;
+        background: #f8faf7;
+        border: 1px solid #e6ebe5;
+        border-radius: 10px;
+    }
+
+    .action-panel h3 {
+        font-family: Georgia, serif;
+        color: #254a33;
+        font-size: 17px;
+        margin: 0 0 8px;
+    }
+
+    .action-panel p {
+        color: #78847b;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 15px;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .action-button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border: 0;
+        border-radius: 7px;
+        padding: 11px 17px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .button-approve {
+        background: #e9dfc5;
+        color: #6f5420;
+    }
+
+    .button-publish {
+        background: #1d4932;
+        color: white;
+    }
+
+    .button-unpublish {
+        background: #f2e8e5;
+        color: #8a4436;
+    }
+
+    .action-button:hover { filter: brightness(.96); }
+
+    .action-button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .readonly-note {
+        color: #78847b;
+        font-size: 11px;
+        margin-top: 12px;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 5px;
+        color: #52685a;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 650px) {
+        .division-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .division-content { padding: 16px; }
+
+        .action-buttons { flex-direction: column; }
+
+        .action-button { width: 100%; }
+    }
+</style>
+
+<div class="results-page">
+
+    <div class="results-header">
+        <div class="results-eyebrow">
+            System Administration / Module 06
+        </div>
+
+        <h1>Results and Publication</h1>
+
+        <p>
+            Review qualifying scores, confirm final rankings,
+            and manage the official publication of pageant results.
+        </p>
+    </div>
+
+    {% for division_name, data in divisions.items() %}
+
+        {% set result = data.result %}
+        {% set publication = data.publication %}
+        {% set snapshot = data.snapshot %}
+        {% set is_snapshot = publication.status in ["approved", "published"] and snapshot %}
+
+        {% if is_snapshot %}
+            {% set tie_pending = snapshot.tie_pending %}
+            {% set tie_resolved = snapshot.tie_resolved %}
+            {% set tie_message = snapshot.tie_message %}
+        {% else %}
+            {% set tie_pending = result.tie_pending %}
+            {% set tie_resolved = result.tie_resolved %}
+            {% set tie_message = result.tie_message %}
+        {% endif %}
+
+        <section class="division-section">
+
+            <div class="division-heading">
+                <div>
+                    <h2>{{ division_name }}</h2>
+                    <p>Independent candidate rankings and results</p>
+                </div>
+
+                <span class="status-label status-{{ publication.status }}">
+                    {{ publication.status }}
+                </span>
+            </div>
+
+            <div class="division-content">
+
+                {% if tie_pending %}
+                    <div class="notice notice-warning">
+                        <strong>Organizing Committee Decision Required</strong>
+                        <p>{{ tie_message }}</p>
+
+                        <ul>
+                            {% if is_snapshot %}
+                                {% for item in snapshot.tie_candidates %}
+                                    <li>
+                                        {{ item.candidate_name }}
+                                        — {{ item.college }}
+                                        ({{ "%.4f"|format(item.qualifying_score) }})
+                                    </li>
+                                {% endfor %}
+                            {% else %}
+                                {% for item in result.tie_candidates %}
+                                    <li>
+                                        {{ item.candidate.full_name }}
+                                        — {{ item.candidate.college }}
+                                        ({{ "%.4f"|format(item.qualifying_score) }})
+                                    </li>
+                                {% endfor %}
+                            {% endif %}
+                        </ul>
+
+                        Resolve the tie through the designated Organizing
+                        Committee process before approving or publishing
+                        these results.
+                    </div>
+
+                {% elif tie_resolved %}
+                    <div class="notice notice-success">
+                        The third-place qualifying tie has been resolved
+                        through a recorded Organizing Committee decision.
+                    </div>
+                {% endif %}
+
+                {% if publication.status == "published" %}
+                    <div class="notice notice-success">
+                        These results have been officially published.
+                        The published snapshot is retained separately
+                        from live score calculations.
+                    </div>
+
+                {% elif publication.status == "approved" %}
+                    <div class="notice notice-info">
+                        Results have been approved but are not yet
+                        publicly published. The approved snapshot is
+                        displayed below.
+                    </div>
+
+                {% else %}
+                    <div class="notice notice-info">
+                        These are live calculated results.
+                        They are not official until approved and published.
+                    </div>
+                {% endif %}
+
+                <h3 class="section-title">Qualifying Results</h3>
+
+                <div class="results-table-wrap">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>College</th>
+                                <th>Qualifying Score</th>
+                                <th>Top 3 Status</th>
+                                <th>Final Q&A</th>
+                                <th>Final Score</th>
+                                <th>Final Rank</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% if is_snapshot %}
+
+                                {% for item in snapshot.candidates %}
+                                    <tr>
+                                        <td class="candidate-name">
+                                            {{ item.candidate_name }}
+                                        </td>
+
+                                        <td>{{ item.college }}</td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.qualifying_score) if item.qualifying_score is not none else "—" }}
+                                        </td>
+
+                                        <td>
+                                            {% if item.is_top_three %}
+                                                <span class="rank-number">TOP 3</span>
+                                            {% else %}
+                                                <span class="rank-empty">—</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.final_qa_score) if item.final_qa_score is not none else "—" }}
+                                        </td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.final_score) if item.final_score is not none else "—" }}
+                                        </td>
+
+                                        <td>
+                                            {% if item.final_rank %}
+                                                <span class="rank-number">
+                                                    {{ item.final_rank }}
+                                                </span>
+                                            {% else %}
+                                                <span class="rank-empty">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+
+                            {% else %}
+
+                                {% for item in result.candidates %}
+                                    <tr>
+                                        <td class="candidate-name">
+                                            {{ item.candidate.full_name }}
+                                        </td>
+
+                                        <td>{{ item.candidate.college }}</td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.qualifying_score) if item.qualifying_score is not none else "—" }}
+                                        </td>
+
+                                        <td>
+                                            {% if item.is_top_three %}
+                                                <span class="rank-number">TOP 3</span>
+                                            {% elif not item.qualifying_complete %}
+                                                <span class="completion-text">Incomplete</span>
+                                            {% else %}
+                                                <span class="rank-empty">—</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.final_qa_score) if item.final_qa_score is not none else "—" }}
+                                        </td>
+
+                                        <td class="score-value">
+                                            {{ "%.4f"|format(item.final_score) if item.final_score is not none else "—" }}
+                                        </td>
+
+                                        <td>
+                                            {% if item.final_rank %}
+                                                <span class="rank-number">
+                                                    {{ item.final_rank }}
+                                                </span>
+                                            {% else %}
+                                                <span class="rank-empty">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+
+                            {% endif %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if publication.status != "published" %}
+
+                    <h3 class="section-title">Final Top 3 Rankings</h3>
+
+                    <div class="results-table-wrap">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Candidate</th>
+                                    <th>College</th>
+                                    <th>Qualifying Score</th>
+                                    <th>Final Q&A</th>
+                                    <th>Final Score</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% if is_snapshot %}
+
+                                    {% for item in snapshot.final_rankings %}
+                                        <tr>
+                                            <td>
+                                                <span class="rank-number">
+                                                    {{ item.final_rank }}
+                                                </span>
+                                            </td>
+
+                                            <td class="candidate-name">
+                                                {{ item.candidate_name }}
+                                            </td>
+
+                                            <td>{{ item.college }}</td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.qualifying_score) }}
+                                            </td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.final_qa_score) }}
+                                            </td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.final_score) }}
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6">
+                                                <span class="completion-text">
+                                                    Final rankings are not available in the approved snapshot.
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    {% for item in result.final_rankings %}
+                                        <tr>
+                                            <td>
+                                                <span class="rank-number">
+                                                    {{ item.final_rank }}
+                                                </span>
+                                            </td>
+
+                                            <td class="candidate-name">
+                                                {{ item.candidate.full_name }}
+                                            </td>
+
+                                            <td>{{ item.candidate.college }}</td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.qualifying_score) }}
+                                            </td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.final_qa_score) }}
+                                            </td>
+
+                                            <td class="score-value">
+                                                {{ "%.4f"|format(item.final_score) }}
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6">
+                                                <span class="completion-text">
+                                                    Final rankings are not yet available.
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+
+                                {% endif %}
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% endif %}
+
+                <div class="action-panel">
+
+                    <h3>Publication Controls</h3>
+
+                    <p>
+                        {% if publication.status == "unpublished" %}
+                            Results must be complete and approved before
+                            they can be published.
+                        {% elif publication.status == "approved" %}
+                            The approved snapshot is ready for publication.
+                        {% else %}
+                            Published results can be withdrawn by the
+                            Super Administrator if an authorized correction
+                            is required.
+                        {% endif %}
+                    </p>
+
+                    {% if current_user.role == "superadmin" %}
+
+                        <div class="action-buttons">
+
+                            {% if publication.status == "unpublished" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('results_publication.approve_results', division=division_name) }}"
+                                      onsubmit="return confirm('Approve the official {{ division_name }} results?');">
+
+                                    <button
+                                        type="submit"
+                                        class="action-button button-approve"
+                                        {% if not data.can_approve %}disabled{% endif %}>
+                                        Approve Results
+                                    </button>
+                                </form>
+
+                            {% elif publication.status == "approved" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('results_publication.publish_results', division=division_name) }}"
+                                      onsubmit="return confirm('Publish the official {{ division_name }} results?');">
+
+                                    <button
+                                        type="submit"
+                                        class="action-button button-publish">
+                                        Publish Results
+                                    </button>
+                                </form>
+
+                            {% elif publication.status == "published" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('results_publication.unpublish_results', division=division_name) }}"
+                                      onsubmit="return confirm('Unpublish the official {{ division_name }} results?');">
+
+                                    <button
+                                        type="submit"
+                                        class="action-button button-unpublish">
+                                        Unpublish Results
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if publication.status == "unpublished" and not data.can_approve %}
+                            <div class="notice notice-warning"
+                                 style="margin-top: 15px; margin-bottom: 0;">
+
+                                <strong>Approval blocked:</strong>
+                                {{ data.approval_block_reason }}
+
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="readonly-note">
+                            You have view-only access to these publication
+                            controls. Only the Super Administrator can
+                            approve, publish, or unpublish results.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </section>
+
+    {% endfor %}
+
+    <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

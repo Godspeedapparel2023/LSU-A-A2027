@@ -1,0 +1,432 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.results-page {
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 55px 24px 90px;
+    color: #183b2d;
+}
+
+.results-heading {
+    margin-bottom: 40px;
+}
+
+.results-eyebrow {
+    color: #a4864c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.results-heading h1 {
+    margin: 12px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 5vw, 48px);
+    color: #103b2b;
+}
+
+.results-heading p {
+    color: #718078;
+    max-width: 700px;
+    line-height: 1.7;
+}
+
+.division-section {
+    margin-top: 45px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e9e5dc;
+    border-radius: 14px;
+    box-shadow: 0 10px 35px rgba(20, 50, 35, .04);
+}
+
+.division-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.division-title h2 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 29px;
+    color: #103b2b;
+}
+
+.division-label {
+    color: #a4864c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.results-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.results-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.results-table th {
+    padding: 15px 13px;
+    background: #103b2b;
+    color: #fff;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.results-table td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #eeeae2;
+    color: #46564d;
+    font-size: 13px;
+}
+
+.results-table tr:last-child td {
+    border-bottom: none;
+}
+
+.candidate-name {
+    color: #183b2d;
+    font-weight: 700;
+}
+
+.candidate-college {
+    margin-top: 4px;
+    color: #929b94;
+    font-size: 11px;
+}
+
+.score-value {
+    font-weight: 700;
+    color: #183b2d;
+    font-variant-numeric: tabular-nums;
+}
+
+.muted-value {
+    color: #a2aaa4;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 30px;
+    background: #f1f0eb;
+    color: #777b73;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status-complete {
+    background: #e5f1e9;
+    color: #267348;
+}
+
+.status-top-three {
+    background: #f5efdf;
+    color: #947332;
+}
+
+.results-note {
+    margin-top: 20px;
+    padding: 15px 18px;
+    background: #f7f5ef;
+    border-left: 3px solid #b99a5b;
+    color: #6d766f;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.subsection-heading {
+    margin: 32px 0 15px;
+    color: #173e2e;
+    font-family: Georgia, serif;
+    font-size: 22px;
+}
+
+.empty-results {
+    padding: 25px;
+    border: 1px dashed #d8d4c9;
+    border-radius: 10px;
+    color: #858d86;
+    text-align: center;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .results-page {
+        padding: 35px 14px 60px;
+    }
+
+    .division-section {
+        padding: 18px;
+    }
+}
+</style>
+
+
+<div class="results-page">
+
+    <div class="results-heading">
+        <div class="results-eyebrow">
+            A&A 2027 · Master Tabulation
+        </div>
+
+        <h1>Results & Rankings</h1>
+
+        <p>
+            Internal tabulation dashboard for monitoring qualifying
+            scores, Top 3 selection, and Final Q&A results.
+            Ambassador and Ambassadress rankings are calculated separately.
+        </p>
+    </div>
+
+
+    {% for division_name, division_data in results.items() %}
+
+    <section class="division-section">
+
+        <div class="division-title">
+            <h2>{{ division_name }}</h2>
+
+            <span class="division-label">
+                Separate Division Rankings
+            </span>
+        </div>
+
+
+        <h3 class="subsection-heading">
+            Qualifying Scores
+        </h3>
+
+        {% if division_data.candidates %}
+
+        <div class="results-table-wrap">
+
+            <table class="results-table">
+
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>College</th>
+                        <th>Qualifying Score</th>
+                        <th>Final Q&A</th>
+                        <th>Final Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in division_data.candidates %}
+
+                    <tr>
+
+                        <td>
+                            <div class="candidate-name">
+                                {{ item.candidate.full_name }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ item.candidate.college }}
+                        </td>
+
+                        <td>
+                            {% if item.qualifying_complete %}
+                                <span class="score-value">
+                                    {{ "%.4f"|format(item.qualifying_score) }}
+                                </span>
+                            {% else %}
+                                <span class="muted-value">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.final_qa_score is not none %}
+                                <span class="score-value">
+                                    {{ "%.4f"|format(item.final_qa_score) }}
+                                </span>
+                            {% else %}
+                                <span class="muted-value">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.final_score is not none %}
+                                <span class="score-value">
+                                    {{ "%.4f"|format(item.final_score) }}
+                                </span>
+                            {% else %}
+                                <span class="muted-value">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.final_rank %}
+                                <span class="status-pill status-complete">
+                                    Final Rank {{ item.final_rank }}
+                                </span>
+
+                            {% elif item.is_top_three %}
+                                <span class="status-pill status-top-three">
+                                    Top 3 ·
+                                    {% if item.final_qa_complete %}
+                                        Calculated
+                                    {% else %}
+                                        Awaiting Final Q&A
+                                    {% endif %}
+                                </span>
+
+                            {% elif item.qualifying_complete %}
+                                <span class="status-pill status-complete">
+                                    Qualifying Complete
+                                </span>
+
+                            {% else %}
+                                <span class="status-pill">
+                                    Incomplete
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-results">
+            No candidates are currently registered in this division.
+        </div>
+
+        {% endif %}
+
+
+        <h3 class="subsection-heading">
+            Top 3 Final Rankings
+        </h3>
+
+        {% if division_data.top_three %}
+
+        <div class="results-table-wrap">
+
+            <table class="results-table">
+
+                <thead>
+                    <tr>
+                        <th>Final Rank</th>
+                        <th>Candidate</th>
+                        <th>Qualifying Score · 40%</th>
+                        <th>Final Q&A · 60%</th>
+                        <th>Final Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in division_data.top_three %}
+
+                    <tr>
+
+                        <td>
+                            {% if item.final_rank %}
+                                <strong>{{ item.final_rank }}</strong>
+                            {% else %}
+                                <span class="muted-value">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="candidate-name">
+                                {{ item.candidate.full_name }}
+                            </div>
+                            <div class="candidate-college">
+                                {{ item.candidate.college }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if item.qualifying_score is not none %}
+                                {{ "%.4f"|format(item.qualifying_score) }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.final_qa_score is not none %}
+                                {{ "%.4f"|format(item.final_qa_score) }}
+                            {% else %}
+                                <span class="muted-value">
+                                    Awaiting score
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.final_score is not none %}
+                                <strong>
+                                    {{ "%.4f"|format(item.final_score) }}
+                                </strong>
+                            {% else %}
+                                <span class="muted-value">
+                                    Pending
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-results">
+            Top 3 candidates will be identified once qualifying scores are complete.
+        </div>
+
+        {% endif %}
+
+
+        <div class="results-note">
+            <strong>Tabulation reminder:</strong>
+            Only approved qualifying activity scores and complete submitted
+            judge score sheets are included in calculations. Final rankings
+            remain pending until the required Top 3 Final Q&A scores are complete.
+        </div>
+
+    </section>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

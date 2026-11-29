@@ -1,0 +1,208 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Score Review | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="admin-welcome">
+    <div>
+        <p class="eyebrow">A&A 2027 · TABULATION OVERSIGHT</p>
+        <h1>Score Review</h1>
+        <p>Monitor judge submissions and manage score sheet locking.</p>
+    </div>
+
+    <div class="admin-welcome-mark">
+        <span>A&A</span>
+        <small>2027</small>
+    </div>
+</section>
+
+<section class="competition-page">
+
+    <div class="competition-heading">
+        <div>
+            <p class="eyebrow">SUPER ADMINISTRATOR</p>
+            <h2>Submitted Score Sheets</h2>
+            <p>Review submitted scores before final tabulation and approval.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+            ← BACK TO DASHBOARD
+        </a>
+    </div>
+
+    <div class="competition-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">SUBMISSION RECORDS</p>
+                <h3>Judge Score Sheets</h3>
+            </div>
+
+            <span class="group-count">
+                {{ submissions|length }} RECORDS
+            </span>
+        </div>
+
+        {% if submissions %}
+
+        <div class="score-review-list">
+
+            {% for submission in submissions %}
+
+            <article class="score-review-card">
+
+                <div class="score-review-header">
+
+                    <div>
+                        <span class="component-label">
+                            {{ submission.component.group_name|replace('_', ' ')|upper }}
+                        </span>
+
+                        <h3>{{ submission.candidate.full_name }}</h3>
+
+                        <p>
+                            {{ submission.candidate.college }}
+                            · {{ submission.candidate.division }}
+                            {% if submission.candidate.candidate_number %}
+                                · Candidate No. {{ submission.candidate.candidate_number }}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="score-status">
+
+                        {% if submission.locked_at %}
+                            <span class="status-inactive">LOCKED</span>
+                        {% elif submission.status == 'submitted' %}
+                            <span class="status-active">SUBMITTED</span>
+                        {% else %}
+                            <span class="status-inactive">DRAFT</span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="score-review-details">
+
+                    <div>
+                        <span>JUDGE</span>
+                        <strong>{{ submission.judge.name }}</strong>
+                    </div>
+
+                    <div>
+                        <span>COMPETITION</span>
+                        <strong>{{ submission.component.name }}</strong>
+                    </div>
+
+                    <div>
+                        <span>SUBMITTED</span>
+                        <strong>
+                            {% if submission.submitted_at %}
+                                {{ submission.submitted_at.strftime('%b %d, %Y · %I:%M %p') }}
+                            {% else %}
+                                Not submitted
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>LOCK STATUS</span>
+                        <strong>
+                            {% if submission.locked_at %}
+                                {{ submission.locked_at.strftime('%b %d, %Y · %I:%M %p') }}
+                            {% else %}
+                                Not locked
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <details class="score-breakdown">
+
+                    <summary>VIEW SCORE BREAKDOWN</summary>
+
+                    {% if submission.scores %}
+
+                    <div class="table-responsive">
+                        <table class="score-table">
+
+                            <thead>
+                                <tr>
+                                    <th>CRITERION</th>
+                                    <th>WEIGHT</th>
+                                    <th>MAXIMUM</th>
+                                    <th>JUDGE SCORE</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for entry in submission.scores|sort(attribute='criterion.sort_order') %}
+
+                                <tr>
+                                    <td>{{ entry.criterion.name }}</td>
+                                    <td>{{ entry.criterion.weight_percent }}%</td>
+                                    <td>{{ entry.criterion.max_score }}</td>
+                                    <td>{{ entry.score }}</td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {% else %}
+
+                    <p>No individual scores have been recorded.</p>
+
+                    {% endif %}
+
+                </details>
+
+                {% if submission.status == 'submitted' and not submission.locked_at %}
+
+                <form method="POST"
+                      action="{{ url_for('admin.lock_score', submission_id=submission.id) }}"
+                      onsubmit="return confirm('Lock this submitted score sheet? This action will prevent further editing once judge-side locking is enforced.');">
+
+                    <button type="submit" class="archive-button lock-score-button">
+                        LOCK SCORE SHEET
+                    </button>
+
+                </form>
+
+                {% elif submission.locked_at %}
+
+                <div class="locked-notice">
+                    <span>✦</span>
+                    This score sheet has been locked.
+                </div>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-competition">
+            <h3>No Score Submissions Yet</h3>
+            <p>Submitted judge score sheets will appear here once scoring becomes available.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,278 @@
+
+{% extends 'base.html' %}
+
+{% block title %}A&A 2027 | Ambassador & Ambassadress{% endblock %}
+
+{% block content %}
+
+<!-- GRAND OPENING -->
+<section class="pageant-hero">
+    <div class="hero-content">
+        <p class="pageant-kicker">LA SALLE UNIVERSITY PRESENTS</p>
+        <div class="hero-line"></div>
+        <p class="hero-edition">THE OFFICIAL UNIVERSITY PAGEANT · 2027</p>
+
+        <h1>
+            AMBASSADOR
+            <span>&</span>
+            AMBASSADRESS
+        </h1>
+
+        <p class="hero-description">
+            A celebration of leadership, character, advocacy,
+            excellence, and Lasallian identity.
+        </p>
+
+        <div class="hero-signature">
+            <span>14 CANDIDATES</span>
+            <span>|</span>
+            <span>7 COLLEGES</span>
+            <span>|</span>
+            <span>ONE PRESTIGIOUS TITLE</span>
+        </div>
+    </div>
+
+    <div class="hero-bottom">
+        <span>BEYOND THE CROWN</span>
+        <span>LA SALLE UNIVERSITY · 2027</span>
+    </div>
+</section>
+
+
+<!-- INTRODUCTION -->
+<section class="pageant-intro">
+    <p class="eyebrow">MORE THAN A TITLE</p>
+
+    <h2>
+        The Making of
+        <span>Lasallian Ambassadors.</span>
+    </h2>
+
+    <p>
+        Beyond elegance and presence, A&A 2027 recognizes
+        individuals whose leadership, values, advocacy, and
+        commitment embody the spirit of Lasallian excellence.
+    </p>
+
+    <div class="intro-divider"></div>
+
+    <span class="intro-signature">
+        ELEGANCE · PURPOSE · EXCELLENCE
+    </span>
+</section>
+
+
+<!-- AMBASSADOR DIVISION -->
+<section class="division-section ambassador-section">
+
+    <div class="division-heading">
+        <div>
+            <p class="eyebrow">DIVISION I · MALE CATEGORY</p>
+            <h2>THE <span>AMBASSADORS</span></h2>
+            <p>
+                Meet the official Ambassador candidates
+                representing the seven colleges.
+            </p>
+        </div>
+
+        <div class="division-number">01</div>
+    </div>
+
+    <div class="candidategrid">
+
+        {% set ambassador_candidates = candidates
+            |selectattr('division', 'equalto', 'Ambassador')
+            |selectattr('is_published')
+            |rejectattr('is_archived')
+            |list %}
+
+        {% for c in ambassador_candidates %}
+
+        <article class="candidatecard">
+
+            <div class="candidate-image">
+
+                {% if c.photo_filename %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}"
+                        alt="{{ c.full_name }}"
+                        loading="lazy"
+                    >
+                {% else %}
+                    <div class="placeholder">
+                        <span>A&A</span>
+                        <small>2027</small>
+                    </div>
+                {% endif %}
+
+                <div class="candidate-image-overlay"></div>
+
+                <span class="candidate-number">
+                    {% if c.candidate_number %}
+                        CANDIDATE NO. {{ c.candidate_number }}
+                    {% else %}
+                        AMBASSADOR
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <div class="candidatebody">
+
+                <span class="eyebrow">{{ c.college }}</span>
+
+                <h3>{{ c.full_name }}</h3>
+
+                {% if c.advocacy_title %}
+                    <p class="candidate-advocacy">
+                        {{ c.advocacy_title }}
+                    </p>
+                {% endif %}
+
+                {% if c.biography %}
+                    <p>{{ c.biography }}</p>
+                {% endif %}
+
+                <a class="profile-return"
+                   href="{{ url_for('main.candidate_profile', candidate_id=c.id) }}">
+                    VIEW CANDIDATE PROFILE →
+                </a>
+
+            </div>
+        </article>
+
+        {% else %}
+
+        <div class="empty-candidates">
+            <span class="eyebrow">CANDIDATE REVEAL</span>
+            <h3>The Ambassadors will be revealed.</h3>
+            <p>
+                Official candidate profiles will appear
+                once published by the organizing committee.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- AMBASSADRESS DIVISION -->
+<section class="division-section ambassadress-section">
+
+    <div class="division-heading">
+        <div>
+            <p class="eyebrow">DIVISION II · FEMALE CATEGORY</p>
+            <h2>THE <span>AMBASSADRESSES</span></h2>
+            <p>
+                Meet the official Ambassadress candidates
+                representing the seven colleges.
+            </p>
+        </div>
+
+        <div class="division-number">02</div>
+    </div>
+
+    <div class="candidategrid">
+
+        {% set ambassadress_candidates = candidates
+            |selectattr('division', 'equalto', 'Ambassadress')
+            |selectattr('is_published')
+            |rejectattr('is_archived')
+            |list %}
+
+        {% for c in ambassadress_candidates %}
+
+        <article class="candidatecard">
+
+            <div class="candidate-image">
+
+                {% if c.photo_filename %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}"
+                        alt="{{ c.full_name }}"
+                        loading="lazy"
+                    >
+                {% else %}
+                    <div class="placeholder">
+                        <span>A&A</span>
+                        <small>2027</small>
+                    </div>
+                {% endif %}
+
+                <div class="candidate-image-overlay"></div>
+
+                <span class="candidate-number">
+                    {% if c.candidate_number %}
+                        CANDIDATE NO. {{ c.candidate_number }}
+                    {% else %}
+                        AMBASSADRESS
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <div class="candidatebody">
+
+                <span class="eyebrow">{{ c.college }}</span>
+
+                <h3>{{ c.full_name }}</h3>
+
+                {% if c.advocacy_title %}
+                    <p class="candidate-advocacy">
+                        {{ c.advocacy_title }}
+                    </p>
+                {% endif %}
+
+                {% if c.biography %}
+                    <p>{{ c.biography }}</p>
+                {% endif %}
+
+                <a class="profile-return"
+                   href="{{ url_for('main.candidate_profile', candidate_id=c.id) }}">
+                    VIEW CANDIDATE PROFILE →
+                </a>
+
+            </div>
+        </article>
+
+        {% else %}
+
+        <div class="empty-candidates">
+            <span class="eyebrow">CANDIDATE REVEAL</span>
+            <h3>The Ambassadresses will be revealed.</h3>
+            <p>
+                Official candidate profiles will appear
+                once published by the organizing committee.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- CLOSING -->
+<section class="pageant-closing">
+
+    <p class="eyebrow">THE JOURNEY BEGINS</p>
+
+    <h2>
+        Beyond the Crown.
+        <span>Beyond Expectations.</span>
+    </h2>
+
+    <p>
+        A&A 2027 celebrates individuals who lead with purpose,
+        represent with pride, and inspire through action.
+    </p>
+
+    <div class="closing-ornament">✦</div>
+
+    <span>LA SALLE UNIVERSITY · 2027</span>
+
+</section>
+
+{% endblock %}

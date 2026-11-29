@@ -1,0 +1,105 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}A&A 2027 | Ambassador & Ambassadress{% endblock %}</title>
+
+    <meta name="description" content="The official A&A 2027 Ambassador and Ambassadress pageant of La Salle University.">
+
+    <meta name="theme-color" content="#092D22">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a class="brand" href="{{ url_for('main.home') }}">
+        A&A <span>2027</span>
+    </a>
+
+    <nav>
+
+        {% if current_user.is_authenticated %}
+
+            {% if current_user.role == 'superadmin' %}
+
+                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('content.candidates') }}">Candidates</a>
+                <a href="{{ url_for('admin.judges') }}">Judges</a>
+
+            {% elif current_user.role == 'master' %}
+
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin.judges') }}">Judges</a>
+
+            {% elif current_user.role == 'content_manager' %}
+
+                <a href="{{ url_for('content.candidates') }}">Candidates</a>
+
+            {% elif current_user.role == 'judge' %}
+
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+            {% endif %}
+
+            <form method="post"
+                  action="{{ url_for('auth.logout') }}"
+                  class="inline">
+
+                <button class="linkbtn" type="submit">
+                    Log out
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </nav>
+
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="alert {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer>
+
+    <div class="footer-brand">
+        A&A <span>2027</span>
+    </div>
+
+    <p>AMBASSADOR & AMBASSADRESS</p>
+    <p>LA SALLE UNIVERSITY</p>
+
+    <small>
+        © 2027 A&A. All Rights Reserved.
+    </small>
+
+</footer>
+
+</body>
+</html>

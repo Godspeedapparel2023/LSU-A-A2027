@@ -1,0 +1,564 @@
+
+{% extends "base.html" %}
+
+{% block title %}Activity Score Management | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+.activity-page {
+    max-width: 1450px;
+    margin: auto;
+    padding: 35px 22px 70px;
+}
+
+.activity-heading {
+    margin-bottom: 30px;
+}
+
+.activity-eyebrow {
+    color: #a78b43 !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.activity-main-title {
+    color: #092d22 !important;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 44px;
+    margin: 8px 0;
+}
+
+.activity-description {
+    color: #666 !important;
+    max-width: 720px;
+    line-height: 1.7;
+}
+
+.activity-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #e8e5dc;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.summary-card span {
+    display: block;
+    color: #888 !important;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.summary-card strong {
+    display: block;
+    color: #092d22 !important;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 29px;
+    margin-top: 5px;
+}
+
+.activity-section {
+    margin-top: 35px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    color: #092d22 !important;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 29px;
+    margin: 0;
+}
+
+.group-weight {
+    color: #a78b43 !important;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.activity-card {
+    background: #fff;
+    border: 1px solid #e8e5dc;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.activity-card-header {
+    background: #092d22 !important;
+    padding: 18px 22px;
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.activity-name {
+    display: block !important;
+    color: #ffffff !important;
+    background: transparent !important;
+    font-family: "Cormorant Garamond", Georgia, serif !important;
+    font-size: 25px !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+    visibility: visible !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+.activity-weight {
+    color: #e2d1a5 !important;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.activity-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.activity-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.activity-table th {
+    background: #f6f5f0;
+    color: #777 !important;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px;
+    text-align: left;
+}
+
+.activity-table td {
+    padding: 14px;
+    border-top: 1px solid #eeeae1;
+    vertical-align: middle;
+    color: #333 !important;
+    font-size: 13px;
+}
+
+.candidate-name {
+    color: #092d22 !important;
+    font-weight: 700;
+}
+
+.candidate-meta {
+    color: #999 !important;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.score-input {
+    width: 95px;
+    border: 1px solid #ddd8ca;
+    border-radius: 7px;
+    padding: 9px;
+    font-size: 14px;
+}
+
+.action-group,
+.review-form {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.action-button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.save-button {
+    background: #eeeae1;
+    color: #34443b !important;
+}
+
+.submit-button {
+    background: #092d22;
+    color: white !important;
+}
+
+.approve-button {
+    background: #dcefe4;
+    color: #17623d !important;
+}
+
+.reject-button {
+    background: #f8e5e2;
+    color: #9b3028 !important;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-draft {
+    background: #eeeae1;
+    color: #71664e !important;
+}
+
+.status-submitted {
+    background: #fff1d6;
+    color: #936514 !important;
+}
+
+.status-approved {
+    background: #dcefe4;
+    color: #17623d !important;
+}
+
+.status-rejected {
+    background: #f8e5e2;
+    color: #9b3028 !important;
+}
+
+.review-form input {
+    width: 130px;
+    min-width: 90px;
+    padding: 7px;
+    border: 1px solid #ddd8ca;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.empty-message {
+    padding: 25px;
+    text-align: center;
+    color: #999 !important;
+}
+
+@media (max-width: 700px) {
+    .activity-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-page {
+        padding: 25px 12px 50px;
+    }
+
+    .activity-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<div class="activity-page">
+
+    <div class="activity-heading">
+        <div class="activity-eyebrow">A&A 2027 · Master Tabulation</div>
+
+        <div class="activity-main-title">
+            Activity Score Management
+        </div>
+
+        <p class="activity-description">
+            Manage, review, and approve the official qualifying activity
+            scores of Ambassador and Ambassadress candidates. Only approved
+            scores will be considered for official qualifying calculations.
+        </p>
+    </div>
+
+
+    <div class="activity-summary">
+
+        <div class="summary-card">
+            <span>Total Candidates</span>
+            <strong>{{ candidates|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Available Activities</span>
+            <strong>{{ activities|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Score Records</span>
+            <strong>{{ score_lookup|length }}</strong>
+        </div>
+
+    </div>
+
+
+    {% set group_labels = {
+        "mcc": "MCC-Collaborated Activities",
+        "main": "Main Activities"
+    } %}
+
+    {% set group_weights = {
+        "mcc": "33.33%",
+        "main": "33.33%"
+    } %}
+
+
+    {% for group_key in ["mcc", "main"] %}
+
+        <section class="activity-section">
+
+            <div class="section-heading">
+                <div class="section-title">
+                    {{ group_labels[group_key] }}
+                </div>
+
+                <div class="group-weight">
+                    QUALIFYING GROUP · {{ group_weights[group_key] }}
+                </div>
+            </div>
+
+
+            {% set group_activities = activities
+                |selectattr("group_name", "equalto", group_key)
+                |list %}
+
+
+            {% for activity in group_activities %}
+
+                <div class="activity-card">
+
+                    <div class="activity-card-header">
+
+                        <div class="activity-name">
+                            {{ activity.name }}
+                        </div>
+
+                        <div class="activity-weight">
+                            Activity Weight:
+                            {{ "%.2f"|format(activity.weight_percent) }}%
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity-table-wrap">
+
+                        <table class="activity-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>College</th>
+                                    <th>Division</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Actions / Review</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for candidate in candidates %}
+
+                                    {% set record = score_lookup.get((candidate.id, activity.id)) %}
+
+                                    <tr>
+
+                                        <td>
+                                            <div class="candidate-name">
+                                                {{ candidate.full_name }}
+                                            </div>
+
+                                            <div class="candidate-meta">
+                                                {{ candidate.candidate_number or "No candidate number" }}
+                                            </div>
+                                        </td>
+
+                                        <td>{{ candidate.college }}</td>
+
+                                        <td>{{ candidate.division }}</td>
+
+                                        <td>
+                                            {% if record %}
+                                                <strong>
+                                                    {{ "%.2f"|format(record.score) }}
+                                                </strong>
+                                            {% else %}
+                                                <span>Not entered</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if record %}
+                                                <span class="status status-{{ record.status }}">
+                                                    {{ record.status }}
+                                                </span>
+                                            {% else %}
+                                                <span class="status status-draft">
+                                                    Pending
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+
+                                            {% if not record or record.status in ["draft", "rejected"] %}
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('admin.save_activity_score',
+                                                        activity_id=activity.id,
+                                                        candidate_id=candidate.id) }}"
+                                                    class="action-group"
+                                                >
+
+                                                    <input
+                                                        type="number"
+                                                        name="score"
+                                                        class="score-input"
+                                                        min="0"
+                                                        max="100"
+                                                        step="0.01"
+                                                        required
+                                                        placeholder="0–100"
+                                                        value="{{ record.score if record else '' }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        name="action"
+                                                        value="draft"
+                                                        class="action-button save-button"
+                                                    >
+                                                        Save
+                                                    </button>
+
+                                                    <button
+                                                        type="submit"
+                                                        name="action"
+                                                        value="submit"
+                                                        class="action-button submit-button"
+                                                        onclick="return confirm('Submit this activity score for approval?');"
+                                                    >
+                                                        Submit
+                                                    </button>
+
+                                                </form>
+
+                                            {% elif record.status == "submitted" %}
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('admin.review_activity_score',
+                                                        score_id=record.id) }}"
+                                                    class="review-form"
+                                                >
+
+                                                    <input
+                                                        type="text"
+                                                        name="notes"
+                                                        placeholder="Review remarks"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        name="decision"
+                                                        value="approve"
+                                                        class="action-button approve-button"
+                                                        onclick="return confirm('Approve this score?');"
+                                                    >
+                                                        Approve
+                                                    </button>
+
+                                                    <button
+                                                        type="submit"
+                                                        name="decision"
+                                                        value="reject"
+                                                        class="action-button reject-button"
+                                                        onclick="return confirm('Reject this score?');"
+                                                    >
+                                                        Reject
+                                                    </button>
+
+                                                </form>
+
+                                            {% elif record.status == "approved" %}
+
+                                                <span style="color:#17623d !important;">
+                                                    Approved
+                                                    {% if record.approved_by %}
+                                                        by {{ record.approved_by.name }}
+                                                    {% endif %}
+                                                </span>
+
+                                            {% elif record.status == "rejected" %}
+
+                                                <span style="color:#9b3028 !important;">
+                                                    Rejected — revision allowed
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% else %}
+
+                                    <tr>
+                                        <td colspan="6" class="empty-message">
+                                            No candidates available.
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="activity-card">
+                    <div class="empty-message">
+                        No activities have been configured in this group.
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

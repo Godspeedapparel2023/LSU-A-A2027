@@ -1,0 +1,785 @@
+
+{% extends "base.html" %}
+
+{% block title %}Event Head Management | A&A 2027{% endblock %}
+
+{% block content %}
+
+<div class="event-head-page">
+
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">ACCOUNT ADMINISTRATION</span>
+            <h1>Event Head Management</h1>
+            <p>Manage Event Head accounts and their assigned workshop attendance responsibilities.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <span>Total Event Heads</span>
+            <strong>{{ event_heads|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Active Accounts</span>
+            <strong>{{ event_heads|selectattr('is_active')|list|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Active Workshop Assignments</span>
+            <strong>{{ assignments|selectattr('is_active')|list|length }}</strong>
+        </div>
+
+    </div>
+
+    {% if current_user.role == "superadmin" %}
+
+    <section class="panel create-panel">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">NEW ACCOUNT</span>
+                <h2>Create Event Head Account</h2>
+                <p>Provide the account details of the designated Event Head.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.add_event_head') }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter email address"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Temporary Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="12"
+                        placeholder="At least 12 characters"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary-button">
+                + Create Event Head
+            </button>
+
+        </form>
+
+    </section>
+
+    {% endif %}
+
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ACCOUNT DIRECTORY</span>
+                <h2>Registered Event Heads</h2>
+                <p>Review account details and assigned workshops.</p>
+            </div>
+        </div>
+
+        {% if event_heads %}
+
+        <div class="event-head-list">
+
+            {% for event_head in event_heads %}
+
+            <article class="event-head-card">
+
+                <div class="event-head-top">
+
+                    <div class="event-head-identity">
+                        <div class="avatar">
+                            {{ event_head.name[:1]|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ event_head.name }}</h3>
+                            <p>{{ event_head.email }}</p>
+                            <span class="account-status {{ 'active' if event_head.is_active else 'inactive' }}">
+                                {{ 'ACTIVE ACCOUNT' if event_head.is_active else 'INACTIVE ACCOUNT' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="account-id">
+                        EVENT HEAD #{{ event_head.id }}
+                    </div>
+
+                </div>
+
+
+                <div class="assignment-section">
+
+                    <div class="assignment-heading">
+                        <h4>Workshop Assignments</h4>
+                        <span>Access is limited to assigned workshops.</span>
+                    </div>
+
+                    <div class="workshop-assignment-grid">
+
+                        {% for workshop_number in workshops %}
+
+                        {% set assignment = assignment_lookup.get((event_head.id, workshop_number)) %}
+
+                        <div class="workshop-assignment">
+
+                            <div class="workshop-label">
+                                <strong>Workshop {{ workshop_number }}</strong>
+
+                                {% if assignment and assignment.is_active %}
+                                    <span class="assignment-active">Assigned</span>
+                                {% elif assignment %}
+                                    <span class="assignment-inactive">Inactive</span>
+                                {% else %}
+                                    <span class="assignment-none">Not Assigned</span>
+                                {% endif %}
+                            </div>
+
+                            {% if current_user.role == "superadmin" %}
+
+                                {% if not assignment or not assignment.is_active %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.assign_event_head_workshop', event_head_id=event_head.id) }}"
+                                    class="assignment-form"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="workshop_number"
+                                        value="{{ workshop_number }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="small-button assign-button"
+                                        {% if not event_head.is_active %}disabled{% endif %}
+                                    >
+                                        {{ 'Reactivate' if assignment else 'Assign' }}
+                                    </button>
+                                </form>
+
+                                {% else %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.event_head_assignment_status', assignment_id=assignment.id) }}"
+                                    onsubmit="return confirm('Deactivate this workshop assignment?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="small-button remove-button"
+                                    >
+                                        Remove Access
+                                    </button>
+                                </form>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                {% if current_user.role == "superadmin" %}
+
+                <details class="edit-details">
+
+                    <summary>Edit Account Details</summary>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin.edit_event_head', event_head_id=event_head.id) }}"
+                        class="edit-form"
+                    >
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value="{{ event_head.name }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value="{{ event_head.email }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    minlength="12"
+                                    placeholder="Leave blank to keep current password"
+                                >
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="primary-button">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin.event_head_status', event_head_id=event_head.id) }}"
+                        onsubmit="return confirm('Change this Event Head account status?');"
+                        class="status-form"
+                    >
+
+                        <button
+                            type="submit"
+                            class="small-button {{ 'deactivate-button' if event_head.is_active else 'activate-button' }}"
+                        >
+                            {{ 'Deactivate Account' if event_head.is_active else 'Reactivate Account' }}
+                        </button>
+
+                    </form>
+
+                </details>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">EH</div>
+            <h3>No Event Head Accounts Yet</h3>
+            <p>Create an Event Head account to begin assigning workshop attendance responsibilities.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="information-panel">
+
+        <div class="information-icon">i</div>
+
+        <div>
+            <h3>Access and Permission Guidelines</h3>
+
+            <ul>
+                <li><strong>Super Administrator:</strong> Full account and workshop assignment management.</li>
+                <li><strong>Master Tabulator:</strong> Can view Event Head accounts and assignments.</li>
+                <li><strong>Event Heads:</strong> Can record and edit attendance only for their assigned workshops.</li>
+                <li><strong>Judges:</strong> View-only attendance access for their assigned workshops.</li>
+                <li><strong>Candidate Content Managers:</strong> No attendance management access.</li>
+            </ul>
+
+            <p>Deactivating an account or assignment preserves existing attendance records and audit history.</p>
+        </div>
+
+    </section>
+
+</div>
+
+
+<style>
+
+.event-head-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 35px 25px 60px;
+    color: #26352e;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.eyebrow {
+    display: block;
+    color: #b28b45;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 9px;
+}
+
+.page-heading h1 {
+    color: #064d36;
+    font-family: Georgia, serif;
+    font-size: 34px;
+    margin: 0 0 8px;
+}
+
+.page-heading p,
+.section-heading p {
+    color: #78847d;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.back-link {
+    color: #07583e;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(10, 48, 32, .035);
+}
+
+.summary-card span {
+    display: block;
+    color: #78847d;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.summary-card strong {
+    color: #07583e;
+    font-family: Georgia, serif;
+    font-size: 29px;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 15px;
+    padding: 26px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(10, 48, 32, .035);
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #07583e;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    margin: 0 0 7px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #45564c;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #dce6df;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    outline: none;
+    background: #fbfdfb;
+}
+
+.form-group input:focus {
+    border-color: #0c7651;
+    box-shadow: 0 0 0 3px rgba(12, 118, 81, .08);
+}
+
+.primary-button {
+    background: #07583e;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 19px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: #06452f;
+}
+
+.event-head-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.event-head-card {
+    border: 1px solid #e7eee9;
+    border-radius: 12px;
+    padding: 21px;
+    background: #fdfefd;
+}
+
+.event-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.event-head-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.avatar {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e7f1eb;
+    color: #07583e;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.event-head-identity h3 {
+    color: #07583e;
+    font-size: 15px;
+    margin: 0 0 4px;
+}
+
+.event-head-identity p {
+    color: #7b8780;
+    font-size: 11px;
+    margin: 0 0 7px;
+}
+
+.account-status {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+.account-status.active,
+.assignment-active {
+    color: #147449;
+}
+
+.account-status.inactive,
+.assignment-inactive {
+    color: #a45a3d;
+}
+
+.account-id {
+    color: #9aa69e;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.assignment-section {
+    border-top: 1px solid #e8eee9;
+    padding-top: 18px;
+}
+
+.assignment-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.assignment-heading h4 {
+    color: #35483d;
+    font-size: 12px;
+    margin: 0;
+}
+
+.assignment-heading span {
+    color: #9aa49e;
+    font-size: 10px;
+}
+
+.workshop-assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.workshop-assignment {
+    background: #f6f9f6;
+    border: 1px solid #e8eee9;
+    border-radius: 9px;
+    padding: 13px;
+}
+
+.workshop-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.workshop-label strong {
+    color: #344b3d;
+    font-size: 11px;
+}
+
+.workshop-label span {
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.assignment-none {
+    color: #909b94;
+}
+
+.small-button {
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.small-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.assign-button,
+.activate-button {
+    background: #e4f1e8;
+    color: #126441;
+}
+
+.remove-button,
+.deactivate-button {
+    background: #f8eae5;
+    color: #a34c37;
+}
+
+.edit-details {
+    border-top: 1px solid #e8eee9;
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+.edit-details summary {
+    color: #07583e;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.edit-form {
+    margin-top: 18px;
+}
+
+.status-form {
+    margin-top: 15px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.empty-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e7f1eb;
+    color: #07583e;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    margin: 0 auto 15px;
+}
+
+.empty-state h3 {
+    color: #07583e;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #87928b;
+    font-size: 12px;
+}
+
+.information-panel {
+    display: flex;
+    gap: 15px;
+    background: #f2f7f3;
+    border: 1px solid #dfeae1;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.information-icon {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dcebe0;
+    color: #07583e;
+    font-weight: 800;
+}
+
+.information-panel h3 {
+    color: #07583e;
+    font-size: 13px;
+    margin: 2px 0 10px;
+}
+
+.information-panel ul {
+    padding-left: 18px;
+    margin: 0 0 10px;
+}
+
+.information-panel li,
+.information-panel p {
+    color: #64746a;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.information-panel p {
+    margin-bottom: 0;
+}
+
+@media (max-width: 850px) {
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .workshop-assignment-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .event-head-page {
+        padding: 22px 14px 40px;
+    }
+
+    .page-heading {
+        flex-direction: column;
+    }
+
+    .page-heading h1 {
+        font-size: 27px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .event-head-top,
+    .assignment-heading {
+        flex-direction: column;
+    }
+
+    .workshop-assignment-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+
+</style>
+
+{% endblock %}

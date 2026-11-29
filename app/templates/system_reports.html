@@ -1,0 +1,400 @@
+
+{% extends "base.html" %}
+
+{% block title %}System Reports | A&A 2027{% endblock %}
+
+{% block content %}
+<style>
+    .reports-page {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px 20px 60px;
+        color: #26392e;
+    }
+
+    .reports-header {
+        margin-bottom: 28px;
+    }
+
+    .reports-eyebrow {
+        color: #a88745;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .reports-header h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(28px, 4vw, 40px);
+        color: #173d2b;
+        margin: 8px 0;
+    }
+
+    .reports-header p {
+        color: #7b877f;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .report-section {
+        background: #fff;
+        border: 1px solid #e5eae4;
+        border-radius: 13px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(25, 50, 35, .04);
+    }
+
+    .report-section h2 {
+        font-family: Georgia, serif;
+        color: #214832;
+        font-size: 21px;
+        margin: 0 0 6px;
+    }
+
+    .section-description {
+        color: #849087;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0 0 22px;
+    }
+
+    .report-cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .report-card {
+        background: #f8faf7;
+        border: 1px solid #e7ece6;
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    .report-card .label {
+        color: #77847a;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .report-card .value {
+        display: block;
+        color: #214832;
+        font-family: Georgia, serif;
+        font-size: 30px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .report-card .description {
+        color: #89948b;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    .report-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e8ede7;
+        border-radius: 8px;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 550px;
+    }
+
+    .report-table th {
+        background: #f7f9f6;
+        color: #657268;
+        font-size: 10px;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        text-align: left;
+        padding: 13px 15px;
+        white-space: nowrap;
+    }
+
+    .report-table td {
+        padding: 14px 15px;
+        border-top: 1px solid #edf0eb;
+        color: #46574b;
+        font-size: 12px;
+    }
+
+    .report-table td strong {
+        color: #294532;
+    }
+
+    .report-note {
+        background: #f0f4f1;
+        border: 1px solid #e0e8e1;
+        border-radius: 8px;
+        padding: 13px 15px;
+        margin-top: 18px;
+        color: #617166;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 5px;
+        color: #52685a;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+        .report-cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .report-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .report-section {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="reports-page">
+
+    <div class="reports-header">
+        <div class="reports-eyebrow">
+            System Administration / Module 08
+        </div>
+
+        <h1>System Reports</h1>
+
+        <p>
+            Monitor candidate records, workshop attendance,
+            and judging submission activity across A&A 2027.
+        </p>
+    </div>
+
+    <!-- CANDIDATE REPORT -->
+
+    <section class="report-section">
+
+        <h2>Candidate Statistics</h2>
+
+        <p class="section-description">
+            Overview of active candidates registered in the system.
+        </p>
+
+        <div class="report-cards">
+
+            <div class="report-card">
+                <span class="label">Total Candidates</span>
+                <span class="value">
+                    {{ candidate_report.total }}
+                </span>
+                <div class="description">All active candidates</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Ambassadors</span>
+                <span class="value">
+                    {{ candidate_report.ambassador }}
+                </span>
+                <div class="description">Male division</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Ambassadresses</span>
+                <span class="value">
+                    {{ candidate_report.ambassadress }}
+                </span>
+                <div class="description">Female division</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Colleges Represented</span>
+                <span class="value">
+                    {{ candidate_report.by_college|length }}
+                </span>
+                <div class="description">Colleges with active candidates</div>
+            </div>
+
+        </div>
+
+        <h3 style="font-family: Georgia, serif; color: #254a33; font-size: 17px; margin: 25px 0 13px;">
+            Candidates by College
+        </h3>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>College</th>
+                        <th>Number of Candidates</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for college, count in candidate_report.by_college|dictsort %}
+                    <tr>
+                        <td><strong>{{ college }}</strong></td>
+                        <td>{{ count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2">No candidate records available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ATTENDANCE REPORT -->
+
+    <section class="report-section">
+
+        <h2>Workshop Attendance Report</h2>
+
+        <p class="section-description">
+            Summary of recorded candidate attendance across the four workshops.
+        </p>
+
+        <div class="report-cards">
+
+            <div class="report-card">
+                <span class="label">Total Records</span>
+                <span class="value">
+                    {{ attendance_report.total }}
+                </span>
+                <div class="description">Recorded attendance entries</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Present</span>
+                <span class="value">
+                    {{ attendance_report.present }}
+                </span>
+                <div class="description">Marked present</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Late</span>
+                <span class="value">
+                    {{ attendance_report.late }}
+                </span>
+                <div class="description">Marked late</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Absent</span>
+                <span class="value">
+                    {{ attendance_report.absent }}
+                </span>
+                <div class="description">Marked absent</div>
+            </div>
+
+        </div>
+
+        <h3 style="font-family: Georgia, serif; color: #254a33; font-size: 17px; margin: 25px 0 13px;">
+            Attendance by Workshop
+        </h3>
+
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Workshop</th>
+                        <th>Present</th>
+                        <th>Late</th>
+                        <th>Absent</th>
+                        <th>Excused</th>
+                        <th>Total Records</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for workshop, counts in attendance_report.by_workshop|dictsort %}
+                    <tr>
+                        <td><strong>{{ workshop }}</strong></td>
+                        <td>{{ counts.present }}</td>
+                        <td>{{ counts.late }}</td>
+                        <td>{{ counts.absent }}</td>
+                        <td>{{ counts.excused }}</td>
+                        <td>{{ counts.total }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No workshop attendance records available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="report-note">
+            Excused attendance is included in the recorded attendance totals.
+            Missing attendance entries are not automatically counted as absences.
+        </div>
+
+    </section>
+
+    <!-- JUDGING REPORT -->
+
+    <section class="report-section">
+
+        <h2>Judging Submission Report</h2>
+
+        <p class="section-description">
+            Overview of score sheets recorded by assigned judges.
+        </p>
+
+        <div class="report-cards">
+
+            <div class="report-card">
+                <span class="label">Total Score Sheets</span>
+                <span class="value">
+                    {{ submission_report.total }}
+                </span>
+                <div class="description">All recorded submissions</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Submitted</span>
+                <span class="value">
+                    {{ submission_report.submitted }}
+                </span>
+                <div class="description">Submitted score sheets</div>
+            </div>
+
+            <div class="report-card">
+                <span class="label">Draft</span>
+                <span class="value">
+                    {{ submission_report.draft }}
+                </span>
+                <div class="description">Unsubmitted score sheets</div>
+            </div>
+
+        </div>
+
+        <div class="report-note">
+            Draft score sheets are not treated as submitted or finalized scores.
+            These figures describe submission records, not candidate rankings.
+        </div>
+
+    </section>
+
+    <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+{% endblock %}

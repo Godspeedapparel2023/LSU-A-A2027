@@ -1,0 +1,92 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ candidate.full_name }} | A&A 2027{% endblock %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <a href="{{ url_for('main.home') }}" class="profile-back">
+        ← BACK TO OFFICIAL CANDIDATES
+    </a>
+
+    <div class="profile-layout">
+
+        <div class="profile-portrait">
+
+            {% if candidate.photo_filename %}
+                <img
+                    src="{{ url_for('static', filename='uploads/candidates/' ~ candidate.photo_filename) }}"
+                    alt="{{ candidate.full_name }}"
+                >
+            {% else %}
+                <div class="profile-placeholder">
+                    <span>A&A</span>
+                    <small>2027</small>
+                </div>
+            {% endif %}
+
+            <div class="portrait-caption">
+                <span>OFFICIAL DELEGATE</span>
+                <span>A&A 2027</span>
+            </div>
+
+        </div>
+
+        <div class="profile-information">
+
+            <p class="eyebrow">
+                {{ candidate.division }} · OFFICIAL CANDIDATE
+            </p>
+
+            <h1>{{ candidate.full_name }}</h1>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-detail">
+                <span>DIVISION</span>
+                <strong>{{ candidate.division }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>COLLEGE REPRESENTATION</span>
+                <strong>{{ candidate.college }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <span>CANDIDATE NUMBER</span>
+                <strong>
+                    {{ candidate.candidate_number or 'To be announced' }}
+                </strong>
+            </div>
+
+            {% if candidate.advocacy_title %}
+                <div class="profile-advocacy">
+                    <p class="eyebrow">ADVOCACY</p>
+                    <h2>{{ candidate.advocacy_title }}</h2>
+                </div>
+            {% endif %}
+
+            <div class="profile-biography">
+                <p class="eyebrow">GET TO KNOW THE CANDIDATE</p>
+
+                <h2>Beyond the Title.</h2>
+
+                <p>
+                    {{ candidate.biography or
+                    'The official candidate biography will be announced soon.' }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('main.home') }}" class="profile-return">
+                EXPLORE OTHER CANDIDATES
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

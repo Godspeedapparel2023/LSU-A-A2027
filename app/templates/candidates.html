@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Candidate Content | A&A 2027{% endblock %}
+{% block content %}<div class="pagehead"><div><p class="eyebrow">CANDIDATE CONTENT</p><h1>Candidate Profiles</h1><p class="muted">Manage candidate information, biographies, advocacy titles, and official photos.</p></div></div>
+<section class="panel"><h2>Add candidate</h2><form method="post" enctype="multipart/form-data" action="{{ url_for('content.add_candidate') }}" class="formgrid">
+<label>Full name<input name="full_name" required></label><label>College<input name="college" required placeholder="e.g. CTE"></label>
+<label>Division<select name="division" required><option value="Ambassador">Ambassador</option><option value="Ambassadress">Ambassadress</option></select></label>
+<label>Candidate number<input name="candidate_number"></label><label>Advocacy title<input name="advocacy_title"></label>
+<label>Official photo<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></label>
+<label class="span2">Biography<textarea name="biography" rows="3"></textarea></label>
+<div class="end"><button class="primary">+ Add candidate</button></div></form></section>
+<section class="panel"><h2>Candidate records</h2>{% if candidates %}<div class="candidategrid">{% for c in candidates %}
+<article class="candidatecard">{% if c.photo_filename %}<img src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}" alt="Candidate photo">{% else %}<div class="placeholder">A&A 2027</div>{% endif %}
+<div class="candidatebody"><span class="eyebrow">{{ c.division }} · {{ c.college }}</span><h3>{{ c.full_name }}</h3><p class="muted">{{ c.advocacy_title or 'No advocacy title added' }}</p><span class="pill {{ 'green' if c.is_published else 'amber' }}">{{ 'Published' if c.is_published else 'Draft' }}</span>
+<details><summary>Edit profile</summary><form method="post" enctype="multipart/form-data" action="{{ url_for('content.edit_candidate', candidate_id=c.id) }}" class="mini">
+<input name="full_name" value="{{ c.full_name }}" required><input name="college" value="{{ c.college }}" required>
+<select name="division"><option {{ 'selected' if c.division=='Ambassador' }}>Ambassador</option><option {{ 'selected' if c.division=='Ambassadress' }}>Ambassadress</option></select>
+<input name="candidate_number" value="{{ c.candidate_number or '' }}" placeholder="Candidate number">
+<input name="advocacy_title" value="{{ c.advocacy_title or '' }}" placeholder="Advocacy title">
+<textarea name="biography" rows="3" placeholder="Biography">{{ c.biography or '' }}</textarea><label>Replace photo<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></label><button class="secondary">Save profile</button></form></details>
+<div class="rowactions"><form method="post" action="{{ url_for('content.publish_candidate', candidate_id=c.id) }}"><button class="secondary">{{ 'Unpublish' if c.is_published else 'Publish' }}</button></form>
+{% if current_user.role == 'superadmin' %}<form method="post" action="{{ url_for('content.delete_candidate', candidate_id=c.id) }}"><button class="textdanger" onclick="return confirm('Archive this candidate profile?')">Delete / Archive</button></form>{% endif %}</div>
+</div></article>{% endfor %}</div>{% else %}<p class="muted">No candidate profiles yet.</p>{% endif %}</section>{% endblock %}

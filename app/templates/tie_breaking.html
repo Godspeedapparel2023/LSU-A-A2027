@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.tie-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 45px 22px 80px;
+    color: #183b2d;
+}
+
+.tie-header {
+    margin-bottom: 32px;
+}
+
+.tie-eyebrow {
+    color: #a4864c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.tie-header h1 {
+    margin: 12px 0;
+    color: #103b2b;
+    font-family: Georgia, serif;
+    font-size: 40px;
+}
+
+.tie-header p {
+    max-width: 760px;
+    color: #718078;
+    line-height: 1.7;
+}
+
+.tie-card {
+    margin-bottom: 25px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e9e5dc;
+    border-radius: 14px;
+    box-shadow: 0 10px 35px rgba(20, 50, 35, .04);
+}
+
+.tie-card h2 {
+    margin: 0 0 8px;
+    color: #103b2b;
+    font-family: Georgia, serif;
+    font-size: 25px;
+}
+
+.tie-description {
+    margin-bottom: 22px;
+    color: #7b867e;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.tie-alert {
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    background: #fff8e9;
+    border-left: 4px solid #b99a5b;
+    color: #765c2b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.tie-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tie-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.tie-table th {
+    padding: 13px;
+    background: #103b2b;
+    color: white;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tie-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #eeeae2;
+    font-size: 13px;
+    color: #46564d;
+}
+
+.tie-table tr:last-child td {
+    border-bottom: none;
+}
+
+.tie-candidate {
+    color: #183b2d;
+    font-weight: 700;
+}
+
+.tie-score {
+    color: #183b2d;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tie-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 30px;
+    background: #fff1d8;
+    color: #916c2d;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.tie-status.resolved {
+    background: #e5f1e9;
+    color: #267348;
+}
+
+.tie-form {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #eeeae2;
+}
+
+.tie-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #294638;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tie-form select,
+.tie-form textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dcded8;
+    border-radius: 8px;
+    background: #fff;
+    color: #183b2d;
+    font: inherit;
+    font-size: 13px;
+}
+
+.tie-form textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.tie-field {
+    margin-bottom: 18px;
+}
+
+.tie-button {
+    display: inline-block;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #103b2b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    cursor: pointer;
+}
+
+.tie-button:hover {
+    background: #1b5940;
+}
+
+.tie-empty {
+    padding: 25px;
+    border: 1px dashed #d8d4c9;
+    border-radius: 10px;
+    color: #858d86;
+    text-align: center;
+    font-size: 13px;
+}
+
+.tie-note {
+    margin-top: 18px;
+    color: #89928b;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+    .tie-page {
+        padding: 30px 14px 55px;
+    }
+
+    .tie-card {
+        padding: 18px;
+    }
+
+    .tie-header h1 {
+        font-size: 32px;
+    }
+}
+</style>
+
+
+<div class="tie-page">
+
+    <header class="tie-header">
+        <div class="tie-eyebrow">
+            A&A 2027 · Master Tabulation
+        </div>
+
+        <h1>Top 3 Tie-Breaking</h1>
+
+        <p>
+            This section records the separate Organizing Committee
+            decision when candidates are tied for the third qualifying
+            position. The system will not automatically confirm the
+            Top 3 while a tie remains unresolved.
+        </p>
+    </header>
+
+
+    {% for division_name, division_data in results.items() %}
+
+    <section class="tie-card">
+
+        <h2>{{ division_name }}</h2>
+
+        <p class="tie-description">
+            Qualifying scores are calculated independently for this division.
+        </p>
+
+
+        {% if division_data.tie_pending %}
+
+            <div class="tie-alert">
+                <strong>Organizing Committee decision required.</strong>
+                A tie has been detected for the third qualifying position.
+                Final Q&A and final ranking for this division remain on hold.
+            </div>
+
+            <div class="tie-table-wrap">
+                <table class="tie-table">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>College</th>
+                            <th>Qualifying Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in division_data.tie_candidates %}
+                        <tr>
+                            <td class="tie-candidate">
+                                {{ item.candidate.full_name }}
+                            </td>
+
+                            <td>
+                                {{ item.candidate.college }}
+                            </td>
+
+                            <td class="tie-score">
+                                {{ "%.4f"|format(item.qualifying_score) }}
+                            </td>
+
+                            <td>
+                                <span class="tie-status">
+                                    Tied for Third
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+
+            <form
+                class="tie-form"
+                method="POST"
+                action="{{ url_for(
+                    'admin.resolve_top_three_tie',
+                    division=division_name
+                ) }}"
+            >
+
+                <div class="tie-field">
+                    <label for="selected_candidate">
+                        Organizing Committee Selection
+                    </label>
+
+                    <select
+                        name="selected_candidate_id"
+                        id="selected_candidate"
+                        required
+                    >
+                        <option value="">Select the candidate chosen by the committee</option>
+
+                        {% for item in division_data.tie_candidates %}
+                        <option value="{{ item.candidate.id }}">
+                            {{ item.candidate.full_name }}
+                            — {{ item.candidate.college }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="tie-field">
+                    <label for="decision_reason">
+                        Committee Decision and Justification
+                    </label>
+
+                    <textarea
+                        name="decision_reason"
+                        id="decision_reason"
+                        placeholder="Enter the Organizing Committee's decision and justification..."
+                        required
+                        minlength="10"
+                    ></textarea>
+                </div>
+
+
+                <button class="tie-button" type="submit">
+                    Record Committee Decision
+                </button>
+
+            </form>
+
+
+        {% elif division_data.tie_resolved %}
+
+            <div class="tie-alert">
+                <strong>Tie resolved.</strong>
+                The Organizing Committee's selection has been recorded.
+                The selected candidate may proceed as the third Top 3 qualifier.
+            </div>
+
+            {% if division_data.tie_decision %}
+
+                <div class="tie-table-wrap">
+                    <table class="tie-table">
+                        <thead>
+                            <tr>
+                                <th>Selected Candidate</th>
+                                <th>Decision Status</th>
+                                <th>Decision Date</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td class="tie-candidate">
+                                    {% if division_data.tie_decision.selected_candidate %}
+                                        {{ division_data.tie_decision.selected_candidate.full_name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="tie-status resolved">
+                                        Resolved
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if division_data.tie_decision.decided_at %}
+                                        {{ division_data.tie_decision.decided_at.strftime("%B %d, %Y %I:%M %p") }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if division_data.tie_decision.decided_by %}
+                                        {{ division_data.tie_decision.decided_by.name }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="tie-note">
+                    <strong>Recorded justification:</strong><br>
+                    {{ division_data.tie_decision.decision_reason }}
+                </p>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="tie-empty">
+                No unresolved tie for the third qualifying position
+                has been detected in this division.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
