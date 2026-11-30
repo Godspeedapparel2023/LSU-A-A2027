@@ -16,7 +16,6 @@ from flask_login import (
 
 from app.models import User
 
-
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -74,7 +73,7 @@ def login():
 # STAFF LOGOUT
 # ==========================================
 
-@auth_bp.route("/logout", methods=["POST"])
+@auth_bp.route("/logout", methods=["GET", "POST"])
 def logout():
 
     if current_user.is_authenticated:
@@ -86,5 +85,5 @@ def logout():
     )
 
     return redirect(
-        url_for("main.home")
+        url_for("auth.login")
     )
