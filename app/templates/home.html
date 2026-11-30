@@ -3,6 +3,529 @@
 
 {% block title %}A&A 2027 | Ambassador & Ambassadress{% endblock %}
 
+{% block extra_styles %}
+
+/* =========================================
+   A&A 2027 HOMEPAGE DESIGN
+========================================= */
+
+.page-shell {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* HERO */
+
+.pageant-hero {
+    position: relative;
+    min-height: 650px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 100px max(8%, calc((100% - 1320px) / 2)) 85px;
+    background:
+        linear-gradient(90deg, rgba(13, 43, 31, .98), rgba(20, 61, 43, .90)),
+        var(--green-dark);
+    color: white;
+}
+
+.pageant-hero::before {
+    position: absolute;
+    top: -180px;
+    right: -100px;
+    width: 650px;
+    height: 650px;
+    border: 1px solid rgba(230, 213, 173, .2);
+    border-radius: 50%;
+    content: "";
+}
+
+.pageant-hero::after {
+    position: absolute;
+    top: -100px;
+    right: -20px;
+    width: 490px;
+    height: 490px;
+    border: 1px solid rgba(230, 213, 173, .15);
+    border-radius: 50%;
+    content: "";
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    width: min(900px, 100%);
+}
+
+.pageant-kicker,
+.hero-edition {
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.pageant-kicker {
+    margin-bottom: 25px;
+}
+
+.hero-line {
+    width: 65px;
+    height: 2px;
+    margin: 22px 0;
+    background: var(--gold);
+}
+
+.hero-edition {
+    margin-bottom: 22px;
+}
+
+.pageant-hero h1 {
+    max-width: 950px;
+    margin: 0;
+    color: white;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(48px, 8vw, 100px);
+    font-weight: 500;
+    line-height: .98;
+    letter-spacing: -2px;
+}
+
+.pageant-hero h1 span {
+    color: var(--gold);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.hero-description {
+    max-width: 580px;
+    margin: 30px 0;
+    color: rgba(255, 255, 255, .78);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-signature {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    color: var(--gold-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.hero-bottom {
+    position: absolute;
+    right: 8%;
+    bottom: 28px;
+    left: 8%;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(230, 213, 173, .3);
+    color: rgba(255, 255, 255, .65);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+/* INTRODUCTION */
+
+.pageant-intro {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 115px 25px 110px;
+    text-align: center;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 16px;
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.pageant-intro h2,
+.pageant-closing h2 {
+    margin: 0 0 25px;
+    color: var(--green);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.pageant-intro h2 span,
+.pageant-closing h2 span {
+    display: block;
+    color: var(--gold);
+    font-style: italic;
+}
+
+.pageant-intro > p:not(.eyebrow) {
+    max-width: 680px;
+    margin: 0 auto;
+    color: #707c73;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.intro-divider {
+    width: 65px;
+    height: 1px;
+    margin: 35px auto 22px;
+    background: var(--gold);
+}
+
+.intro-signature {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+/* CANDIDATE DIVISIONS */
+
+.division-section {
+    padding: 90px max(5%, calc((100% - 1380px) / 2)) 105px;
+}
+
+.ambassador-section {
+    background: #eef1eb;
+}
+
+.ambassadress-section {
+    background: #fff;
+}
+
+.division-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #d9dfd7;
+}
+
+.division-heading .eyebrow {
+    margin-bottom: 12px;
+}
+
+.division-heading h2 {
+    margin: 0;
+    color: var(--green);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(35px, 5vw, 58px);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.division-heading h2 span {
+    color: var(--gold);
+}
+
+.division-heading p:not(.eyebrow) {
+    margin: 13px 0 0;
+    color: #718077;
+    font-size: 13px;
+}
+
+.division-number {
+    color: rgba(23, 68, 50, .13);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 100px;
+    font-weight: 600;
+    line-height: .8;
+}
+
+/* CANDIDATE GRID */
+
+.candidategrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    align-items: stretch;
+}
+
+.candidatecard {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e5e9e3;
+    background: white;
+    box-shadow: 0 10px 30px rgba(20, 55, 38, .06);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.candidatecard:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 38px rgba(20, 55, 38, .12);
+}
+
+.candidate-image {
+    position: relative;
+    height: 390px;
+    overflow: hidden;
+    background: #e5e9e2;
+}
+
+.candidate-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform .5s ease;
+}
+
+.candidatecard:hover .candidate-image img {
+    transform: scale(1.045);
+}
+
+.placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #174432, #102e22);
+    color: var(--gold-light);
+}
+
+.placeholder span {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 55px;
+}
+
+.placeholder small {
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+
+.candidate-image-overlay {
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgba(8, 30, 21, .55));
+    pointer-events: none;
+}
+
+.candidate-number {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    z-index: 2;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.candidatebody {
+    padding: 25px 24px 28px;
+}
+
+.candidatebody .eyebrow {
+    margin-bottom: 10px;
+    font-size: 9px;
+}
+
+.candidatebody h3 {
+    margin: 0 0 12px;
+    color: var(--green);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.candidate-advocacy {
+    margin: 0 0 12px;
+    color: #98763d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.candidatebody > p:not(.candidate-advocacy) {
+    color: #778179;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.profile-return {
+    display: inline-block;
+    margin-top: 15px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--gold);
+    color: var(--green);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    transition: color .2s ease;
+}
+
+.profile-return:hover {
+    color: var(--gold);
+}
+
+/* EMPTY CANDIDATES */
+
+.empty-candidates {
+    grid-column: 1 / -1;
+    padding: 75px 25px;
+    border: 1px solid #dce3db;
+    background: rgba(255, 255, 255, .75);
+    text-align: center;
+}
+
+.empty-candidates h3 {
+    margin: 0 0 12px;
+    color: var(--green);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.empty-candidates p {
+    color: #78837b;
+    font-size: 13px;
+}
+
+/* CLOSING */
+
+.pageant-closing {
+    padding: 105px 25px;
+    background: var(--green-dark);
+    color: white;
+    text-align: center;
+}
+
+.pageant-closing .eyebrow {
+    color: var(--gold-light);
+}
+
+.pageant-closing h2 {
+    margin: 0 auto 25px;
+    color: white;
+}
+
+.pageant-closing h2 span {
+    color: var(--gold);
+}
+
+.pageant-closing > p:not(.eyebrow) {
+    max-width: 620px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, .72);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.closing-ornament {
+    margin: 30px 0 20px;
+    color: var(--gold);
+    font-size: 25px;
+}
+
+.pageant-closing > span {
+    color: var(--gold-light);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .candidategrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .candidate-image {
+        height: 350px;
+    }
+}
+
+@media (max-width: 650px) {
+    .pageant-hero {
+        min-height: 580px;
+        padding: 75px 7% 90px;
+    }
+
+    .pageant-hero h1 {
+        font-size: clamp(43px, 12vw, 68px);
+        letter-spacing: -1px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .hero-signature {
+        gap: 8px;
+        font-size: 8px;
+    }
+
+    .hero-bottom {
+        right: 7%;
+        left: 7%;
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .pageant-intro {
+        padding: 75px 7%;
+    }
+
+    .division-section {
+        padding: 70px 6%;
+    }
+
+    .division-heading {
+        align-items: flex-start;
+    }
+
+    .division-number {
+        font-size: 65px;
+    }
+
+    .candidategrid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .candidate-image {
+        height: 430px;
+    }
+
+    .pageant-closing {
+        padding: 80px 7%;
+    }
+}
+
+@media (max-width: 380px) {
+    .candidate-image {
+        height: 350px;
+    }
+
+    .hero-bottom {
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+{% endblock %}
+
 {% block content %}
 
 <!-- GRAND OPENING -->
@@ -14,7 +537,7 @@
 
         <h1>
             AMBASSADOR
-            <span>&</span>
+            <span>&amp;</span>
             AMBASSADRESS
         </h1>
 
@@ -38,7 +561,6 @@
     </div>
 </section>
 
-
 <!-- INTRODUCTION -->
 <section class="pageant-intro">
     <p class="eyebrow">MORE THAN A TITLE</p>
@@ -60,7 +582,6 @@
         ELEGANCE · PURPOSE · EXCELLENCE
     </span>
 </section>
-
 
 <!-- AMBASSADOR DIVISION -->
 <section class="division-section ambassador-section">
@@ -157,7 +678,6 @@
     </div>
 </section>
 
-
 <!-- AMBASSADRESS DIVISION -->
 <section class="division-section ambassadress-section">
 
@@ -252,7 +772,6 @@
 
     </div>
 </section>
-
 
 <!-- CLOSING -->
 <section class="pageant-closing">
