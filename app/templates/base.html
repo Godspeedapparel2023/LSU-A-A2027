@@ -8,7 +8,6 @@
     <title>{% block title %}A&A 2027 | Ambassador & Ambassadress{% endblock %}</title>
 
     <meta name="description" content="The official A&A 2027 Ambassador and Ambassadress pageant of La Salle University.">
-
     <meta name="theme-color" content="#092D22">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +20,8 @@
 
 <body>
 
+{% set user_role = normalize_role(current_user.role) if current_user.is_authenticated else '' %}
+
 <header class="topbar">
 
     <a class="brand" href="{{ url_for('main.home') }}">
@@ -31,24 +32,34 @@
 
         {% if current_user.is_authenticated %}
 
-            {% if current_user.role == 'superadmin' %}
+            {% if user_role == 'superadmin' %}
 
                 <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('content.candidates') }}">Candidates</a>
                 <a href="{{ url_for('admin.judges') }}">Judges</a>
+                <a href="{{ url_for('account_management.accounts') }}">Accounts</a>
+                <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
 
-            {% elif current_user.role == 'master' %}
+            {% elif user_role == 'master' %}
 
                 <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('admin.judges') }}">Judges</a>
+                <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                <a href="{{ url_for('main.master_attendance') }}">Attendance</a>
+                <a href="{{ url_for('main.master_results') }}">Results</a>
 
-            {% elif current_user.role == 'content_manager' %}
+            {% elif user_role == 'content_manager' %}
 
                 <a href="{{ url_for('content.candidates') }}">Candidates</a>
 
-            {% elif current_user.role == 'judge' %}
+            {% elif user_role == 'judge' %}
 
                 <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+            {% elif user_role == 'event_head' %}
+
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('main.master_attendance') }}">My Attendance</a>
 
             {% endif %}
 
