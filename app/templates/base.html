@@ -7,10 +7,8 @@
 
     <title>{% block title %}A&A 2027 | Official Pageant Platform{% endblock %}</title>
 
-    <!-- Main A&A 2027 Design System -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -263,66 +261,107 @@
                 </span>
             </a>
 
-            
-<nav class="nav-links" aria-label="Main navigation">
+            <nav class="nav-links" aria-label="Main navigation">
 
-    <a href="{{ url_for('main.home') }}">Home</a>
-    <a href="{{ url_for('results_publication.public_results') }}">Official Results</a>
+                <a href="{{ url_for('main.home') }}">Home</a>
 
-    {% if current_user.is_authenticated %}
-        {% set user_role = normalize_role(current_user.role) %}
+                <a href="{{ url_for('results_publication.public_results') }}">
+                    Official Results
+                </a>
 
-        {% if user_role == 'superadmin' %}
+                {% if current_user.is_authenticated %}
 
-            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('content.candidates') }}">Candidates</a>
-            <a href="{{ url_for('admin.judges') }}">Judges</a>
-            <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
-            <a href="{{ url_for('admin.competitions') }}">Competitions</a>
-            <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
-            <a href="{{ url_for('admin.scoring_review') }}">Score Review</a>
-            <a href="{{ url_for('awards.management') }}">Awards</a>
+                    {% set user_role = normalize_role(current_user.role) %}
 
-        {% elif user_role == 'master' %}
+                    {% if user_role == 'superadmin' %}
 
-            <a href="{{ url_for('main.master_dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('admin.judges') }}">Judges</a>
-            <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
-            <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
-            <a href="{{ url_for('admin.activity_scores') }}">Activity Scores</a>
-            <a href="{{ url_for('main.master_results') }}">Results</a>
-            <a href="{{ url_for('awards.management') }}">Awards</a>
+                        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('content.candidates') }}">Candidates</a>
+                        <a href="{{ url_for('admin.judges') }}">Judges</a>
+                        <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                        <a href="{{ url_for('admin.competitions') }}">Competitions</a>
+                        <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
+                        <a href="{{ url_for('admin.scoring_review') }}">Score Review</a>
+                        <a href="{{ url_for('awards.management') }}">Awards</a>
 
-        {% elif user_role == 'content_manager' %}
+                    {% elif user_role == 'master' %}
 
-            <a href="{{ url_for('content.candidates') }}">Candidates</a>
+                        <a href="{{ url_for('main.master_dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('admin.judges') }}">Judges</a>
+                        <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                        <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
+                        <a href="{{ url_for('admin.activity_scores') }}">Activity Scores</a>
+                        <a href="{{ url_for('main.master_results') }}">Results</a>
+                        <a href="{{ url_for('awards.management') }}">Awards</a>
 
-        {% elif user_role == 'judge' %}
+                    {% elif user_role == 'content_manager' %}
 
-            <a href="{{ url_for('judge.dashboard') }}">Judge Dashboard</a>
-            <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
+                        <a href="{{ url_for('content.candidates') }}">Candidates</a>
 
-        {% elif user_role == 'event_head' %}
+                    {% elif user_role == 'judge' %}
 
-            <a href="{{ url_for('main.dashboard') }}">My Attendance</a>
-            <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
+                        <a href="{{ url_for('judge.dashboard') }}">Judge Dashboard</a>
+                        <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
+
+                    {% elif user_role == 'event_head' %}
+
+                        <a href="{{ url_for('main.dashboard') }}">My Attendance</a>
+                        <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
+
+                    {% endif %}
+
+                    <span class="nav-user">{{ current_user.name }}</span>
+
+                    <form class="logout-form"
+                          method="POST"
+                          action="{{ url_for('auth.logout') }}">
+
+                        <button type="submit" class="logout-button">
+                            Logout
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}">Staff Login</a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="flash-wrap">
+
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
 
         {% endif %}
 
-        <span class="nav-user">{{ current_user.name }}</span>
+    {% endwith %}
 
-        <form class="logout-form"
-              method="POST"
-              action="{{ url_for('auth.logout') }}">
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
 
-            <button type="submit">Logout</button>
+    <footer class="site-footer">
+        A&amp;A 2027 · Official Ambassador &amp; Ambassadress Platform · La Salle University
+    </footer>
 
-        </form>
+    {% block scripts %}{% endblock %}
 
-    {% else %}
-
-        <a href="{{ url_for('auth.login') }}">Staff Login</a>
-
-    {% endif %}
-
-</nav>
+</body>
+</html>
