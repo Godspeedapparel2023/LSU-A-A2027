@@ -1,21 +1,485 @@
-{% extends 'base.html' %}{% block title %}Candidate Content | A&A 2027{% endblock %}
-{% block content %}<div class="pagehead"><div><p class="eyebrow">CANDIDATE CONTENT</p><h1>Candidate Profiles</h1><p class="muted">Manage candidate information, biographies, advocacy titles, and official photos.</p></div></div>
-<section class="panel"><h2>Add candidate</h2><form method="post" enctype="multipart/form-data" action="{{ url_for('content.add_candidate') }}" class="formgrid">
-<label>Full name<input name="full_name" required></label><label>College<input name="college" required placeholder="e.g. CTE"></label>
-<label>Division<select name="division" required><option value="Ambassador">Ambassador</option><option value="Ambassadress">Ambassadress</option></select></label>
-<label>Candidate number<input name="candidate_number"></label><label>Advocacy title<input name="advocacy_title"></label>
-<label>Official photo<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></label>
-<label class="span2">Biography<textarea name="biography" rows="3"></textarea></label>
-<div class="end"><button class="primary">+ Add candidate</button></div></form></section>
-<section class="panel"><h2>Candidate records</h2>{% if candidates %}<div class="candidategrid">{% for c in candidates %}
-<article class="candidatecard">{% if c.photo_filename %}<img src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}" alt="Candidate photo">{% else %}<div class="placeholder">A&A 2027</div>{% endif %}
-<div class="candidatebody"><span class="eyebrow">{{ c.division }} · {{ c.college }}</span><h3>{{ c.full_name }}</h3><p class="muted">{{ c.advocacy_title or 'No advocacy title added' }}</p><span class="pill {{ 'green' if c.is_published else 'amber' }}">{{ 'Published' if c.is_published else 'Draft' }}</span>
-<details><summary>Edit profile</summary><form method="post" enctype="multipart/form-data" action="{{ url_for('content.edit_candidate', candidate_id=c.id) }}" class="mini">
-<input name="full_name" value="{{ c.full_name }}" required><input name="college" value="{{ c.college }}" required>
-<select name="division"><option {{ 'selected' if c.division=='Ambassador' }}>Ambassador</option><option {{ 'selected' if c.division=='Ambassadress' }}>Ambassadress</option></select>
-<input name="candidate_number" value="{{ c.candidate_number or '' }}" placeholder="Candidate number">
-<input name="advocacy_title" value="{{ c.advocacy_title or '' }}" placeholder="Advocacy title">
-<textarea name="biography" rows="3" placeholder="Biography">{{ c.biography or '' }}</textarea><label>Replace photo<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></label><button class="secondary">Save profile</button></form></details>
-<div class="rowactions"><form method="post" action="{{ url_for('content.publish_candidate', candidate_id=c.id) }}"><button class="secondary">{{ 'Unpublish' if c.is_published else 'Publish' }}</button></form>
-{% if current_user.role == 'superadmin' %}<form method="post" action="{{ url_for('content.delete_candidate', candidate_id=c.id) }}"><button class="textdanger" onclick="return confirm('Archive this candidate profile?')">Delete / Archive</button></form>{% endif %}</div>
-</div></article>{% endfor %}</div>{% else %}<p class="muted">No candidate profiles yet.</p>{% endif %}</section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Candidate Content | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   A&A 2027 — CANDIDATE CONTENT
+========================================= */
+
+.candidate-page {
+    color: #183b32;
+}
+
+.candidate-page .pagehead {
+    margin-bottom: 30px;
+}
+
+.candidate-page .eyebrow {
+    color: #a17c38;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.candidate-page h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 4vw, 42px);
+    color: #173d32;
+    margin: 0 0 10px;
+}
+
+.candidate-page .muted {
+    color: #78847e;
+    line-height: 1.6;
+}
+
+.candidate-page .panel {
+    background: #fff;
+    border: 1px solid #e8e6dc;
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 26px;
+    box-shadow: 0 5px 20px rgba(25, 55, 43, .045);
+}
+
+.candidate-page .panel h2 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: #183b32;
+    margin: 0 0 23px;
+}
+
+.candidate-page .formgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.candidate-page label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #42574e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.candidate-page input,
+.candidate-page select,
+.candidate-page textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #dce2dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #233d33;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.candidate-page input:focus,
+.candidate-page select:focus,
+.candidate-page textarea:focus {
+    border-color: #a17c38;
+    box-shadow: 0 0 0 3px rgba(161, 124, 56, .12);
+}
+
+.candidate-page input[type="file"] {
+    background: #fafaf7;
+    font-size: 12px;
+}
+
+.candidate-page .span2 {
+    grid-column: span 2;
+}
+
+.candidate-page .end {
+    grid-column: span 2;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.candidate-page button {
+    cursor: pointer;
+    border-radius: 7px;
+    padding: 11px 19px;
+    font-weight: 700;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.candidate-page button.primary {
+    color: #fff;
+    background: #174536;
+    border: 1px solid #174536;
+}
+
+.candidate-page button.primary:hover {
+    background: #103529;
+}
+
+.candidate-page button.secondary {
+    color: #174536;
+    background: #f4f6f1;
+    border: 1px solid #dce4dc;
+}
+
+.candidate-page button.secondary:hover {
+    background: #e8eee8;
+}
+
+.candidate-page button.textdanger {
+    color: #a34b42;
+    background: transparent;
+    border: 1px solid #ead8d5;
+}
+
+.candidate-page .candidategrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.candidate-page .candidatecard {
+    overflow: hidden;
+    border: 1px solid #e8e6dc;
+    border-radius: 12px;
+    background: #fff;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.candidate-page .candidatecard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(25, 55, 43, .09);
+}
+
+.candidate-page .candidatecard > img,
+.candidate-page .placeholder {
+    display: block;
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    background: #edf1eb;
+}
+
+.candidate-page .placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #a17c38;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #f5f3e9, #e5ece5);
+}
+
+.candidate-page .candidatebody {
+    padding: 21px;
+}
+
+.candidate-page .candidatebody .eyebrow {
+    display: block;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.candidate-page .candidatebody h3 {
+    margin: 10px 0;
+    color: #173d32;
+    font-family: Georgia, serif;
+    font-size: 21px;
+}
+
+.candidate-page .pill {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.candidate-page .pill.green {
+    background: #e6f1e9;
+    color: #286443;
+}
+
+.candidate-page .pill.amber {
+    background: #f8f0df;
+    color: #936a23;
+}
+
+.candidate-page details {
+    margin-top: 18px;
+    border-top: 1px solid #ecece5;
+    padding-top: 15px;
+}
+
+.candidate-page summary {
+    cursor: pointer;
+    color: #946f31;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.candidate-page .mini {
+    display: grid;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.candidate-page .rowactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.candidate-page .rowactions form {
+    margin: 0;
+}
+
+@media (max-width: 1000px) {
+    .candidate-page .candidategrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .candidate-page .panel {
+        padding: 19px;
+    }
+
+    .candidate-page .formgrid,
+    .candidate-page .candidategrid {
+        grid-template-columns: 1fr;
+    }
+
+    .candidate-page .span2,
+    .candidate-page .end {
+        grid-column: auto;
+    }
+
+    .candidate-page .end {
+        justify-content: stretch;
+    }
+
+    .candidate-page .end button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="candidate-page">
+
+    <div class="pagehead">
+        <div>
+            <p class="eyebrow">CANDIDATE CONTENT MANAGEMENT</p>
+            <h1>Candidate Profiles</h1>
+            <p class="muted">
+                Manage candidate information, biographies, advocacy titles,
+                and official photos.
+            </p>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Add Candidate</h2>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              action="{{ url_for('content.add_candidate') }}"
+              class="formgrid">
+
+            <label>
+                Full Name
+                <input name="full_name" required>
+            </label>
+
+            <label>
+                College
+                <input name="college" required placeholder="e.g. CTE">
+            </label>
+
+            <label>
+                Division
+                <select name="division" required>
+                    <option value="Ambassador">Ambassador</option>
+                    <option value="Ambassadress">Ambassadress</option>
+                </select>
+            </label>
+
+            <label>
+                Candidate Number
+                <input name="candidate_number">
+            </label>
+
+            <label>
+                Advocacy Title
+                <input name="advocacy_title">
+            </label>
+
+            <label>
+                Official Photo
+                <input type="file" name="photo"
+                       accept=".jpg,.jpeg,.png,.webp">
+            </label>
+
+            <label class="span2">
+                Biography
+                <textarea name="biography" rows="4"></textarea>
+            </label>
+
+            <div class="end">
+                <button type="submit" class="primary">
+                    + Add Candidate
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Candidate Records</h2>
+
+        {% if candidates %}
+        <div class="candidategrid">
+
+            {% for c in candidates %}
+            <article class="candidatecard">
+
+                {% if c.photo_filename %}
+                <img src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}"
+                     alt="Candidate photo">
+                {% else %}
+                <div class="placeholder">A&A 2027</div>
+                {% endif %}
+
+                <div class="candidatebody">
+
+                    <span class="eyebrow">
+                        {{ c.division }} · {{ c.college }}
+                    </span>
+
+                    <h3>{{ c.full_name }}</h3>
+
+                    <p class="muted">
+                        {{ c.advocacy_title or 'No advocacy title added' }}
+                    </p>
+
+                    <span class="pill {{ 'green' if c.is_published else 'amber' }}">
+                        {{ 'Published' if c.is_published else 'Draft' }}
+                    </span>
+
+                    <details>
+                        <summary>Edit Profile</summary>
+
+                        <form method="post"
+                              enctype="multipart/form-data"
+                              action="{{ url_for('content.edit_candidate', candidate_id=c.id) }}"
+                              class="mini">
+
+                            <label>
+                                Full Name
+                                <input name="full_name"
+                                       value="{{ c.full_name }}" required>
+                            </label>
+
+                            <label>
+                                College
+                                <input name="college"
+                                       value="{{ c.college }}" required>
+                            </label>
+
+                            <label>
+                                Division
+                                <select name="division">
+                                    <option value="Ambassador"
+                                        {{ 'selected' if c.division == 'Ambassador' }}>
+                                        Ambassador
+                                    </option>
+                                    <option value="Ambassadress"
+                                        {{ 'selected' if c.division == 'Ambassadress' }}>
+                                        Ambassadress
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label>
+                                Candidate Number
+                                <input name="candidate_number"
+                                       value="{{ c.candidate_number or '' }}">
+                            </label>
+
+                            <label>
+                                Advocacy Title
+                                <input name="advocacy_title"
+                                       value="{{ c.advocacy_title or '' }}">
+                            </label>
+
+                            <label>
+                                Biography
+                                <textarea name="biography" rows="4">{{ c.biography or '' }}</textarea>
+                            </label>
+
+                            <label>
+                                Replace Photo
+                                <input type="file" name="photo"
+                                       accept=".jpg,.jpeg,.png,.webp">
+                            </label>
+
+                            <button type="submit" class="secondary">
+                                Save Profile
+                            </button>
+
+                        </form>
+                    </details>
+
+                    <div class="rowactions">
+
+                        <form method="post"
+                              action="{{ url_for('content.publish_candidate', candidate_id=c.id) }}">
+
+                            <button type="submit" class="secondary">
+                                {{ 'Unpublish' if c.is_published else 'Publish' }}
+                            </button>
+
+                        </form>
+
+                        {% if current_user.role == 'superadmin' %}
+                        <form method="post"
+                              action="{{ url_for('content.delete_candidate', candidate_id=c.id) }}">
+
+                            <button type="submit"
+                                    class="textdanger"
+                                    onclick="return confirm('Archive this candidate profile?')">
+                                Delete / Archive
+                            </button>
+
+                        </form>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <p class="muted">No candidate profiles yet.</p>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
