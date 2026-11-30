@@ -43,6 +43,18 @@
         margin-top: 8px;
     }
 
+    .access-notice {
+        background: #f5f8f4;
+        border: 1px solid #e3eae2;
+        border-left: 4px solid #a98745;
+        border-radius: 10px;
+        padding: 13px 16px;
+        margin-bottom: 22px;
+        color: #53695c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
     .workshop-tabs {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -221,6 +233,11 @@
         min-width: 150px;
     }
 
+    .readonly-value {
+        color: #365548;
+        font-size: 13px;
+    }
+
     .attendance-footer {
         padding: 20px 24px;
         border-top: 1px solid #edf0ed;
@@ -291,286 +308,338 @@
     }
 </style>
 
+{% set is_event_head = current_user.role|lower|replace(' ', '_') in ['event_head', 'eventhead'] %}
+
 <div class="attendance-page">
 
     <div class="attendance-header">
         <div>
             <div class="attendance-eyebrow">
-                A&A 2027 | Master Tabulator
+                A&A 2027 |
+                {% if is_event_head %}
+                    Event Head
+                {% else %}
+                    Master Tabulator
+                {% endif %}
             </div>
 
             <h1>Workshop Attendance</h1>
 
             <p>
-                Manage and monitor candidate attendance across all four workshops.
+                {% if is_event_head %}
+                    Manage and monitor attendance for your assigned workshops only.
+                {% else %}
+                    Manage and monitor candidate attendance across all four workshops.
+                {% endif %}
             </p>
         </div>
     </div>
 
+    {% if is_event_head %}
+        <div class="access-notice">
+            <strong>Event Head Access:</strong>
+            You may only access and manage the workshops assigned to your account.
+            Workshops outside your assignment are restricted.
+        </div>
+    {% endif %}
 
     <!-- WORKSHOP NAVIGATION -->
 
-    <div class="workshop-tabs">
+    {% if assigned_workshops %}
 
-        {% for number in range(1, 5) %}
+        <div class="workshop-tabs">
 
-            <a
-                href="{{ url_for('main.workshop_attendance', workshop=number) }}"
-                class="workshop-tab {% if workshop_number == number %}active{% endif %}"
-            >
-                Workshop {{ number }}
+            {% for number in assigned_workshops|sort %}
 
-                <small>
-                    {% if number == 1 %}
-                        Engagement and Reflection
-                    {% elif number == 2 %}
-                        Personal Development
-                    {% elif number == 3 %}
-                        Collaboration and Reflection
-                    {% else %}
-                        Pasarela and Q&A
-                    {% endif %}
-                </small>
-            </a>
-
-        {% endfor %}
-
-    </div>
-
-
-    <!-- ATTENDANCE SUMMARY -->
-
-    <div class="attendance-summary">
-
-        <div class="summary-card">
-            <span>Present</span>
-            <strong>{{ attendance_counts.present }}</strong>
-        </div>
-
-        <div class="summary-card">
-            <span>Late</span>
-            <strong>{{ attendance_counts.late }}</strong>
-        </div>
-
-        <div class="summary-card">
-            <span>Absent</span>
-            <strong>{{ attendance_counts.absent }}</strong>
-        </div>
-
-        <div class="summary-card">
-            <span>Excused</span>
-            <strong>{{ attendance_counts.excused }}</strong>
-        </div>
-
-    </div>
-
-
-    <!-- ATTENDANCE REGISTER -->
-
-    <form
-        method="POST"
-        action="{{ url_for('main.workshop_attendance', workshop=workshop_number) }}"
-    >
-
-        <input
-            type="hidden"
-            name="workshop_number"
-            value="{{ workshop_number }}"
-        >
-
-        <div class="attendance-panel">
-
-            <div class="panel-heading">
-
-                <div>
-                    <h2>Workshop {{ workshop_number }} Register</h2>
-
-                    <p>
-                        Record the attendance status of each candidate.
-                    </p>
-                </div>
-
-                <input
-                    type="date"
-                    name="attendance_date"
-                    class="attendance-date"
-                    value="{{ today.strftime('%Y-%m-%d') }}"
-                    required
+                <a
+                    href="{{ url_for('main.workshop_attendance', workshop=number) }}"
+                    class="workshop-tab {% if workshop_number == number %}active{% endif %}"
                 >
+                    Workshop {{ number }}
 
+                    <small>
+                        {% if number == 1 %}
+                            Engagement and Reflection
+                        {% elif number == 2 %}
+                            Personal Development
+                        {% elif number == 3 %}
+                            Collaboration and Reflection
+                        {% elif number == 4 %}
+                            Pasarela and Q&A
+                        {% endif %}
+                    </small>
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <strong>No workshops assigned.</strong>
+            Please contact the Super Administrator to receive a workshop assignment.
+        </div>
+
+    {% endif %}
+
+
+    {% if assigned_workshops and workshop_number in assigned_workshops %}
+
+        <!-- ATTENDANCE SUMMARY -->
+
+        <div class="attendance-summary">
+
+            <div class="summary-card">
+                <span>Present</span>
+                <strong>{{ attendance_counts.present }}</strong>
             </div>
 
+            <div class="summary-card">
+                <span>Late</span>
+                <strong>{{ attendance_counts.late }}</strong>
+            </div>
 
-            {% if candidates %}
+            <div class="summary-card">
+                <span>Absent</span>
+                <strong>{{ attendance_counts.absent }}</strong>
+            </div>
 
-                <div class="table-responsive">
+            <div class="summary-card">
+                <span>Excused</span>
+                <strong>{{ attendance_counts.excused }}</strong>
+            </div>
 
-                    <table class="attendance-table">
+        </div>
 
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Candidate</th>
-                                <th>Division</th>
-                                <th>College</th>
-                                <th>Attendance Status</th>
-                                <th>Time In</th>
-                                <th>Notes</th>
-                                <th>Change Reason</th>
-                            </tr>
-                        </thead>
 
-                        <tbody>
+        <!-- ATTENDANCE REGISTER -->
 
-                            {% for candidate in candidates %}
+        <form
+            method="POST"
+            action="{{ url_for('main.workshop_attendance', workshop=workshop_number) }}"
+        >
 
-                                {% set record = attendance_by_candidate.get(candidate.id) %}
+            <input
+                type="hidden"
+                name="workshop_number"
+                value="{{ workshop_number }}"
+            >
 
-                                <tr>
+            <div class="attendance-panel">
 
-                                    <td>
-                                        {{ loop.index }}
-                                    </td>
+                <div class="panel-heading">
 
-                                    <td>
-                                        <div class="candidate-name">
-                                            {{ candidate.full_name }}
-                                        </div>
+                    <div>
+                        <h2>Workshop {{ workshop_number }} Register</h2>
 
-                                        <div class="candidate-meta">
-                                            {{ candidate.candidate_number or 'No candidate number' }}
-                                        </div>
-                                    </td>
+                        <p>
+                            Record the attendance status of each candidate.
+                        </p>
+                    </div>
 
-                                    <td>
-                                        {{ candidate.division }}
-                                    </td>
-
-                                    <td>
-                                        {{ candidate.college }}
-                                    </td>
-
-                                    <td>
-
-                                        <select
-                                            name="status_{{ candidate.id }}"
-                                            class="status-select"
-                                            required
-                                        >
-
-                                            {% set current_status = record.status if record else 'absent' %}
-
-                                            <option
-                                                value="present"
-                                                {% if current_status == 'present' %}selected{% endif %}
-                                            >
-                                                Present
-                                            </option>
-
-                                            <option
-                                                value="late"
-                                                {% if current_status == 'late' %}selected{% endif %}
-                                            >
-                                                Late
-                                            </option>
-
-                                            <option
-                                                value="absent"
-                                                {% if current_status == 'absent' %}selected{% endif %}
-                                            >
-                                                Absent
-                                            </option>
-
-                                            <option
-                                                value="excused"
-                                                {% if current_status == 'excused' %}selected{% endif %}
-                                            >
-                                                Excused
-                                            </option>
-
-                                        </select>
-
-                                    </td>
-
-                                    <td>
-
-                                        <input
-                                            type="time"
-                                            name="time_in_{{ candidate.id }}"
-                                            class="time-input"
-                                            value="{% if record and record.time_in %}{{ record.time_in.strftime('%H:%M') }}{% endif %}"
-                                        >
-
-                                    </td>
-
-                                    <td>
-
-                                        <input
-                                            type="text"
-                                            name="notes_{{ candidate.id }}"
-                                            class="notes-input"
-                                            placeholder="Optional notes"
-                                            value="{{ record.notes if record else '' }}"
-                                        >
-
-                                    </td>
-
-                                    <td>
-
-                                        <input
-                                            type="text"
-                                            name="reason_{{ candidate.id }}"
-                                            class="reason-input"
-                                            placeholder="Reason if changing status"
-                                        >
-
-                                    </td>
-
-                                </tr>
-
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
+                    <input
+                        type="date"
+                        name="attendance_date"
+                        class="attendance-date"
+                        value="{{ today.strftime('%Y-%m-%d') }}"
+                        required
+                        {% if not can_edit %}disabled{% endif %}
+                    >
 
                 </div>
 
-            {% else %}
-
-                <div class="empty-state">
-                    <strong>No candidates available.</strong>
-                    Add candidate records before recording workshop attendance.
-                </div>
-
-            {% endif %}
-
-
-            <div class="attendance-footer">
-
-                <div class="attendance-note">
-                    <strong>Important:</strong>
-                    Changes to previously recorded attendance statuses require a reason.
-                    Attendance records are stored separately from judges' numerical scores.
-                    Saving this register will record the current attendance entries.
-                </div>
 
                 {% if candidates %}
 
-                    <button
-                        type="submit"
-                        class="save-button"
-                    >
-                        Save Workshop {{ workshop_number }} Attendance
-                    </button>
+                    <div class="table-responsive">
+
+                        <table class="attendance-table">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Candidate</th>
+                                    <th>Division</th>
+                                    <th>College</th>
+                                    <th>Attendance Status</th>
+                                    <th>Time In</th>
+                                    <th>Notes</th>
+                                    {% if can_edit %}
+                                        <th>Change Reason</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for candidate in candidates %}
+
+                                    {% set record = attendance_by_candidate.get(candidate.id) %}
+
+                                    {% set current_status = record.status if record else 'absent' %}
+
+                                    <tr>
+
+                                        <td>{{ loop.index }}</td>
+
+                                        <td>
+                                            <div class="candidate-name">
+                                                {{ candidate.full_name }}
+                                            </div>
+
+                                            <div class="candidate-meta">
+                                                {{ candidate.candidate_number or 'No candidate number' }}
+                                            </div>
+                                        </td>
+
+                                        <td>{{ candidate.division }}</td>
+
+                                        <td>{{ candidate.college }}</td>
+
+                                        <td>
+
+                                            {% if can_edit %}
+
+                                                <select
+                                                    name="status_{{ candidate.id }}"
+                                                    class="status-select"
+                                                    required
+                                                >
+                                                    <option value="present" {% if current_status == 'present' %}selected{% endif %}>
+                                                        Present
+                                                    </option>
+
+                                                    <option value="late" {% if current_status == 'late' %}selected{% endif %}>
+                                                        Late
+                                                    </option>
+
+                                                    <option value="absent" {% if current_status == 'absent' %}selected{% endif %}>
+                                                        Absent
+                                                    </option>
+
+                                                    <option value="excused" {% if current_status == 'excused' %}selected{% endif %}>
+                                                        Excused
+                                                    </option>
+                                                </select>
+
+                                            {% else %}
+
+                                                <span class="readonly-value">
+                                                    {{ current_status|capitalize }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+
+                                            {% if can_edit %}
+
+                                                <input
+                                                    type="time"
+                                                    name="time_in_{{ candidate.id }}"
+                                                    class="time-input"
+                                                    value="{% if record and record.time_in %}{{ record.time_in.strftime('%H:%M') }}{% endif %}"
+                                                >
+
+                                            {% else %}
+
+                                                <span class="readonly-value">
+                                                    {% if record and record.time_in %}
+                                                        {{ record.time_in.strftime('%I:%M %p') }}
+                                                    {% else %}
+                                                        —
+                                                    {% endif %}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+
+                                            {% if can_edit %}
+
+                                                <input
+                                                    type="text"
+                                                    name="notes_{{ candidate.id }}"
+                                                    class="notes-input"
+                                                    placeholder="Optional notes"
+                                                    value="{{ record.notes if record else '' }}"
+                                                >
+
+                                            {% else %}
+
+                                                <span class="readonly-value">
+                                                    {{ record.notes if record and record.notes else '—' }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        {% if can_edit %}
+
+                                            <td>
+                                                <input
+                                                    type="text"
+                                                    name="reason_{{ candidate.id }}"
+                                                    class="reason-input"
+                                                    placeholder="Reason if changing status"
+                                                >
+                                            </td>
+
+                                        {% endif %}
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <strong>No candidates available.</strong>
+                        Add candidate records before recording workshop attendance.
+                    </div>
 
                 {% endif %}
 
+
+                <div class="attendance-footer">
+
+                    <div class="attendance-note">
+                        <strong>Important:</strong>
+                        Changes to previously recorded attendance statuses require a reason.
+                        Attendance records are stored separately from judges' numerical scores.
+                        Saving this register will record the current attendance entries.
+                    </div>
+
+                    {% if candidates and can_edit %}
+
+                        <button
+                            type="submit"
+                            class="save-button"
+                        >
+                            Save Workshop {{ workshop_number }} Attendance
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
             </div>
 
-        </div>
+        </form>
 
-    </form>
+    {% endif %}
 
 </div>
 
