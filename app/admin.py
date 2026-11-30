@@ -99,8 +99,9 @@ def dashboard():
 # COMPETITION MANAGEMENT
 # ==========================================
 
+# Super Admin and Master Tabulator can VIEW components.
 @admin_bp.route("/admin/competitions")
-@roles_required("superadmin")
+@roles_required("superadmin", "master")
 def competitions():
 
     components = CompetitionComponent.query.order_by(
@@ -114,6 +115,7 @@ def competitions():
     )
 
 
+# Only Super Admin can modify components.
 @admin_bp.route("/admin/competitions/add", methods=["POST"])
 @roles_required("superadmin")
 def add_competition():
@@ -407,8 +409,9 @@ def criterion_status(criterion_id):
 # SCORE SUBMISSION REVIEW
 # ==========================================
 
+# Super Admin and Master Tabulator can review submitted sheets.
 @admin_bp.route("/admin/scoring")
-@roles_required("superadmin")
+@roles_required("superadmin", "master")
 def scoring_review():
 
     submissions = ScoreSubmission.query.order_by(
@@ -425,11 +428,12 @@ def scoring_review():
 # LOCK SUBMITTED SCORE SHEET
 # ==========================================
 
+# Super Admin and Master Tabulator can lock submitted sheets.
 @admin_bp.route(
     "/admin/scoring/<int:submission_id>/lock",
     methods=["POST"]
 )
-@roles_required("superadmin")
+@roles_required("superadmin", "master")
 def lock_score(submission_id):
 
     submission = db.session.get(

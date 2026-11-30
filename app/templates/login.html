@@ -3,21 +3,346 @@
 
 {% block title %}Staff Portal | A&A 2027{% endblock %}
 
+{% block extra_styles %}
+
+/* =========================================
+   A&A 2027 STAFF LOGIN
+========================================= */
+
+.page-shell {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 160px);
+    padding: 0;
+    margin: 0;
+}
+
+.staff-login-page {
+    min-height: 690px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f7f8f5;
+}
+
+/* LEFT DECORATIVE PANEL */
+
+.staff-login-decoration {
+    position: relative;
+    min-height: 690px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 70px 45px;
+    background: linear-gradient(145deg, #1c513b, #102e22);
+    color: white;
+    text-align: center;
+}
+
+.staff-login-decoration::before,
+.staff-login-decoration::after {
+    position: absolute;
+    width: 470px;
+    height: 470px;
+    border: 1px solid rgba(230, 213, 173, .18);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.staff-login-decoration::before {
+    top: -230px;
+    left: -180px;
+}
+
+.staff-login-decoration::after {
+    right: -230px;
+    bottom: -230px;
+}
+
+.login-ornament {
+    margin-bottom: 25px;
+    color: #e6d5ad;
+    font-size: 34px;
+}
+
+.staff-login-decoration > p:first-of-type {
+    color: #e6d5ad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 4px;
+}
+
+.staff-login-decoration h1 {
+    margin: 15px 0;
+    color: white;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(75px, 9vw, 120px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.staff-login-decoration h1 span {
+    color: #d4b878;
+    font-style: italic;
+}
+
+.login-divider {
+    width: 65px;
+    height: 2px;
+    margin: 25px auto;
+    background: #bd9b58;
+}
+
+.staff-login-decoration h2 {
+    color: #e6d5ad;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: 2px;
+}
+
+.login-subtitle {
+    max-width: 350px;
+    color: rgba(255,255,255,.65);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 2;
+}
+
+/* RIGHT LOGIN PANEL */
+
+.staff-login-card {
+    width: min(470px, 85%);
+    align-self: center;
+    justify-self: center;
+    padding: 55px 45px;
+}
+
+.staff-login-card .eyebrow {
+    margin-bottom: 17px;
+    color: #bd9b58;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
+
+.staff-login-card > h2 {
+    margin: 0 0 12px;
+    color: #174432;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 48px;
+    font-weight: 600;
+}
+
+.login-description {
+    margin: 0 0 35px;
+    color: #78837b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* FORM */
+
+.staff-login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.login-field label {
+    color: #344a3c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.login-field input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    border: 1px solid #dce2dc;
+    border-radius: 2px;
+    outline: none;
+    background: white;
+    color: #26352d;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 12px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.login-field input::placeholder {
+    color: #a0aaa2;
+}
+
+.login-field input:focus {
+    border-color: #bd9b58;
+    box-shadow: 0 0 0 3px rgba(189, 155, 88, .12);
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.password-wrapper input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-toggle {
+    min-width: 65px;
+    padding: 0 12px;
+    border: 1px solid #bd9b58;
+    border-radius: 2px;
+    background: transparent;
+    color: #174432;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.password-toggle:hover {
+    background: #174432;
+    border-color: #174432;
+    color: white;
+}
+
+/* SIGN IN BUTTON */
+
+.login-submit {
+    width: 100%;
+    min-height: 51px;
+    margin-top: 5px;
+    border: 1px solid #174432;
+    border-radius: 2px;
+    background: #174432;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    transition: all .25s ease;
+}
+
+.login-submit:hover {
+    border-color: #bd9b58;
+    background: #bd9b58;
+    color: #102e22;
+}
+
+/* SECURITY AND BACK LINK */
+
+.login-security {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 30px;
+    color: #78837b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.login-security span {
+    color: #bd9b58;
+    font-size: 15px;
+}
+
+.login-back {
+    display: inline-block;
+    margin-top: 23px;
+    color: #174432;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: color .2s;
+}
+
+.login-back:hover {
+    color: #bd9b58;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .staff-login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-login-decoration {
+        min-height: 340px;
+        padding: 45px 25px;
+    }
+
+    .staff-login-decoration h1 {
+        font-size: 75px;
+    }
+
+    .staff-login-decoration h2 {
+        font-size: 21px;
+    }
+
+    .staff-login-card {
+        width: min(500px, 90%);
+        padding: 65px 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .staff-login-decoration {
+        min-height: 290px;
+    }
+
+    .staff-login-decoration h1 {
+        font-size: 65px;
+    }
+
+    .staff-login-card {
+        padding: 45px 10px;
+    }
+
+    .staff-login-card > h2 {
+        font-size: 40px;
+    }
+}
+
+{% endblock %}
+
 {% block content %}
 
 <section class="staff-login-page">
 
+    <!-- BRANDING PANEL -->
     <div class="staff-login-decoration">
+
         <span class="login-ornament">✦</span>
+
         <p>LA SALLE UNIVERSITY</p>
+
         <h1>A&A <span>2027</span></h1>
+
         <div class="login-divider"></div>
+
         <h2>BEYOND THE CROWN.</h2>
+
         <p class="login-subtitle">
             THE OFFICIAL AMBASSADOR & AMBASSADRESS PAGEANT
         </p>
+
     </div>
 
+    <!-- LOGIN FORM -->
     <div class="staff-login-card">
 
         <p class="eyebrow">RESTRICTED SYSTEM ACCESS</p>
@@ -31,6 +356,7 @@
         <form method="POST" action="{{ url_for('auth.login') }}">
 
             <div class="login-field">
+
                 <label for="email">EMAIL ADDRESS</label>
 
                 <input
@@ -42,9 +368,11 @@
                     autocomplete="username"
                     autofocus
                 >
+
             </div>
 
             <div class="login-field">
+
                 <label for="password">PASSWORD</label>
 
                 <div class="password-wrapper">
@@ -68,9 +396,10 @@
                     </button>
 
                 </div>
+
             </div>
 
-            <button type="submit" class="primary full login-submit">
+            <button type="submit" class="login-submit">
                 SIGN IN TO PORTAL
             </button>
 
@@ -88,6 +417,10 @@
     </div>
 
 </section>
+
+{% endblock %}
+
+{% block scripts %}
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
