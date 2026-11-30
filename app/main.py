@@ -1,5 +1,5 @@
 
-from datetime import datetime, date, time
+from datetime import datetime, date
 
 from flask import (
     Blueprint,
@@ -14,14 +14,40 @@ from flask import (
 from flask_login import login_required, current_user
 
 from app import db
+from app.permissions import normalize_role
 from app.models import (
     Candidate,
     WorkshopAttendance,
-    WorkshopAttendanceLog
+    WorkshopAttendanceLog,
+    EventHeadWorkshopAssignment
 )
 
 
 main_bp = Blueprint("main", __name__)
+
+
+# ==========================================
+# ROLE HELPERS
+# ==========================================
+
+def get_current_role():
+    return normalize_role(current_user.role)
+
+
+def is_admin_or_master():
+    return get_current_role() in ("superadmin", "master")
+
+
+def get_event_head_workshops():
+    assignments = EventHeadWorkshopAssignment.query.filter_by(
+        event_head_id=current_user.id,
+        is_active=True
+    ).all()
+
+    return sorted({
+        assignment.workshop_number
+        for assignment in assignments
+    })
 
 
 # ==========================================
@@ -75,17 +101,32 @@ def candidate_profile(candidate_id):
 @login_required
 def dashboard():
 
-    if current_user.role == "superadmin":
+    role = get_current_role()
+
+    if role == "superadmin":
         return redirect(url_for("admin.dashboard"))
 
-    if current_user.role == "master":
+    if role == "master":
         return redirect(url_for("main.master_dashboard"))
 
-    if current_user.role == "content_manager":
+    if role == "content_manager":
         return redirect(url_for("content.candidates"))
 
-    if current_user.role == "judge":
+    if role == "judge":
         return redirect(url_for("judge.dashboard"))
+
+    if role == "event_head":
+        assigned_workshops = get_event_head_workshops()
+
+        if not assigned_workshops:
+            abort(403)
+
+        return redirect(
+            url_for(
+                "main.workshop_attendance",
+                workshop=assigned_workshops[0]
+            )
+        )
 
     abort(403)
 
@@ -98,7 +139,7 @@ def dashboard():
 @login_required
 def master_dashboard():
 
-    if current_user.role not in ("master", "superadmin"):
+    if not is_admin_or_master():
         abort(403)
 
     from app.models import (
@@ -169,7 +210,9 @@ def master_dashboard():
 @login_required
 def workshop_attendance():
 
-    if current_user.role not in ("master", "superadmin"):
+    role = get_current_role()
+
+    if role not in ("superadmin", "master", "event_head"):
         abort(403)
 
     workshop_number = request.args.get(
@@ -188,6 +231,15 @@ def workshop_attendance():
     if workshop_number not in (1, 2, 3, 4):
         abort(404)
 
+    # Event Heads can access only workshops assigned to them.
+    if role == "event_head":
+        assigned_workshops = get_event_head_workshops()
+
+        if workshop_number not in assigned_workshops:
+            abort(403)
+
+    can_edit = role in ("superadmin", "master", "event_head")
+
     candidates = Candidate.query.filter_by(
         is_archived=False
     ).order_by(
@@ -197,6 +249,9 @@ def workshop_attendance():
     ).all()
 
     if request.method == "POST":
+
+        if not can_edit:
+            abort(403)
 
         attendance_date_value = request.form.get(
             "attendance_date",
@@ -212,8 +267,10 @@ def workshop_attendance():
                 if attendance_date_value
                 else date.today()
             )
+
         except ValueError:
             flash("Invalid attendance date.", "danger")
+
             return redirect(
                 url_for(
                     "main.workshop_attendance",
@@ -222,6 +279,7 @@ def workshop_attendance():
             )
 
         try:
+
             for candidate in candidates:
 
                 candidate_id = candidate.id
@@ -238,7 +296,8 @@ def workshop_attendance():
                     "excused"
                 ):
                     raise ValueError(
-                        f"Invalid attendance status for {candidate.full_name}."
+                        f"Invalid attendance status for "
+                        f"{candidate.full_name}."
                     )
 
                 time_value = request.form.get(
@@ -255,9 +314,11 @@ def workshop_attendance():
                         if time_value
                         else None
                     )
+
                 except ValueError:
                     raise ValueError(
-                        f"Invalid time-in entry for {candidate.full_name}."
+                        f"Invalid time-in entry for "
+                        f"{candidate.full_name}."
                     )
 
                 notes = request.form.get(
@@ -357,6 +418,7 @@ def workshop_attendance():
         except Exception:
 
             db.session.rollback()
+
             flash(
                 "An error occurred while saving attendance. "
                 "No changes were saved.",
@@ -405,7 +467,13 @@ def workshop_attendance():
         workshop_number=workshop_number,
         attendance_by_candidate=attendance_by_candidate,
         attendance_counts=attendance_counts,
-        today=date.today()
+        today=date.today(),
+        can_edit=can_edit,
+        assigned_workshops=(
+            get_event_head_workshops()
+            if role == "event_head"
+            else [1, 2, 3, 4]
+        )
     )
 
 
@@ -417,7 +485,7 @@ def workshop_attendance():
 @login_required
 def master_results():
 
-    if current_user.role not in ("master", "superadmin"):
+    if not is_admin_or_master():
         abort(403)
 
     from app.scoring import calculate_all_results
