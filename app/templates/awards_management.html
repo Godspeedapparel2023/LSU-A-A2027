@@ -84,6 +84,10 @@
     grid-column: 1 / -1;
 }
 
+.awards-field[hidden] {
+    display: none;
+}
+
 .awards-field label {
     color: #35483b;
     font-size: 10px;
@@ -348,15 +352,32 @@
 
                     <div class="awards-field full">
                         <label for="award-method">Determination Method</label>
-                        <select id="award-method" name="determination_method" required>
+                        <select
+                            id="award-method"
+                            name="determination_method"
+                            required
+                        >
                             <option value="">Select determination method</option>
                             <option value="manual">Manual Selection</option>
                             <option value="component_score">Competition Component Score</option>
                             <option value="activity_score">Qualifying Activity Score</option>
                             <option value="final_ranking">Final Consolidated Ranking</option>
                             <option value="sponsor_selection">Sponsor Selection</option>
-                            <option value="voting">Voting</option>
+                            <option value="voting">Authorized Voting</option>
                         </select>
+                    </div>
+
+                    <div class="awards-field full" id="eligible-voters-field" hidden>
+                        <label for="eligible-voters">Eligible Voters</label>
+                        <select id="eligible-voters" name="voter_role">
+                            <option value="">Select who can vote</option>
+                            <option value="event_head">Event Heads</option>
+                            <option value="judge">Judges</option>
+                        </select>
+                        <small style="color: #78837b; font-size: 11px;">
+                            Only members of the selected group can access and
+                            submit ballots for this award.
+                        </small>
                     </div>
 
                     <div class="awards-field full">
@@ -416,6 +437,19 @@
                                     <span class="award-tag">
                                         {{ award.determination_method|replace('_', ' ')|title }}
                                     </span>
+
+                                    {% if award.determination_method == 'voting' %}
+                                        <span class="award-tag">
+                                            Eligible:
+                                            {% if award.voter_role == 'event_head' %}
+                                                Event Heads
+                                            {% elif award.voter_role == 'judge' %}
+                                                Judges
+                                            {% else %}
+                                                Not Configured
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
                                 </div>
                             </div>
 
@@ -507,4 +541,26 @@
     </section>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const methodSelect = document.getElementById("award-method");
+    const voterField = document.getElementById("eligible-voters-field");
+    const voterSelect = document.getElementById("eligible-voters");
+
+    function updateEligibleVoters() {
+        const isVoting = methodSelect.value === "voting";
+
+        voterField.hidden = !isVoting;
+        voterSelect.required = isVoting;
+
+        if (!isVoting) {
+            voterSelect.value = "";
+        }
+    }
+
+    methodSelect.addEventListener("change", updateEligibleVoters);
+    updateEligibleVoters();
+});
+</script>
 {% endblock %}

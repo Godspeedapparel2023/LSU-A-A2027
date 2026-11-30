@@ -216,6 +216,13 @@ class Award(db.Model):
         nullable=False
     )
 
+    # Required voter role for voting-based awards.
+    # Supported values: event_head, judge, or NULL.
+    voter_role = db.Column(
+        db.String(20),
+        nullable=True
+    )
+
     source_component_id = db.Column(
         db.Integer,
         db.ForeignKey("competition_component.id"),
@@ -285,9 +292,18 @@ class Award(db.Model):
             "'final_ranking', 'sponsor_selection', 'voting')",
             name="ck_award_determination_method"
         ),
+        db.CheckConstraint(
+            "voter_role IS NULL OR voter_role IN ('event_head', 'judge')",
+            name="ck_award_voter_role"
+        ),
+        db.CheckConstraint(
+            "(determination_method = 'voting' AND voter_role IS NOT NULL) "
+            "OR (determination_method != 'voting' AND voter_role IS NULL)",
+            name="ck_award_voting_role_required"
+        ),
     )
 
-
+    
 # ==========================================
 # AWARD RESULTS
 # ==========================================

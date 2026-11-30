@@ -44,6 +44,11 @@ VALID_DIVISIONS = [
     "Ambassadress"
 ]
 
+VALID_VOTER_ROLES = {
+    "event_head",
+    "judge"
+}
+
 
 # ==========================================
 # AUDIT LOGGING
@@ -86,16 +91,15 @@ def log_award_action(
 # ==========================================
 
 def get_required_voter_role(award):
+    """
+    Return the voter role configured by the
+    Super Administrator.
 
-    award_name = award.name.strip().lower()
+    Voting permissions are based on the
+    Eligible Voters setting, not the award name.
+    """
 
-    if "congeniality" in award_name:
-        return "event_head"
-
-    if "production attire" in award_name:
-        return "judge"
-
-    return None
+    return award.voter_role
 
 
 # ==========================================
@@ -143,11 +147,12 @@ def voting_dashboard():
 
     required_role = current_user.role
 
-    if required_role not in {"event_head", "judge"}:
+    if required_role not in VALID_VOTER_ROLES:
         abort(403)
 
     awards = Award.query.filter_by(
-        is_active=True
+        is_active=True,
+        determination_method="voting"
     ).order_by(
         Award.name
     ).all()
@@ -241,8 +246,30 @@ def add_award():
         "component_score",
         "activity_score",
         "final_ranking",
-        "sponsor_selection"
+        "sponsor_selection",
+        "voting"
     }
+
+    voter_role = request.form.get(
+        "voter_role",
+        ""
+    ).strip().lower()
+
+    if method == "voting":
+
+        if voter_role not in VALID_VOTER_ROLES:
+
+            flash(
+                "Select the eligible voter group for this voting award.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("awards.management")
+            )
+
+    else:
+        voter_role = None
 
     if (
         not name
@@ -265,6 +292,7 @@ def add_award():
         category=category,
         division=division,
         determination_method=method,
+        voter_role=voter_role,
         description=description,
         is_active=True,
         created_by_id=current_user.id
@@ -285,7 +313,8 @@ def add_award():
                 "name": name,
                 "category": category,
                 "division": division,
-                "determination_method": method
+                "determination_method": method,
+                "voter_role": voter_role
             }
         )
 
@@ -587,9 +616,12 @@ def vote(award_id, division):
     if division not in VALID_DIVISIONS:
         abort(404)
 
+    if award.determination_method != "voting":
+        abort(403)
+
     required_role = get_required_voter_role(award)
 
-    if not required_role:
+    if required_role not in VALID_VOTER_ROLES:
         abort(403)
 
     if current_user.role != required_role:
@@ -667,9 +699,7 @@ def vote(award_id, division):
                 )
             )
 
-        # Confirm that a judge is assigned to the
-        # relevant Production Attire component when
-        # a matching component exists.
+        # Judges must have an existing judge assignment.
 
         if required_role == "judge":
 
