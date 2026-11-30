@@ -101,34 +101,17 @@ def candidate_profile(candidate_id):
 @login_required
 def dashboard():
 
-    role = get_current_role()
+    role = normalize_role(current_user.role)
 
-    if role == "superadmin":
-        return redirect(url_for("admin.dashboard"))
-
-    if role == "master":
-        return redirect(url_for("main.master_dashboard"))
-
-    if role == "content_manager":
-        return redirect(url_for("content.candidates"))
-
-    if role == "judge":
-        return redirect(url_for("judge.dashboard"))
-
-    if role == "event_head":
-        assigned_workshops = get_event_head_workshops()
-
-        if not assigned_workshops:
-            abort(403)
-
-        return redirect(
-            url_for(
-                "main.workshop_attendance",
-                workshop=assigned_workshops[0]
-            )
-        )
-
-    abort(403)
+    return (
+        f"LOGIN DIAGNOSTIC<br>"
+        f"User ID: {current_user.id}<br>"
+        f"Name: {current_user.name}<br>"
+        f"Email: {current_user.email}<br>"
+        f"Database Role: {current_user.role}<br>"
+        f"Normalized Role: {role}<br>"
+        f"Active: {current_user.is_active}"
+    )
 
 
 # ==========================================
