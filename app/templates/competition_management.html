@@ -5,49 +5,734 @@
 
 {% block content %}
 
-<section class="admin-welcome">
-    <div>
-        <p class="eyebrow">A&A 2027 · EXECUTIVE CONTROL CENTER</p>
-        <h1>Competition Management</h1>
-        <p>Configure competition components and their scoring criteria.</p>
-    </div>
+<style>
+/* =====================================================
+   A&A 2027 — COMPETITION MANAGEMENT
+   Unified Administrative Design
+   ===================================================== */
 
-    <div class="admin-welcome-mark">
-        <span>A&A</span>
-        <small>2027</small>
-    </div>
-</section>
+.competition-page {
+    --cm-forest: #123d2e;
+    --cm-deep: #0b2c21;
+    --cm-green: #285b43;
+    --cm-gold: #b99a5c;
+    --cm-gold-light: #e8dcc0;
+    --cm-ivory: #f7f7f2;
+    --cm-white: #ffffff;
+    --cm-text: #25382e;
+    --cm-muted: #7c8980;
+    --cm-border: #e3e8df;
+    --cm-shadow: 0 8px 28px rgba(18, 61, 46, .06);
 
-<section class="competition-page">
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 12px 0 70px;
+    color: var(--cm-text);
+}
 
-    <div class="competition-heading">
-        <div>
-            <p class="eyebrow">COMPETITION CONFIGURATION</p>
-            <h2>Competition Components</h2>
-            <p>Organize the different activities and assessment components of A&A 2027.</p>
+.competition-page *,
+.competition-page *::before,
+.competition-page *::after {
+    box-sizing: border-box;
+}
+
+.competition-page .cm-hero {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 38px 42px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(120deg, #0b2c21, #194d37);
+    border-radius: 15px;
+    box-shadow: 0 12px 30px rgba(11, 44, 33, .13);
+}
+
+.competition-page .cm-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 100px;
+    top: -170px;
+    border: 1px solid rgba(232, 220, 192, .2);
+    border-radius: 50%;
+    box-shadow: 0 0 0 35px rgba(232,220,192,.035),
+                0 0 0 70px rgba(232,220,192,.025);
+}
+
+.competition-page .cm-hero-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.competition-page .cm-eyebrow {
+    margin: 0 0 10px;
+    color: var(--cm-gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.3px;
+    text-transform: uppercase;
+}
+
+.competition-page .cm-hero h1 {
+    margin: 0;
+    color: white;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(35px, 5vw, 53px);
+    font-weight: 600;
+    line-height: 1.08;
+}
+
+.competition-page .cm-hero-description {
+    max-width: 600px;
+    margin: 12px 0 0;
+    color: rgba(255,255,255,.75);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.competition-page .cm-brand-mark {
+    position: relative;
+    z-index: 1;
+    min-width: 100px;
+    text-align: center;
+    color: var(--cm-gold-light);
+}
+
+.competition-page .cm-brand-mark strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: 400;
+    letter-spacing: 2px;
+}
+
+.competition-page .cm-brand-mark span {
+    display: block;
+    margin-top: 3px;
+    font-size: 9px;
+    letter-spacing: 5px;
+}
+
+.competition-page .cm-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 0 0 24px;
+}
+
+.competition-page .cm-page-heading h2,
+.competition-page .cm-group-heading h2 {
+    margin: 0;
+    color: var(--cm-forest);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.competition-page .cm-page-heading p:not(.cm-eyebrow),
+.competition-page .cm-group-heading p:not(.cm-eyebrow) {
+    margin: 6px 0 0;
+    color: var(--cm-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.competition-page .cm-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    color: var(--cm-forest);
+    background: white;
+    border: 1px solid var(--cm-border);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.competition-page .cm-back-link:hover {
+    color: white;
+    background: var(--cm-forest);
+    border-color: var(--cm-forest);
+}
+
+.competition-page .cm-panel {
+    margin-bottom: 36px;
+    overflow: hidden;
+    background: var(--cm-white);
+    border: 1px solid var(--cm-border);
+    border-radius: 12px;
+    box-shadow: var(--cm-shadow);
+}
+
+.competition-page .cm-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 20px 25px;
+    background: #fbfcf9;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.competition-page .cm-panel-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: var(--cm-gold);
+    background: #f4f0e6;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.competition-page .cm-panel-heading h3 {
+    margin: 0;
+    color: var(--cm-forest);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 23px;
+}
+
+.competition-page .cm-panel-heading .cm-eyebrow {
+    margin-bottom: 3px;
+}
+
+.competition-page .cm-form-body {
+    padding: 25px;
+}
+
+.competition-page .cm-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.competition-page label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #526157;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.competition-page input,
+.competition-page select,
+.competition-page textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    color: var(--cm-text);
+    background: #fff;
+    border: 1px solid #dfe5dd;
+    border-radius: 7px;
+    outline: none;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.competition-page input,
+.competition-page select {
+    min-height: 43px;
+}
+
+.competition-page textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.competition-page input:focus,
+.competition-page select:focus,
+.competition-page textarea:focus {
+    border-color: var(--cm-gold);
+    box-shadow: 0 0 0 3px rgba(185,154,92,.12);
+}
+
+.competition-page .cm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 41px;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.competition-page .cm-button-primary {
+    color: white;
+    background: var(--cm-forest);
+    border-color: var(--cm-forest);
+}
+
+.competition-page .cm-button-primary:hover {
+    background: var(--cm-green);
+    border-color: var(--cm-green);
+}
+
+.competition-page .cm-button-secondary {
+    color: var(--cm-forest);
+    background: white;
+    border-color: #cfd9d0;
+}
+
+.competition-page .cm-button-secondary:hover {
+    background: #f1f5ef;
+    border-color: var(--cm-green);
+}
+
+.competition-page .cm-button-danger {
+    color: #98534a;
+    background: #fff8f6;
+    border-color: #ecd8d3;
+}
+
+.competition-page .cm-button-danger:hover {
+    color: white;
+    background: #98534a;
+    border-color: #98534a;
+}
+
+.competition-page .cm-add-button {
+    margin-top: 20px;
+}
+
+.competition-page .cm-group {
+    margin-top: 38px;
+}
+
+.competition-page .cm-group-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 0 2px 18px;
+    border-bottom: 1px solid var(--cm-border);
+    margin-bottom: 19px;
+}
+
+.competition-page .cm-group-heading h2 {
+    font-size: 30px;
+}
+
+.competition-page .cm-group-count {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    color: var(--cm-forest);
+    background: #edf3ed;
+    border: 1px solid #dce7dc;
+    border-radius: 30px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.competition-page .cm-component-card {
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--cm-border);
+    border-radius: 12px;
+    box-shadow: var(--cm-shadow);
+}
+
+.competition-page .cm-component-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 22px 25px;
+    background: linear-gradient(100deg, #f7f8f3, #fff);
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.competition-page .cm-component-header h3 {
+    margin: 7px 0 9px;
+    color: var(--cm-forest);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.competition-page .cm-component-label {
+    color: var(--cm-gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.competition-page .cm-component-id {
+    flex-shrink: 0;
+    color: #a3aca4;
+    font-family: Georgia, serif;
+    font-size: 18px;
+}
+
+.competition-page .cm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.competition-page .cm-status-active {
+    color: #286344;
+    background: #eaf4ec;
+}
+
+.competition-page .cm-status-inactive {
+    color: #8a6550;
+    background: #f5eee8;
+}
+
+.competition-page .cm-component-edit {
+    padding: 22px 25px;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.competition-page .cm-edit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(180px, .8fr);
+    gap: 17px;
+    align-items: end;
+}
+
+.competition-page .cm-component-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.competition-page .cm-criteria {
+    padding: 23px 25px 25px;
+    background: #fdfdfa;
+}
+
+.competition-page .cm-criteria-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.competition-page .cm-criteria-heading h4 {
+    margin: 0;
+    color: var(--cm-forest);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 24px;
+}
+
+.competition-page .cm-weight-total {
+    padding: 8px 12px;
+    color: var(--cm-forest);
+    background: #f1eee4;
+    border: 1px solid #e7dfca;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.competition-page .cm-criterion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.competition-page .cm-criterion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 17px;
+    background: white;
+    border: 1px solid var(--cm-border);
+    border-radius: 9px;
+}
+
+.competition-page .cm-criterion-info {
+    min-width: 0;
+}
+
+.competition-page .cm-criterion-info strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--cm-forest);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.competition-page .cm-criterion-info p {
+    margin: 5px 0;
+    color: var(--cm-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.competition-page .cm-criterion-info small {
+    display: block;
+    margin: 8px 0;
+    color: #89948b;
+    font-size: 10px;
+}
+
+.competition-page .cm-criterion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.competition-page details {
+    min-width: 0;
+}
+
+.competition-page details > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.competition-page details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.competition-page .cm-detail-summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 9px 12px;
+    color: var(--cm-forest);
+    background: #f0f4ef;
+    border: 1px solid #dce5dc;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.competition-page .cm-detail-summary:hover {
+    background: #e5eee5;
+}
+
+.competition-page .cm-detail-form {
+    display: grid;
+    gap: 15px;
+    width: min(100%, 650px);
+    margin-top: 13px;
+    padding: 20px;
+    background: #f7f8f4;
+    border: 1px solid var(--cm-border);
+    border-radius: 9px;
+}
+
+.competition-page .cm-detail-form .cm-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.competition-page .cm-add-criterion {
+    margin-top: 18px;
+    padding-top: 17px;
+    border-top: 1px solid var(--cm-border);
+}
+
+.competition-page .cm-add-criterion > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cm-forest);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.competition-page .cm-add-criterion > summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    color: white;
+    background: var(--cm-forest);
+    border-radius: 50%;
+    font-size: 16px;
+}
+
+.competition-page .cm-add-criterion .cm-detail-form {
+    margin-top: 16px;
+}
+
+.competition-page .cm-empty {
+    padding: 32px 20px;
+    color: var(--cm-muted);
+    background: white;
+    border: 1px dashed #d5ded4;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.competition-page .cm-empty h3 {
+    margin: 0 0 7px;
+    color: var(--cm-forest);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 23px;
+}
+
+.competition-page .cm-empty p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media(max-width: 760px) {
+    .competition-page .cm-hero {
+        padding: 28px 23px;
+    }
+
+    .competition-page .cm-brand-mark {
+        min-width: 65px;
+    }
+
+    .competition-page .cm-brand-mark strong {
+        font-size: 25px;
+    }
+
+    .competition-page .cm-page-heading,
+    .competition-page .cm-group-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .competition-page .cm-form-grid,
+    .competition-page .cm-edit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .competition-page .cm-criterion-item {
+        flex-direction: column;
+    }
+
+    .competition-page .cm-criterion-actions {
+        justify-content: flex-start;
+    }
+
+    .competition-page .cm-detail-form .cm-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .competition-page .cm-component-header,
+    .competition-page .cm-component-edit,
+    .competition-page .cm-criteria,
+    .competition-page .cm-form-body {
+        padding: 18px;
+    }
+}
+
+@media(max-width: 460px) {
+    .competition-page .cm-hero {
+        padding: 25px 19px;
+    }
+
+    .competition-page .cm-brand-mark {
+        display: none;
+    }
+
+    .competition-page .cm-component-header h3 {
+        font-size: 23px;
+    }
+
+    .competition-page .cm-component-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .competition-page .cm-component-actions form,
+    .competition-page .cm-component-actions button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="competition-page">
+
+    <!-- PAGE HEADER -->
+
+    <section class="cm-hero">
+        <div class="cm-hero-copy">
+            <p class="cm-eyebrow">A&A 2027 · EXECUTIVE CONTROL CENTER</p>
+            <h1>Competition Management</h1>
+            <p class="cm-hero-description">
+                Configure competition components, organize assessment activities,
+                and manage the official scoring criteria for A&A 2027.
+            </p>
         </div>
 
-        <a href="{{ url_for('admin.dashboard') }}" class="back-link">
+        <div class="cm-brand-mark">
+            <strong>A&A</strong>
+            <span>2027</span>
+        </div>
+    </section>
+
+    <div class="cm-page-heading">
+        <div>
+            <p class="cm-eyebrow">COMPETITION CONFIGURATION</p>
+            <h2>Competition Components</h2>
+            <p>Manage the activities and assessment components of the pageant.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}" class="cm-back-link">
             ← BACK TO DASHBOARD
         </a>
     </div>
 
     <!-- ADD COMPONENT -->
 
-    <section class="competition-panel">
+    <section class="cm-panel">
 
-        <div class="panel-heading">
+        <div class="cm-panel-heading">
+            <div class="cm-panel-icon">＋</div>
             <div>
-                <p class="eyebrow">NEW CONFIGURATION</p>
+                <p class="cm-eyebrow">NEW CONFIGURATION</p>
                 <h3>Add Competition Component</h3>
             </div>
         </div>
 
         <form method="POST"
               action="{{ url_for('admin.add_competition') }}"
-              class="competition-form">
+              class="cm-form-body">
 
-            <div class="form-grid">
+            <div class="cm-form-grid">
 
                 <label>
                     COMPONENT NAME
@@ -71,7 +756,7 @@
 
             </div>
 
-            <button type="submit" class="primary">
+            <button type="submit" class="cm-button cm-button-primary cm-add-button">
                 ADD COMPONENT
             </button>
 
@@ -81,16 +766,16 @@
 
     <!-- WORKSHOP COMPONENTS -->
 
-    <section class="competition-group">
+    <section class="cm-group">
 
-        <div class="group-heading">
+        <div class="cm-group-heading">
             <div>
-                <p class="eyebrow">DIVISION 01</p>
+                <p class="cm-eyebrow">DIVISION 01</p>
                 <h2>Workshop Activities</h2>
                 <p>Components conducted during the workshop phase.</p>
             </div>
 
-            <span class="group-count">
+            <span class="cm-group-count">
                 {{ components | selectattr('group_name', 'equalto', 'workshop') | list | length }}
                 COMPONENTS
             </span>
@@ -100,34 +785,33 @@
 
         {% for component in workshop_components %}
 
-        <article class="competition-card">
+        <article class="cm-component-card">
 
-            <div class="competition-card-header">
-
+            <div class="cm-component-header">
                 <div>
-                    <span class="component-label">WORKSHOP COMPONENT</span>
+                    <span class="cm-component-label">WORKSHOP COMPONENT</span>
                     <h3>{{ component.name }}</h3>
 
                     {% if component.is_active %}
-                        <span class="status-active">ACTIVE</span>
+                        <span class="cm-status cm-status-active">● ACTIVE</span>
                     {% else %}
-                        <span class="status-inactive">ARCHIVED</span>
+                        <span class="cm-status cm-status-inactive">● ARCHIVED</span>
                     {% endif %}
                 </div>
 
-                <span class="component-id">
+                <span class="cm-component-id">
                     #{{ "%02d" | format(component.id) }}
                 </span>
-
             </div>
 
-            <div class="component-edit-area">
+            <!-- EDIT COMPONENT -->
+
+            <div class="cm-component-edit">
 
                 <form method="POST"
-                      action="{{ url_for('admin.edit_competition', component_id=component.id) }}"
-                      class="competition-form">
+                      action="{{ url_for('admin.edit_competition', component_id=component.id) }}">
 
-                    <div class="form-grid">
+                    <div class="cm-edit-grid">
 
                         <label>
                             COMPONENT NAME
@@ -156,35 +840,39 @@
 
                     </div>
 
-                    <button type="submit" class="secondary">
-                        SAVE COMPONENT DETAILS
-                    </button>
+                    <div class="cm-component-actions">
+                        <button type="submit" class="cm-button cm-button-secondary">
+                            SAVE COMPONENT DETAILS
+                        </button>
+                    </div>
 
                 </form>
 
-                <form method="POST"
-                      action="{{ url_for('admin.competition_status', component_id=component.id) }}"
-                      onsubmit="return confirm('Are you sure you want to change this component status?');">
+                <div class="cm-component-actions">
+                    <form method="POST"
+                          action="{{ url_for('admin.competition_status', component_id=component.id) }}"
+                          onsubmit="return confirm('Are you sure you want to change this component status?');">
 
-                    <button type="submit" class="archive-button">
-                        {% if component.is_active %}
-                            ARCHIVE COMPONENT
-                        {% else %}
-                            REACTIVATE COMPONENT
-                        {% endif %}
-                    </button>
+                        <button type="submit" class="cm-button cm-button-danger">
+                            {% if component.is_active %}
+                                ARCHIVE COMPONENT
+                            {% else %}
+                                REACTIVATE COMPONENT
+                            {% endif %}
+                        </button>
 
-                </form>
+                    </form>
+                </div>
 
             </div>
 
             <!-- SCORING CRITERIA -->
 
-            <div class="criteria-area">
+            <div class="cm-criteria">
 
-                <div class="criteria-heading">
+                <div class="cm-criteria-heading">
                     <div>
-                        <p class="eyebrow">SCORING CONFIGURATION</p>
+                        <p class="cm-eyebrow">SCORING CONFIGURATION</p>
                         <h4>Scoring Criteria</h4>
                     </div>
 
@@ -195,21 +883,24 @@
                         {% endif %}
                     {% endfor %}
 
-                    <span class="weight-total">
+                    <span class="cm-weight-total">
                         {{ "%.2f" | format(active_weight.total) }}% / 100%
                     </span>
                 </div>
 
                 {% if component.criteria %}
 
-                <div class="criteria-list">
+                <div class="cm-criterion-list">
 
                     {% for criterion in component.criteria | sort(attribute='sort_order') %}
 
-                    <div class="criterion-item">
+                    <div class="cm-criterion-item">
 
-                        <div class="criterion-info">
-                            <strong>{{ criterion.sort_order }}. {{ criterion.name }}</strong>
+                        <div class="cm-criterion-info">
+
+                            <strong>
+                                {{ criterion.sort_order }}. {{ criterion.name }}
+                            </strong>
 
                             {% if criterion.description %}
                                 <p>{{ criterion.description }}</p>
@@ -221,19 +912,21 @@
                             </small>
 
                             {% if criterion.is_active %}
-                                <span class="status-active">ACTIVE</span>
+                                <span class="cm-status cm-status-active">● ACTIVE</span>
                             {% else %}
-                                <span class="status-inactive">ARCHIVED</span>
+                                <span class="cm-status cm-status-inactive">● ARCHIVED</span>
                             {% endif %}
+
                         </div>
 
-                        <div class="criterion-actions">
+                        <div class="cm-criterion-actions">
 
-                            <details class="edit-criterion">
-                                <summary>EDIT</summary>
+                            <details>
+                                <summary class="cm-detail-summary">EDIT</summary>
 
                                 <form method="POST"
-                                      action="{{ url_for('admin.edit_criterion', criterion_id=criterion.id) }}">
+                                      action="{{ url_for('admin.edit_criterion', criterion_id=criterion.id) }}"
+                                      class="cm-detail-form">
 
                                     <label>
                                         CRITERION NAME
@@ -250,7 +943,7 @@
                                         <textarea name="description" rows="2">{{ criterion.description or '' }}</textarea>
                                     </label>
 
-                                    <div class="form-grid">
+                                    <div class="cm-form-grid">
 
                                         <label>
                                             WEIGHT (%)
@@ -290,18 +983,19 @@
 
                                     </div>
 
-                                    <button type="submit" class="primary">
+                                    <button type="submit" class="cm-button cm-button-primary">
                                         SAVE CRITERION
                                     </button>
 
                                 </form>
+
                             </details>
 
                             <form method="POST"
                                   action="{{ url_for('admin.criterion_status', criterion_id=criterion.id) }}"
                                   onsubmit="return confirm('Change this criterion status?');">
 
-                                <button type="submit" class="archive-button">
+                                <button type="submit" class="cm-button cm-button-danger">
                                     {% if criterion.is_active %}
                                         ARCHIVE
                                     {% else %}
@@ -321,7 +1015,8 @@
 
                 {% else %}
 
-                <div class="empty-criteria">
+                <div class="cm-empty">
+                    <h3>No Scoring Criteria Yet</h3>
                     <p>No scoring criteria have been configured for this component.</p>
                 </div>
 
@@ -329,12 +1024,13 @@
 
                 <!-- ADD CRITERION -->
 
-                <details class="add-criterion">
+                <details class="cm-add-criterion">
 
-                    <summary>+ ADD SCORING CRITERION</summary>
+                    <summary>ADD SCORING CRITERION</summary>
 
                     <form method="POST"
-                          action="{{ url_for('admin.add_criterion', component_id=component.id) }}">
+                          action="{{ url_for('admin.add_criterion', component_id=component.id) }}"
+                          class="cm-detail-form">
 
                         <label>
                             CRITERION NAME
@@ -356,7 +1052,7 @@
                             ></textarea>
                         </label>
 
-                        <div class="form-grid">
+                        <div class="cm-form-grid">
 
                             <label>
                                 WEIGHT (%)
@@ -396,7 +1092,7 @@
 
                         </div>
 
-                        <button type="submit" class="primary">
+                        <button type="submit" class="cm-button cm-button-primary">
                             SAVE SCORING CRITERION
                         </button>
 
@@ -410,7 +1106,7 @@
 
         {% else %}
 
-        <div class="empty-competition">
+        <div class="cm-empty">
             <h3>No Workshop Components Yet</h3>
             <p>Add your first Workshop component using the form above.</p>
         </div>
@@ -421,16 +1117,16 @@
 
     <!-- FINAL NIGHT COMPONENTS -->
 
-    <section class="competition-group final-night-group">
+    <section class="cm-group">
 
-        <div class="group-heading">
+        <div class="cm-group-heading">
             <div>
-                <p class="eyebrow">DIVISION 02</p>
+                <p class="cm-eyebrow">DIVISION 02</p>
                 <h2>Final Night</h2>
                 <p>Components conducted during the official pageant night.</p>
             </div>
 
-            <span class="group-count">
+            <span class="cm-group-count">
                 {{ components | selectattr('group_name', 'equalto', 'final_night') | list | length }}
                 COMPONENTS
             </span>
@@ -440,34 +1136,33 @@
 
         {% for component in final_components %}
 
-        <article class="competition-card">
+        <article class="cm-component-card">
 
-            <div class="competition-card-header">
-
+            <div class="cm-component-header">
                 <div>
-                    <span class="component-label">FINAL NIGHT COMPONENT</span>
+                    <span class="cm-component-label">FINAL NIGHT COMPONENT</span>
                     <h3>{{ component.name }}</h3>
 
                     {% if component.is_active %}
-                        <span class="status-active">ACTIVE</span>
+                        <span class="cm-status cm-status-active">● ACTIVE</span>
                     {% else %}
-                        <span class="status-inactive">ARCHIVED</span>
+                        <span class="cm-status cm-status-inactive">● ARCHIVED</span>
                     {% endif %}
                 </div>
 
-                <span class="component-id">
+                <span class="cm-component-id">
                     #{{ "%02d" | format(component.id) }}
                 </span>
-
             </div>
 
-            <div class="component-edit-area">
+            <!-- EDIT COMPONENT -->
+
+            <div class="cm-component-edit">
 
                 <form method="POST"
-                      action="{{ url_for('admin.edit_competition', component_id=component.id) }}"
-                      class="competition-form">
+                      action="{{ url_for('admin.edit_competition', component_id=component.id) }}">
 
-                    <div class="form-grid">
+                    <div class="cm-edit-grid">
 
                         <label>
                             COMPONENT NAME
@@ -496,33 +1191,39 @@
 
                     </div>
 
-                    <button type="submit" class="secondary">
-                        SAVE COMPONENT DETAILS
-                    </button>
+                    <div class="cm-component-actions">
+                        <button type="submit" class="cm-button cm-button-secondary">
+                            SAVE COMPONENT DETAILS
+                        </button>
+                    </div>
 
                 </form>
 
-                <form method="POST"
-                      action="{{ url_for('admin.competition_status', component_id=component.id) }}"
-                      onsubmit="return confirm('Are you sure you want to change this component status?');">
+                <div class="cm-component-actions">
+                    <form method="POST"
+                          action="{{ url_for('admin.competition_status', component_id=component.id) }}"
+                          onsubmit="return confirm('Are you sure you want to change this component status?');">
 
-                    <button type="submit" class="archive-button">
-                        {% if component.is_active %}
-                            ARCHIVE COMPONENT
-                        {% else %}
-                            REACTIVATE COMPONENT
-                        {% endif %}
-                    </button>
+                        <button type="submit" class="cm-button cm-button-danger">
+                            {% if component.is_active %}
+                                ARCHIVE COMPONENT
+                            {% else %}
+                                REACTIVATE COMPONENT
+                            {% endif %}
+                        </button>
 
-                </form>
+                    </form>
+                </div>
 
             </div>
 
-            <div class="criteria-area">
+            <!-- SCORING CRITERIA -->
 
-                <div class="criteria-heading">
+            <div class="cm-criteria">
+
+                <div class="cm-criteria-heading">
                     <div>
-                        <p class="eyebrow">SCORING CONFIGURATION</p>
+                        <p class="cm-eyebrow">SCORING CONFIGURATION</p>
                         <h4>Scoring Criteria</h4>
                     </div>
 
@@ -533,21 +1234,24 @@
                         {% endif %}
                     {% endfor %}
 
-                    <span class="weight-total">
+                    <span class="cm-weight-total">
                         {{ "%.2f" | format(active_weight.total) }}% / 100%
                     </span>
                 </div>
 
                 {% if component.criteria %}
 
-                <div class="criteria-list">
+                <div class="cm-criterion-list">
 
                     {% for criterion in component.criteria | sort(attribute='sort_order') %}
 
-                    <div class="criterion-item">
+                    <div class="cm-criterion-item">
 
-                        <div class="criterion-info">
-                            <strong>{{ criterion.sort_order }}. {{ criterion.name }}</strong>
+                        <div class="cm-criterion-info">
+
+                            <strong>
+                                {{ criterion.sort_order }}. {{ criterion.name }}
+                            </strong>
 
                             {% if criterion.description %}
                                 <p>{{ criterion.description }}</p>
@@ -559,23 +1263,30 @@
                             </small>
 
                             {% if criterion.is_active %}
-                                <span class="status-active">ACTIVE</span>
+                                <span class="cm-status cm-status-active">● ACTIVE</span>
                             {% else %}
-                                <span class="status-inactive">ARCHIVED</span>
+                                <span class="cm-status cm-status-inactive">● ARCHIVED</span>
                             {% endif %}
+
                         </div>
 
-                        <div class="criterion-actions">
+                        <div class="cm-criterion-actions">
 
-                            <details class="edit-criterion">
-                                <summary>EDIT</summary>
+                            <details>
+                                <summary class="cm-detail-summary">EDIT</summary>
 
                                 <form method="POST"
-                                      action="{{ url_for('admin.edit_criterion', criterion_id=criterion.id) }}">
+                                      action="{{ url_for('admin.edit_criterion', criterion_id=criterion.id) }}"
+                                      class="cm-detail-form">
 
                                     <label>
                                         CRITERION NAME
-                                        <input type="text" name="name" value="{{ criterion.name }}" required>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value="{{ criterion.name }}"
+                                            required
+                                        >
                                     </label>
 
                                     <label>
@@ -583,38 +1294,64 @@
                                         <textarea name="description" rows="2">{{ criterion.description or '' }}</textarea>
                                     </label>
 
-                                    <div class="form-grid">
+                                    <div class="cm-form-grid">
 
                                         <label>
                                             WEIGHT (%)
-                                            <input type="number" name="weight_percent" min="0.01" max="100" step="0.01" value="{{ criterion.weight_percent }}" required>
+                                            <input
+                                                type="number"
+                                                name="weight_percent"
+                                                min="0.01"
+                                                max="100"
+                                                step="0.01"
+                                                value="{{ criterion.weight_percent }}"
+                                                required
+                                            >
                                         </label>
 
                                         <label>
                                             MAXIMUM SCORE
-                                            <input type="number" name="max_score" min="0.01" step="0.01" value="{{ criterion.max_score }}" required>
+                                            <input
+                                                type="number"
+                                                name="max_score"
+                                                min="0.01"
+                                                step="0.01"
+                                                value="{{ criterion.max_score }}"
+                                                required
+                                            >
                                         </label>
 
                                         <label>
                                             DISPLAY ORDER
-                                            <input type="number" name="sort_order" min="1" value="{{ criterion.sort_order }}" required>
+                                            <input
+                                                type="number"
+                                                name="sort_order"
+                                                min="1"
+                                                value="{{ criterion.sort_order }}"
+                                                required
+                                            >
                                         </label>
 
                                     </div>
 
-                                    <button type="submit" class="primary">
+                                    <button type="submit" class="cm-button cm-button-primary">
                                         SAVE CRITERION
                                     </button>
 
                                 </form>
+
                             </details>
 
                             <form method="POST"
                                   action="{{ url_for('admin.criterion_status', criterion_id=criterion.id) }}"
                                   onsubmit="return confirm('Change this criterion status?');">
 
-                                <button type="submit" class="archive-button">
-                                    {% if criterion.is_active %}ARCHIVE{% else %}REACTIVATE{% endif %}
+                                <button type="submit" class="cm-button cm-button-danger">
+                                    {% if criterion.is_active %}
+                                        ARCHIVE
+                                    {% else %}
+                                        REACTIVATE
+                                    {% endif %}
                                 </button>
 
                             </form>
@@ -629,22 +1366,31 @@
 
                 {% else %}
 
-                <div class="empty-criteria">
+                <div class="cm-empty">
+                    <h3>No Scoring Criteria Yet</h3>
                     <p>No scoring criteria have been configured for this component.</p>
                 </div>
 
                 {% endif %}
 
-                <details class="add-criterion">
+                <!-- ADD CRITERION -->
 
-                    <summary>+ ADD SCORING CRITERION</summary>
+                <details class="cm-add-criterion">
+
+                    <summary>ADD SCORING CRITERION</summary>
 
                     <form method="POST"
-                          action="{{ url_for('admin.add_criterion', component_id=component.id) }}">
+                          action="{{ url_for('admin.add_criterion', component_id=component.id) }}"
+                          class="cm-detail-form">
 
                         <label>
                             CRITERION NAME
-                            <input type="text" name="name" maxlength="180" required>
+                            <input
+                                type="text"
+                                name="name"
+                                maxlength="180"
+                                required
+                            >
                         </label>
 
                         <label>
@@ -652,26 +1398,46 @@
                             <textarea name="description" rows="2"></textarea>
                         </label>
 
-                        <div class="form-grid">
+                        <div class="cm-form-grid">
 
                             <label>
                                 WEIGHT (%)
-                                <input type="number" name="weight_percent" min="0.01" max="100" step="0.01" required>
+                                <input
+                                    type="number"
+                                    name="weight_percent"
+                                    min="0.01"
+                                    max="100"
+                                    step="0.01"
+                                    required
+                                >
                             </label>
 
                             <label>
                                 MAXIMUM SCORE
-                                <input type="number" name="max_score" min="0.01" step="0.01" value="100" required>
+                                <input
+                                    type="number"
+                                    name="max_score"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="100"
+                                    required
+                                >
                             </label>
 
                             <label>
                                 DISPLAY ORDER
-                                <input type="number" name="sort_order" min="1" value="1" required>
+                                <input
+                                    type="number"
+                                    name="sort_order"
+                                    min="1"
+                                    value="1"
+                                    required
+                                >
                             </label>
 
                         </div>
 
-                        <button type="submit" class="primary">
+                        <button type="submit" class="cm-button cm-button-primary">
                             SAVE SCORING CRITERION
                         </button>
 
@@ -685,7 +1451,7 @@
 
         {% else %}
 
-        <div class="empty-competition">
+        <div class="cm-empty">
             <h3>No Final Night Components Yet</h3>
             <p>Add your first Final Night component using the form above.</p>
         </div>
@@ -694,6 +1460,6 @@
 
     </section>
 
-</section>
+</div>
 
 {% endblock %}
