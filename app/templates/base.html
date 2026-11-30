@@ -280,8 +280,8 @@
             <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
             <a href="{{ url_for('admin.competitions') }}">Competitions</a>
             <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
-            <a href="{{ url_for('admin.score_review') }}">Score Review</a>
-            <a href="{{ url_for('admin.awards') }}">Awards</a>
+            <a href="{{ url_for('admin.scoring_review') }}">Score Review</a>
+            <a href="{{ url_for('awards.management') }}">Awards</a>
 
         {% elif user_role == 'master' %}
 
@@ -291,7 +291,7 @@
             <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
             <a href="{{ url_for('admin.activity_scores') }}">Activity Scores</a>
             <a href="{{ url_for('main.master_results') }}">Results</a>
-            <a href="{{ url_for('admin.awards') }}">Awards</a>
+            <a href="{{ url_for('awards.management') }}">Awards</a>
 
         {% elif user_role == 'content_manager' %}
 
