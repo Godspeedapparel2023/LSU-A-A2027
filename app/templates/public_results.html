@@ -1,0 +1,298 @@
+
+{% extends "base.html" %}
+
+{% block title %}Official Results | A&A 2027{% endblock %}
+
+{% block content %}
+
+<style>
+    .public-results {
+        max-width: 1100px;
+        margin: auto;
+        padding: 45px 20px 70px;
+        color: #26392e;
+    }
+
+    .results-intro {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .results-eyebrow {
+        color: #a88745;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+
+    .results-intro h1 {
+        font-family: Georgia, serif;
+        color: #173d2b;
+        font-size: clamp(32px, 5vw, 48px);
+        margin: 12px 0;
+    }
+
+    .results-intro p {
+        color: #78847b;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .division-card {
+        background: white;
+        border: 1px solid #e5eae4;
+        border-radius: 14px;
+        margin-bottom: 28px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(25, 50, 35, .04);
+    }
+
+    .division-header {
+        background: #f7faf6;
+        border-bottom: 1px solid #e5eae4;
+        padding: 23px 25px;
+    }
+
+    .division-header h2 {
+        font-family: Georgia, serif;
+        color: #214832;
+        font-size: 25px;
+        margin: 0;
+    }
+
+    .division-header p {
+        color: #849087;
+        font-size: 12px;
+        margin: 7px 0 0;
+    }
+
+    .division-body {
+        padding: 25px;
+    }
+
+    .official-label {
+        display: inline-block;
+        background: #e3f2e6;
+        color: #28613b;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .ranking-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ede8;
+        border-radius: 9px;
+    }
+
+    .ranking-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+    }
+
+    .ranking-table th {
+        background: #f7f9f6;
+        color: #657268;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        font-size: 10px;
+        text-align: left;
+        padding: 15px;
+    }
+
+    .ranking-table td {
+        padding: 17px 15px;
+        border-top: 1px solid #edf0eb;
+        color: #46574b;
+        font-size: 13px;
+    }
+
+    .ranking-table tr:first-child td {
+        background: #fffdf6;
+    }
+
+    .rank {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 31px;
+        height: 31px;
+        border-radius: 50%;
+        background: #edf3ee;
+        color: #315a3d;
+        font-weight: 800;
+    }
+
+    .candidate-name {
+        color: #294532;
+        font-weight: 800;
+    }
+
+    .score {
+        color: #234c32;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .empty-results {
+        background: #f8faf7;
+        border: 1px dashed #dce5dc;
+        border-radius: 12px;
+        padding: 35px 20px;
+        text-align: center;
+        color: #78847b;
+        line-height: 1.7;
+    }
+
+    .empty-results h2 {
+        font-family: Georgia, serif;
+        color: #254a33;
+        font-size: 22px;
+    }
+
+    .results-footer {
+        text-align: center;
+        color: #89938b;
+        font-size: 11px;
+        margin-top: 35px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+        .division-body {
+            padding: 15px;
+        }
+
+        .division-header {
+            padding: 19px;
+        }
+    }
+</style>
+
+<div class="public-results">
+
+    <div class="results-intro">
+        <div class="results-eyebrow">La Salle University</div>
+
+        <h1>Official Pageant Results</h1>
+
+        <p>
+            Ambassador and Ambassadress 2027
+            <br>
+            Official rankings released by the Organizing Committee.
+        </p>
+    </div>
+
+    {% if divisions %}
+
+        {% for division_name, snapshot in divisions.items() %}
+
+            <section class="division-card">
+
+                <div class="division-header">
+                    <h2>{{ division_name }}</h2>
+                    <p>Official Final Rankings</p>
+                </div>
+
+                <div class="division-body">
+
+                    <span class="official-label">
+                        Officially Published
+                    </span>
+
+                    <div class="ranking-table-wrap">
+
+                        <table class="ranking-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Candidate</th>
+                                    <th>College</th>
+                                    <th>Qualifying Score</th>
+                                    <th>Final Q&A</th>
+                                    <th>Final Score</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in snapshot.final_rankings %}
+
+                                    <tr>
+                                        <td>
+                                            <span class="rank">
+                                                {{ item.final_rank }}
+                                            </span>
+                                        </td>
+
+                                        <td class="candidate-name">
+                                            {{ item.candidate_name }}
+                                        </td>
+
+                                        <td>{{ item.college }}</td>
+
+                                        <td class="score">
+                                            {{ "%.4f"|format(item.qualifying_score) }}
+                                        </td>
+
+                                        <td class="score">
+                                            {{ "%.4f"|format(item.final_qa_score) }}
+                                        </td>
+
+                                        <td class="score">
+                                            {{ "%.4f"|format(item.final_score) }}
+                                        </td>
+                                    </tr>
+
+                                {% else %}
+
+                                    <tr>
+                                        <td colspan="6">
+                                            No final rankings are available.
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-results">
+            <h2>Official Results Have Not Yet Been Released</h2>
+
+            <p>
+                The official pageant results will be displayed here
+                once they have been reviewed, approved, and published
+                by the Super Administrator.
+            </p>
+        </div>
+
+    {% endif %}
+
+    <div class="results-footer">
+        A&A 2027 · Official Ambassador and Ambassadress Platform
+        <br>
+        La Salle University
+    </div>
+
+</div>
+
+{% endblock %}

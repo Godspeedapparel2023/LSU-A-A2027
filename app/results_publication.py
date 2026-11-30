@@ -477,3 +477,33 @@ def unpublish_results(division):
     return redirect(
         url_for("results_publication.results_publication_dashboard")
     )
+
+# =========================================================
+# PUBLIC OFFICIAL RESULTS
+# =========================================================
+
+@results_publication_bp.route("/results")
+def public_results():
+
+    published_divisions = {}
+
+    for division in DIVISIONS:
+
+        publication = ResultsPublication.query.filter_by(
+            division=division
+        ).first()
+
+        if not publication or publication.status != "published":
+            continue
+
+        snapshot = get_snapshot(division)
+
+        if not snapshot:
+            continue
+
+        published_divisions[division] = snapshot
+
+    return render_template(
+        "public_results.html",
+        divisions=published_divisions
+    )
