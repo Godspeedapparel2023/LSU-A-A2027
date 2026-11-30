@@ -30,6 +30,13 @@ from app.models import (
 from app.permissions import roles_required
 from app.scoring import calculate_all_results
 
+from app.admin_models import (
+    Award,
+    AwardResult,
+    AwardSelection,
+    AwardDecision,
+    SystemAuditLog
+)
 
 admin_bp = Blueprint("admin", __name__)
 
