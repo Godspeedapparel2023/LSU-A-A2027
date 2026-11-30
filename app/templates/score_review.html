@@ -5,204 +5,699 @@
 
 {% block content %}
 
-<section class="admin-welcome">
-    <div>
-        <p class="eyebrow">A&A 2027 · TABULATION OVERSIGHT</p>
-        <h1>Score Review</h1>
-        <p>Monitor judge submissions and manage score sheet locking.</p>
-    </div>
+<style>
+.score-review-page {
+    --sr-emerald: #0b382b;
+    --sr-deep: #08291f;
+    --sr-gold: #c6a66a;
+    --sr-ivory: #f8f7f2;
+    --sr-white: #ffffff;
+    --sr-muted: #777d77;
+    --sr-border: #e7e3d8;
+    color: #23372f;
+    padding-bottom: 55px;
+}
 
-    <div class="admin-welcome-mark">
-        <span>A&A</span>
-        <small>2027</small>
-    </div>
-</section>
+.score-review-page * {
+    box-sizing: border-box;
+}
 
-<section class="competition-page">
+.sr-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 42px 46px;
+    margin-bottom: 38px;
+    color: white;
+    background: linear-gradient(120deg, var(--sr-deep), #15543e);
+    border-bottom: 4px solid var(--sr-gold);
+}
 
-    <div class="competition-heading">
+.sr-hero::after {
+    content: "A&A";
+    position: absolute;
+    right: 35px;
+    bottom: -55px;
+    font-family: Georgia, serif;
+    font-size: 180px;
+    line-height: 1;
+    color: rgba(255,255,255,.045);
+    pointer-events: none;
+}
+
+.sr-eyebrow {
+    margin: 0 0 12px;
+    color: var(--sr-gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.sr-hero h1 {
+    margin: 0;
+    color: #fff;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 500;
+}
+
+.sr-hero p:last-child {
+    margin: 10px 0 0;
+    color: rgba(255,255,255,.78);
+    font-size: 14px;
+}
+
+.sr-hero-mark {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    color: var(--sr-gold);
+    border: 1px solid var(--sr-gold);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 24px;
+}
+
+.sr-hero-mark small {
+    margin-top: 2px;
+    font-family: Inter, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.sr-content {
+    padding: 0 46px;
+}
+
+.sr-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.sr-heading .sr-eyebrow {
+    color: #b18b48;
+}
+
+.sr-heading h2 {
+    margin: 0;
+    color: var(--sr-emerald);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 35px;
+    font-weight: 500;
+}
+
+.sr-heading-description {
+    margin: 8px 0 0;
+    color: #69736c;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.sr-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    color: var(--sr-emerald);
+    background: white;
+    border: 1px solid var(--sr-gold);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sr-back-link:hover {
+    color: white;
+    background: var(--sr-emerald);
+}
+
+.sr-panel {
+    overflow: hidden;
+    background: var(--sr-white);
+    border: 1px solid var(--sr-border);
+    box-shadow: 0 8px 28px rgba(20, 45, 33, .045);
+}
+
+.sr-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 24px 28px;
+    background: var(--sr-ivory);
+    border-bottom: 1px solid var(--sr-border);
+}
+
+.sr-panel-heading .sr-eyebrow {
+    margin-bottom: 6px;
+    color: #b18b48;
+}
+
+.sr-panel-heading h3 {
+    margin: 0;
+    color: var(--sr-emerald);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.sr-record-count {
+    padding: 9px 13px;
+    color: var(--sr-emerald);
+    background: #edf2ed;
+    border: 1px solid #dce7dc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.sr-list {
+    display: grid;
+    gap: 18px;
+    padding: 24px;
+}
+
+.sr-card {
+    padding: 24px;
+    background: white;
+    border: 1px solid var(--sr-border);
+    border-left: 4px solid var(--sr-gold);
+}
+
+.sr-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 19px;
+    border-bottom: 1px solid var(--sr-border);
+}
+
+.sr-component-label {
+    display: inline-block;
+    margin-bottom: 9px;
+    padding: 6px 9px;
+    color: #8b6b32;
+    background: #f6f0e4;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.sr-card-header h3 {
+    margin: 0;
+    color: var(--sr-emerald);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.sr-candidate-meta {
+    margin: 6px 0 0;
+    color: var(--sr-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sr-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.sr-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.sr-status-active {
+    color: #24744a;
+    background: #eaf4ed;
+}
+
+.sr-status-locked {
+    color: #76613b;
+    background: #f5f0e4;
+}
+
+.sr-status-draft {
+    color: #777d77;
+    background: #f0f1ef;
+}
+
+.sr-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    padding: 21px 0;
+}
+
+.sr-detail {
+    min-width: 0;
+}
+
+.sr-detail span {
+    display: block;
+    margin-bottom: 7px;
+    color: #9a8a6b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.sr-detail strong {
+    display: block;
+    color: #34483d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.sr-breakdown {
+    border-top: 1px solid var(--sr-border);
+    border-bottom: 1px solid var(--sr-border);
+}
+
+.sr-breakdown summary {
+    padding: 16px 0;
+    color: var(--sr-emerald);
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    list-style-position: inside;
+}
+
+.sr-breakdown summary:hover {
+    color: #a27b39;
+}
+
+.sr-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 18px;
+}
+
+.sr-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+}
+
+.sr-table th {
+    padding: 13px 15px;
+    color: white;
+    background: var(--sr-emerald);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: left;
+}
+
+.sr-table td {
+    padding: 14px 15px;
+    color: #48564e;
+    border-bottom: 1px solid var(--sr-border);
+    font-size: 12px;
+}
+
+.sr-table tbody tr:nth-child(even) {
+    background: #faf9f5;
+}
+
+.sr-no-scores {
+    padding: 16px 0;
+    color: var(--sr-muted);
+    font-size: 12px;
+}
+
+.sr-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 18px;
+}
+
+.sr-lock-button {
+    min-height: 42px;
+    padding: 0 20px;
+    color: white;
+    background: var(--sr-emerald);
+    border: 1px solid var(--sr-gold);
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s ease;
+}
+
+.sr-lock-button:hover {
+    color: var(--sr-deep);
+    background: var(--sr-gold);
+}
+
+.sr-locked-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 13px 15px;
+    color: #76613b;
+    background: #f8f4e9;
+    border: 1px solid #e9dfc7;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sr-locked-notice span {
+    color: #b18b48;
+    font-size: 17px;
+}
+
+.sr-empty {
+    padding: 65px 25px;
+    text-align: center;
+}
+
+.sr-empty-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    color: #a27b39;
+    background: #f6f0e4;
+    border: 1px solid #e8dcc3;
+    border-radius: 50%;
+    font-family: Georgia, serif;
+    font-size: 25px;
+}
+
+.sr-empty h3 {
+    margin: 0 0 8px;
+    color: var(--sr-emerald);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.sr-empty p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: var(--sr-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+    .sr-content {
+        padding: 0 25px;
+    }
+
+    .sr-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .sr-hero {
+        padding: 30px 22px;
+    }
+
+    .sr-hero-mark {
+        width: 62px;
+        height: 62px;
+        font-size: 19px;
+    }
+
+    .sr-hero::after {
+        font-size: 110px;
+    }
+
+    .sr-content {
+        padding: 0 15px;
+    }
+
+    .sr-heading h2 {
+        font-size: 29px;
+    }
+
+    .sr-panel-heading {
+        padding: 20px;
+    }
+
+    .sr-list {
+        padding: 14px;
+    }
+
+    .sr-card {
+        padding: 17px;
+    }
+
+    .sr-details-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 17px 12px;
+    }
+
+    .sr-actions {
+        justify-content: stretch;
+    }
+
+    .sr-lock-button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="score-review-page">
+
+    <section class="sr-hero">
         <div>
-            <p class="eyebrow">SUPER ADMINISTRATOR</p>
-            <h2>Submitted Score Sheets</h2>
-            <p>Review submitted scores before final tabulation and approval.</p>
+            <p class="sr-eyebrow">A&A 2027 · TABULATION OVERSIGHT</p>
+            <h1>Score Review</h1>
+            <p>Monitor judge submissions and manage score sheet locking.</p>
         </div>
 
-        <a href="{{ url_for('admin.dashboard') }}" class="back-link">
-            ← BACK TO DASHBOARD
-        </a>
-    </div>
+        <div class="sr-hero-mark">
+            <span>A&A</span>
+            <small>2027</small>
+        </div>
+    </section>
 
-    <div class="competition-panel">
+    <div class="sr-content">
 
-        <div class="panel-heading">
+        <section class="sr-heading">
             <div>
-                <p class="eyebrow">SUBMISSION RECORDS</p>
-                <h3>Judge Score Sheets</h3>
+                <p class="sr-eyebrow">SUPER ADMINISTRATOR</p>
+                <h2>Submitted Score Sheets</h2>
+                <p class="sr-heading-description">
+                    Review submitted scores before final tabulation and approval.
+                </p>
             </div>
 
-            <span class="group-count">
-                {{ submissions|length }} RECORDS
-            </span>
-        </div>
+            <a href="{{ url_for('admin.dashboard') }}" class="sr-back-link">
+                &larr; BACK TO DASHBOARD
+            </a>
+        </section>
 
-        {% if submissions %}
+        <section class="sr-panel">
 
-        <div class="score-review-list">
+            <div class="sr-panel-heading">
+                <div>
+                    <p class="sr-eyebrow">SUBMISSION RECORDS</p>
+                    <h3>Judge Score Sheets</h3>
+                </div>
 
-            {% for submission in submissions %}
+                <span class="sr-record-count">
+                    {{ submissions|length }} RECORDS
+                </span>
+            </div>
 
-            <article class="score-review-card">
+            {% if submissions %}
 
-                <div class="score-review-header">
+                <div class="sr-list">
 
-                    <div>
-                        <span class="component-label">
-                            {{ submission.component.group_name|replace('_', ' ')|upper }}
-                        </span>
+                    {% for submission in submissions %}
 
-                        <h3>{{ submission.candidate.full_name }}</h3>
+                        <article class="sr-card">
 
-                        <p>
-                            {{ submission.candidate.college }}
-                            · {{ submission.candidate.division }}
-                            {% if submission.candidate.candidate_number %}
-                                · Candidate No. {{ submission.candidate.candidate_number }}
+                            <div class="sr-card-header">
+
+                                <div>
+                                    <span class="sr-component-label">
+                                        {{ submission.component.group_name|replace('_', ' ')|upper }}
+                                    </span>
+
+                                    <h3>{{ submission.candidate.full_name }}</h3>
+
+                                    <p class="sr-candidate-meta">
+                                        {{ submission.candidate.college }}
+                                        &middot; {{ submission.candidate.division }}
+                                        {% if submission.candidate.candidate_number %}
+                                            &middot; Candidate No. {{ submission.candidate.candidate_number }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    {% if submission.locked_at %}
+                                        <span class="sr-status sr-status-locked">LOCKED</span>
+                                    {% elif submission.status == 'submitted' %}
+                                        <span class="sr-status sr-status-active">SUBMITTED</span>
+                                    {% else %}
+                                        <span class="sr-status sr-status-draft">DRAFT</span>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                            <div class="sr-details-grid">
+
+                                <div class="sr-detail">
+                                    <span>JUDGE</span>
+                                    <strong>{{ submission.judge.name }}</strong>
+                                </div>
+
+                                <div class="sr-detail">
+                                    <span>COMPETITION</span>
+                                    <strong>{{ submission.component.name }}</strong>
+                                </div>
+
+                                <div class="sr-detail">
+                                    <span>SUBMITTED</span>
+                                    <strong>
+                                        {% if submission.submitted_at %}
+                                            {{ submission.submitted_at.strftime('%b %d, %Y · %I:%M %p') }}
+                                        {% else %}
+                                            Not submitted
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="sr-detail">
+                                    <span>LOCK STATUS</span>
+                                    <strong>
+                                        {% if submission.locked_at %}
+                                            {{ submission.locked_at.strftime('%b %d, %Y · %I:%M %p') }}
+                                        {% else %}
+                                            Not locked
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <details class="sr-breakdown">
+
+                                <summary>VIEW SCORE BREAKDOWN</summary>
+
+                                {% if submission.scores %}
+
+                                    <div class="sr-table-wrap">
+                                        <table class="sr-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>CRITERION</th>
+                                                    <th>WEIGHT</th>
+                                                    <th>MAXIMUM</th>
+                                                    <th>JUDGE SCORE</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                {% for entry in submission.scores|sort(attribute='criterion.sort_order') %}
+                                                    <tr>
+                                                        <td>{{ entry.criterion.name }}</td>
+                                                        <td>{{ entry.criterion.weight_percent }}%</td>
+                                                        <td>{{ entry.criterion.max_score }}</td>
+                                                        <td>{{ entry.score }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                {% else %}
+
+                                    <p class="sr-no-scores">
+                                        No individual scores have been recorded.
+                                    </p>
+
+                                {% endif %}
+
+                            </details>
+
+                            {% if submission.status == 'submitted' and not submission.locked_at %}
+
+                                <div class="sr-actions">
+                                    <form method="POST"
+                                          action="{{ url_for('admin.lock_score', submission_id=submission.id) }}"
+                                          onsubmit="return confirm('Lock this submitted score sheet? This action will prevent further editing once judge-side locking is enforced.');">
+
+                                        <button type="submit" class="sr-lock-button">
+                                            LOCK SCORE SHEET
+                                        </button>
+
+                                    </form>
+                                </div>
+
+                            {% elif submission.locked_at %}
+
+                                <div class="sr-locked-notice">
+                                    <span>&#10022;</span>
+                                    This score sheet has been locked.
+                                </div>
+
                             {% endif %}
-                        </p>
-                    </div>
 
-                    <div class="score-status">
+                        </article>
 
-                        {% if submission.locked_at %}
-                            <span class="status-inactive">LOCKED</span>
-                        {% elif submission.status == 'submitted' %}
-                            <span class="status-active">SUBMITTED</span>
-                        {% else %}
-                            <span class="status-inactive">DRAFT</span>
-                        {% endif %}
-
-                    </div>
+                    {% endfor %}
 
                 </div>
 
-                <div class="score-review-details">
+            {% else %}
 
-                    <div>
-                        <span>JUDGE</span>
-                        <strong>{{ submission.judge.name }}</strong>
-                    </div>
-
-                    <div>
-                        <span>COMPETITION</span>
-                        <strong>{{ submission.component.name }}</strong>
-                    </div>
-
-                    <div>
-                        <span>SUBMITTED</span>
-                        <strong>
-                            {% if submission.submitted_at %}
-                                {{ submission.submitted_at.strftime('%b %d, %Y · %I:%M %p') }}
-                            {% else %}
-                                Not submitted
-                            {% endif %}
-                        </strong>
-                    </div>
-
-                    <div>
-                        <span>LOCK STATUS</span>
-                        <strong>
-                            {% if submission.locked_at %}
-                                {{ submission.locked_at.strftime('%b %d, %Y · %I:%M %p') }}
-                            {% else %}
-                                Not locked
-                            {% endif %}
-                        </strong>
-                    </div>
-
+                <div class="sr-empty">
+                    <div class="sr-empty-mark">A&A</div>
+                    <h3>No Score Submissions Yet</h3>
+                    <p>
+                        Submitted judge score sheets will appear here once scoring becomes available.
+                    </p>
                 </div>
 
-                <details class="score-breakdown">
+            {% endif %}
 
-                    <summary>VIEW SCORE BREAKDOWN</summary>
-
-                    {% if submission.scores %}
-
-                    <div class="table-responsive">
-                        <table class="score-table">
-
-                            <thead>
-                                <tr>
-                                    <th>CRITERION</th>
-                                    <th>WEIGHT</th>
-                                    <th>MAXIMUM</th>
-                                    <th>JUDGE SCORE</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                {% for entry in submission.scores|sort(attribute='criterion.sort_order') %}
-
-                                <tr>
-                                    <td>{{ entry.criterion.name }}</td>
-                                    <td>{{ entry.criterion.weight_percent }}%</td>
-                                    <td>{{ entry.criterion.max_score }}</td>
-                                    <td>{{ entry.score }}</td>
-                                </tr>
-
-                                {% endfor %}
-
-                            </tbody>
-
-                        </table>
-                    </div>
-
-                    {% else %}
-
-                    <p>No individual scores have been recorded.</p>
-
-                    {% endif %}
-
-                </details>
-
-                {% if submission.status == 'submitted' and not submission.locked_at %}
-
-                <form method="POST"
-                      action="{{ url_for('admin.lock_score', submission_id=submission.id) }}"
-                      onsubmit="return confirm('Lock this submitted score sheet? This action will prevent further editing once judge-side locking is enforced.');">
-
-                    <button type="submit" class="archive-button lock-score-button">
-                        LOCK SCORE SHEET
-                    </button>
-
-                </form>
-
-                {% elif submission.locked_at %}
-
-                <div class="locked-notice">
-                    <span>✦</span>
-                    This score sheet has been locked.
-                </div>
-
-                {% endif %}
-
-            </article>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div class="empty-competition">
-            <h3>No Score Submissions Yet</h3>
-            <p>Submitted judge score sheets will appear here once scoring becomes available.</p>
-        </div>
-
-        {% endif %}
+        </section>
 
     </div>
 
-</section>
+</div>
 
 {% endblock %}
