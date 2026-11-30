@@ -15,6 +15,7 @@ from flask_login import current_user
 
 from app import db
 from app.permissions import roles_required
+
 from app.admin_models import (
     Award,
     AwardResult,
@@ -23,6 +24,7 @@ from app.admin_models import (
     AwardVote,
     SystemAuditLog
 )
+
 from app.models import (
     User,
     Candidate,
@@ -34,11 +36,27 @@ awards_bp = Blueprint("awards", __name__)
 
 
 # ==========================================
+# CONSTANTS
+# ==========================================
+
+VALID_DIVISIONS = [
+    "Ambassador",
+    "Ambassadress"
+]
+
+
+# ==========================================
 # AUDIT LOGGING
 # ==========================================
 
-def log_award_action(action, entity_type, entity_id, description,
-                     previous_value=None, new_value=None):
+def log_award_action(
+    action,
+    entity_type,
+    entity_id,
+    description,
+    previous_value=None,
+    new_value=None
+):
 
     log = SystemAuditLog(
         actor_id=current_user.id,
@@ -56,10 +74,28 @@ def log_award_action(action, entity_type, entity_id, description,
         new_value=(
             json.dumps(new_value, default=str)
             if new_value is not None else None
-        )
+        ),
+        ip_address=request.remote_addr
     )
 
     db.session.add(log)
+
+
+# ==========================================
+# AWARD VOTER ROLE
+# ==========================================
+
+def get_required_voter_role(award):
+
+    award_name = award.name.strip().lower()
+
+    if "congeniality" in award_name:
+        return "event_head"
+
+    if "production attire" in award_name:
+        return "judge"
+
+    return None
 
 
 # ==========================================
@@ -83,10 +119,76 @@ def management():
         Candidate.full_name
     ).all()
 
+    pending_selections = AwardSelection.query.filter_by(
+        approval_status="pending"
+    ).order_by(
+        AwardSelection.selected_at.desc()
+    ).all()
+
     return render_template(
         "awards_management.html",
         awards=awards,
-        candidates=candidates
+        candidates=candidates,
+        pending_selections=pending_selections
+    )
+
+
+# ==========================================
+# VOTING DASHBOARD
+# ==========================================
+
+@awards_bp.route("/awards/voting")
+@roles_required("event_head", "judge")
+def voting_dashboard():
+
+    required_role = current_user.role
+
+    if required_role not in {"event_head", "judge"}:
+        abort(403)
+
+    awards = Award.query.filter_by(
+        is_active=True
+    ).order_by(
+        Award.name
+    ).all()
+
+    voting_awards = []
+
+    for award in awards:
+
+        if get_required_voter_role(award) != required_role:
+            continue
+
+        divisions = (
+            VALID_DIVISIONS
+            if award.division == "Both"
+            else [award.division]
+        )
+
+        division_status = []
+
+        for division in divisions:
+
+            existing_vote = AwardVote.query.filter_by(
+                award_id=award.id,
+                voter_id=current_user.id,
+                division=division
+            ).first()
+
+            division_status.append({
+                "division": division,
+                "submitted": existing_vote is not None,
+                "vote": existing_vote
+            })
+
+        voting_awards.append({
+            "award": award,
+            "divisions": division_status
+        })
+
+    return render_template(
+        "award_voting_dashboard.html",
+        voting_awards=voting_awards
     )
 
 
@@ -94,21 +196,31 @@ def management():
 # CREATE AWARD
 # ==========================================
 
-@awards_bp.route("/admin/awards/add", methods=["POST"])
+@awards_bp.route(
+    "/admin/awards/add",
+    methods=["POST"]
+)
 @roles_required("superadmin")
 def add_award():
 
-    name = request.form.get("name", "").strip()
-    category = request.form.get("category", "").strip().lower()
-    division = request.form.get("division", "").strip()
+    name = request.form.get(
+        "name", ""
+    ).strip()
+
+    category = request.form.get(
+        "category", ""
+    ).strip().lower()
+
+    division = request.form.get(
+        "division", ""
+    ).strip()
+
     method = request.form.get(
-        "determination_method",
-        ""
+        "determination_method", ""
     ).strip().lower()
 
     description = request.form.get(
-        "description",
-        ""
+        "description", ""
     ).strip()
 
     valid_categories = {
@@ -138,8 +250,15 @@ def add_award():
         or division not in valid_divisions
         or method not in valid_methods
     ):
-        flash("Please provide valid award details.", "danger")
-        return redirect(url_for("awards.management"))
+
+        flash(
+            "Please provide valid award details.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     award = Award(
         name=name,
@@ -154,6 +273,7 @@ def add_award():
     db.session.add(award)
 
     try:
+
         db.session.flush()
 
         log_award_action(
@@ -170,16 +290,24 @@ def add_award():
         )
 
         db.session.commit()
-        flash("Award created successfully.", "success")
+
+        flash(
+            "Award created successfully.",
+            "success"
+        )
 
     except Exception:
+
         db.session.rollback()
+
         flash(
             "Unable to create award. Check whether the award already exists.",
             "danger"
         )
 
-    return redirect(url_for("awards.management"))
+    return redirect(
+        url_for("awards.management")
+    )
 
 
 # ==========================================
@@ -191,14 +319,18 @@ def add_award():
     methods=["POST"]
 )
 @roles_required("superadmin")
-def award_status(award_id):
+def toggle_award_status(award_id):
 
-    award = db.session.get(Award, award_id)
+    award = db.session.get(
+        Award,
+        award_id
+    )
 
     if not award:
         abort(404)
 
     previous = award.is_active
+
     award.is_active = not award.is_active
 
     log_award_action(
@@ -206,14 +338,24 @@ def award_status(award_id):
         entity_type="Award",
         entity_id=award.id,
         description=f"Changed status of {award.name}",
-        previous_value={"is_active": previous},
-        new_value={"is_active": award.is_active}
+        previous_value={
+            "is_active": previous
+        },
+        new_value={
+            "is_active": award.is_active
+        }
     )
 
     db.session.commit()
 
-    flash("Award status updated.", "success")
-    return redirect(url_for("awards.management"))
+    flash(
+        "Award status updated.",
+        "success"
+    )
+
+    return redirect(
+        url_for("awards.management")
+    )
 
 
 # ==========================================
@@ -225,9 +367,12 @@ def award_status(award_id):
     methods=["POST"]
 )
 @roles_required("superadmin", "master")
-def manual_selection(award_id):
+def select_winner(award_id):
 
-    award = db.session.get(Award, award_id)
+    award = db.session.get(
+        Award,
+        award_id
+    )
 
     if not award or not award.is_active:
         abort(404)
@@ -236,11 +381,15 @@ def manual_selection(award_id):
         "manual",
         "sponsor_selection"
     }:
+
         flash(
             "This award is not configured for manual selection.",
             "danger"
         )
-        return redirect(url_for("awards.management"))
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     candidate_id = request.form.get(
         "candidate_id",
@@ -252,21 +401,35 @@ def manual_selection(award_id):
         ""
     ).strip()
 
-    candidate = db.session.get(Candidate, candidate_id)
+    candidate = db.session.get(
+        Candidate,
+        candidate_id
+    )
 
     if not candidate or candidate.is_archived:
-        flash("Select a valid active candidate.", "danger")
-        return redirect(url_for("awards.management"))
+
+        flash(
+            "Select a valid active candidate.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     if (
         award.division != "Both"
         and candidate.division != award.division
     ):
+
         flash(
             "The selected candidate does not belong to this award division.",
             "danger"
         )
-        return redirect(url_for("awards.management"))
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     existing = AwardSelection.query.filter_by(
         award_id=award.id,
@@ -274,11 +437,15 @@ def manual_selection(award_id):
     ).first()
 
     if existing:
+
         flash(
             "A selection is already awaiting approval for this award.",
             "warning"
         )
-        return redirect(url_for("awards.management"))
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     selection = AwardSelection(
         award_id=award.id,
@@ -313,7 +480,9 @@ def manual_selection(award_id):
         "success"
     )
 
-    return redirect(url_for("awards.management"))
+    return redirect(
+        url_for("awards.management")
+    )
 
 
 # ==========================================
@@ -336,11 +505,15 @@ def review_selection(selection_id):
         abort(404)
 
     if selection.approval_status != "pending":
+
         flash(
             "This selection has already been reviewed.",
             "warning"
         )
-        return redirect(url_for("awards.management"))
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     decision = request.form.get(
         "decision",
@@ -348,11 +521,20 @@ def review_selection(selection_id):
     ).strip().lower()
 
     if decision not in {"approve", "reject"}:
-        flash("Invalid approval decision.", "danger")
-        return redirect(url_for("awards.management"))
+
+        flash(
+            "Invalid approval decision.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("awards.management")
+        )
 
     selection.approval_status = (
-        "approved" if decision == "approve" else "rejected"
+        "approved"
+        if decision == "approve"
+        else "rejected"
     )
 
     selection.approved_by_id = current_user.id
@@ -364,7 +546,7 @@ def review_selection(selection_id):
         entity_id=selection.id,
         description=(
             f"{selection.award.name}: "
-            f"{selection.candidate.full_name} — {decision}d."
+            f"{selection.candidate.full_name} - {decision}d."
         ),
         new_value={
             "approval_status": selection.approval_status
@@ -378,7 +560,9 @@ def review_selection(selection_id):
         "success"
     )
 
-    return redirect(url_for("awards.management"))
+    return redirect(
+        url_for("awards.management")
+    )
 
 
 # ==========================================
@@ -386,46 +570,56 @@ def review_selection(selection_id):
 # ==========================================
 
 @awards_bp.route(
-    "/awards/vote/<int:award_id>",
+    "/awards/vote/<int:award_id>/<division>",
     methods=["GET", "POST"]
 )
 @roles_required("event_head", "judge")
-def vote(award_id):
+def vote(award_id, division):
 
-    award = db.session.get(Award, award_id)
+    award = db.session.get(
+        Award,
+        award_id
+    )
 
     if not award or not award.is_active:
         abort(404)
 
-    required_role = {
-        "congeniality": "event_head",
-        "production_attire": "judge"
-    }.get(award.name.strip().lower().replace(" ", "_"))
+    if division not in VALID_DIVISIONS:
+        abort(404)
 
-    # Accept the configured award by its intended name.
-    award_name = award.name.strip().lower()
+    required_role = get_required_voter_role(award)
 
-    if "congeniality" in award_name:
-        required_role = "event_head"
-    elif "production attire" in award_name:
-        required_role = "judge"
-    else:
+    if not required_role:
         abort(403)
 
     if current_user.role != required_role:
         abort(403)
 
+    if (
+        award.division != "Both"
+        and award.division != division
+    ):
+        abort(403)
+
+    # Check whether this voter already submitted
+    # a ballot for this award and division.
+
     existing_vote = AwardVote.query.filter_by(
         award_id=award.id,
-        voter_id=current_user.id
+        voter_id=current_user.id,
+        division=division
     ).first()
 
     if existing_vote:
+
         flash(
-            "You have already submitted your vote for this award.",
+            f"You have already submitted your {division} vote for this award.",
             "warning"
         )
-        return redirect(url_for("awards.management"))
+
+        return redirect(
+            url_for("awards.voting_dashboard")
+        )
 
     if request.method == "POST":
 
@@ -444,36 +638,61 @@ def vote(award_id):
             or candidate.is_archived
             or not candidate.is_published
         ):
-            flash("Select a valid published candidate.", "danger")
-            return redirect(url_for("awards.vote", award_id=award.id))
 
-        if (
-            award.division != "Both"
-            and candidate.division != award.division
-        ):
             flash(
-                "The candidate does not belong to this award division.",
+                "Select a valid published candidate.",
                 "danger"
             )
-            return redirect(url_for("awards.vote", award_id=award.id))
+
+            return redirect(
+                url_for(
+                    "awards.vote",
+                    award_id=award.id,
+                    division=division
+                )
+            )
+
+        if candidate.division != division:
+
+            flash(
+                "The candidate does not belong to this division.",
+                "danger"
+            )
+
+            return redirect(
+                url_for(
+                    "awards.vote",
+                    award_id=award.id,
+                    division=division
+                )
+            )
+
+        # Confirm that a judge is assigned to the
+        # relevant Production Attire component when
+        # a matching component exists.
 
         if required_role == "judge":
 
-            assigned = JudgeAssignment.query.filter_by(
+            assigned_components = JudgeAssignment.query.filter_by(
                 judge_id=current_user.id
-            ).first()
+            ).all()
 
-            if not assigned:
+            if not assigned_components:
+
                 flash(
                     "Only assigned judges may vote for this award.",
                     "danger"
                 )
-                return redirect(url_for("awards.management"))
+
+                return redirect(
+                    url_for("awards.voting_dashboard")
+                )
 
         vote_record = AwardVote(
             award_id=award.id,
             voter_id=current_user.id,
             voter_role=current_user.role,
+            division=division,
             candidate_id=candidate.id,
             submitted_at=datetime.utcnow()
         )
@@ -485,40 +704,48 @@ def vote(award_id):
             entity_type="AwardVote",
             entity_id=None,
             description=(
-                f"{current_user.name} submitted a vote for "
-                f"{award.name}."
+                f"{current_user.name} submitted a {division} vote "
+                f"for {award.name}."
             ),
             new_value={
                 "award_id": award.id,
-                "candidate_id": candidate.id
+                "candidate_id": candidate.id,
+                "division": division,
+                "voter_role": current_user.role
             }
         )
 
         try:
+
             db.session.commit()
-            flash("Your vote has been recorded.", "success")
+
+            flash(
+                "Your vote has been recorded. You cannot change or resubmit it.",
+                "success"
+            )
 
         except Exception:
+
             db.session.rollback()
+
             flash(
                 "Your vote could not be recorded. "
-                "A vote may already exist.",
+                "A ballot may already have been submitted.",
                 "danger"
             )
 
-        return redirect(url_for("awards.management"))
-
-    candidates_query = Candidate.query.filter_by(
-        is_archived=False,
-        is_published=True
-    )
-
-    if award.division != "Both":
-        candidates_query = candidates_query.filter_by(
-            division=award.division
+        return redirect(
+            url_for("awards.voting_dashboard")
         )
 
-    candidates = candidates_query.order_by(
+    # Only published, active candidates from the
+    # selected division are displayed.
+
+    candidates = Candidate.query.filter_by(
+        division=division,
+        is_archived=False,
+        is_published=True
+    ).order_by(
         Candidate.college,
         Candidate.full_name
     ).all()
@@ -526,5 +753,6 @@ def vote(award_id):
     return render_template(
         "award_voting.html",
         award=award,
-        candidates=candidates
+        candidates=candidates,
+        division=division
     )

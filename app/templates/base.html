@@ -418,6 +418,7 @@
                         <a href="{{ url_for('admin.competitions') }}">Competitions</a>
                         <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
                         <a href="{{ url_for('admin.scoring_review') }}">Score Review</a>
+                        <a href="{{ url_for('awards.management') }}">Awards Management</a>
 
                     {% elif user_role in ['master', 'master_tabulator', 'tabulator'] %}
 
@@ -429,6 +430,7 @@
                         <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
                         <a href="{{ url_for('admin.activity_scores') }}">Activity Scores</a>
                         <a href="{{ url_for('main.master_results') }}">Results</a>
+                        <a href="{{ url_for('awards.management') }}">Awards Management</a>
 
                     {% elif user_role in ['content_manager', 'contentmanager'] %}
 

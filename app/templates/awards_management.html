@@ -1,0 +1,509 @@
+
+{% extends "base.html" %}
+
+{% block title %}Awards Management | A&A 2027{% endblock %}
+
+{% block extra_styles %}
+.awards-page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.awards-hero {
+    padding: 35px 38px;
+    margin-bottom: 28px;
+    background: #123b2b;
+    border: 1px solid #bd9b58;
+    color: white;
+}
+
+.awards-eyebrow {
+    color: #d9bd82;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.awards-hero h1 {
+    margin: 9px 0;
+    color: white;
+    font-size: clamp(34px, 4vw, 48px);
+}
+
+.awards-hero p {
+    max-width: 750px;
+    margin-bottom: 0;
+    color: #e1e9e3;
+    font-size: 13px;
+}
+
+.awards-section {
+    margin-bottom: 32px;
+}
+
+.awards-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.awards-section-heading h2 {
+    margin: 0;
+    font-size: 27px;
+}
+
+.awards-section-heading p {
+    margin: 4px 0 0;
+    color: #78837b;
+    font-size: 12px;
+}
+
+.awards-panel {
+    padding: 25px;
+    border: 1px solid #e4e8e1;
+    background: white;
+    box-shadow: 0 8px 25px rgba(24, 52, 39, .045);
+}
+
+.awards-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.awards-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.awards-field.full {
+    grid-column: 1 / -1;
+}
+
+.awards-field label {
+    color: #35483b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.awards-field input,
+.awards-field select,
+.awards-field textarea {
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #dce3dc;
+    border-radius: 2px;
+    background: #fff;
+    color: #26392e;
+    font-size: 12px;
+}
+
+.awards-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.awards-primary-button,
+.awards-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 17px;
+    border: 1px solid #bd9b58;
+    border-radius: 2px;
+    background: #123b2b;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.awards-primary-button:hover,
+.awards-action-button:hover {
+    background: #bd9b58;
+    color: #123b2b;
+}
+
+.awards-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 37px;
+    padding: 8px 13px;
+    border: 1px solid #bd9b58;
+    border-radius: 2px;
+    background: white;
+    color: #123b2b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.awards-secondary-button:hover {
+    background: #f6f1e6;
+}
+
+.awards-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.award-card {
+    padding: 22px;
+    border: 1px solid #e4e8e1;
+    border-top: 3px solid #bd9b58;
+    background: white;
+    box-shadow: 0 7px 22px rgba(24, 52, 39, .04);
+}
+
+.award-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.award-card h3 {
+    margin: 0 0 7px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 25px;
+}
+
+.award-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 12px 0;
+}
+
+.award-tag {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #edf2ed;
+    color: #315440;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.award-status {
+    display: inline-block;
+    padding: 5px 9px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.award-status.active {
+    background: #eaf4ec;
+    color: #28613a;
+}
+
+.award-status.inactive {
+    background: #f3eeee;
+    color: #8c4848;
+}
+
+.award-card-description {
+    margin: 10px 0 17px;
+    color: #758078;
+    font-size: 12px;
+}
+
+.award-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0eb;
+}
+
+.award-selection-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 15px;
+}
+
+.award-selection-form .full {
+    grid-column: 1 / -1;
+}
+
+.award-empty {
+    padding: 35px 20px;
+    border: 1px dashed #d9dfd7;
+    color: #78837b;
+    text-align: center;
+    font-size: 12px;
+}
+
+.award-note {
+    margin-top: 15px;
+    padding: 13px 15px;
+    border-left: 3px solid #bd9b58;
+    background: #faf7f0;
+    color: #6f654f;
+    font-size: 11px;
+}
+
+@media (max-width: 760px) {
+    .awards-hero {
+        padding: 25px 22px;
+    }
+
+    .awards-card-grid,
+    .awards-form-grid,
+    .award-selection-form {
+        grid-template-columns: 1fr;
+    }
+
+    .awards-field.full,
+    .award-selection-form .full {
+        grid-column: auto;
+    }
+
+    .awards-panel {
+        padding: 18px;
+    }
+
+    .awards-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="awards-page">
+
+    <section class="awards-hero">
+        <div class="awards-eyebrow">A&A 2027 · Administrative Module</div>
+        <h1>Awards Management</h1>
+        <p>
+            Manage special awards, configure their determination methods,
+            and record award selections for the Ambassador and Ambassadress
+            divisions. Official competition scores remain separate from
+            special award selections.
+        </p>
+    </section>
+
+    <section class="awards-section">
+        <div class="awards-section-heading">
+            <div>
+                <h2>Create an Award</h2>
+                <p>Configure a new award and its corresponding determination method.</p>
+            </div>
+        </div>
+
+        <div class="awards-panel">
+            <form method="POST" action="{{ url_for('awards.add_award') }}">
+                <div class="awards-form-grid">
+
+                    <div class="awards-field full">
+                        <label for="award-name">Award Name</label>
+                        <input
+                            type="text"
+                            id="award-name"
+                            name="name"
+                            placeholder="Enter the official award title"
+                            required
+                        >
+                    </div>
+
+                    <div class="awards-field">
+                        <label for="award-category">Award Category</label>
+                        <select id="award-category" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="minor">Minor Award</option>
+                            <option value="major">Major Award</option>
+                            <option value="title">Pageant Title</option>
+                            <option value="sponsor">Sponsor Award</option>
+                        </select>
+                    </div>
+
+                    <div class="awards-field">
+                        <label for="award-division">Division</label>
+                        <select id="award-division" name="division" required>
+                            <option value="">Select division</option>
+                            <option value="Ambassador">Ambassador</option>
+                            <option value="Ambassadress">Ambassadress</option>
+                            <option value="Both">Both Divisions</option>
+                        </select>
+                    </div>
+
+                    <div class="awards-field full">
+                        <label for="award-method">Determination Method</label>
+                        <select id="award-method" name="determination_method" required>
+                            <option value="">Select determination method</option>
+                            <option value="manual">Manual Selection</option>
+                            <option value="component_score">Competition Component Score</option>
+                            <option value="activity_score">Qualifying Activity Score</option>
+                            <option value="final_ranking">Final Consolidated Ranking</option>
+                            <option value="sponsor_selection">Sponsor Selection</option>
+                        </select>
+                    </div>
+
+                    <div class="awards-field full">
+                        <label for="award-description">Description / Guidelines</label>
+                        <textarea
+                            id="award-description"
+                            name="description"
+                            placeholder="Enter the award description or relevant guidelines."
+                        ></textarea>
+                    </div>
+
+                    <div class="awards-field full">
+                        <button type="submit" class="awards-primary-button">
+                            Create Award
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+            <div class="award-note">
+                Note: Creating an award does not automatically determine its winner.
+                The determination method and its corresponding source must be
+                configured and reviewed before official results are released.
+            </div>
+        </div>
+    </section>
+
+    <section class="awards-section">
+        <div class="awards-section-heading">
+            <div>
+                <h2>Registered Awards</h2>
+                <p>View and manage the awards configured in the system.</p>
+            </div>
+            <span class="award-tag">{{ awards|length }} Registered</span>
+        </div>
+
+        {% if awards %}
+            <div class="awards-card-grid">
+
+                {% for award in awards %}
+                    <article class="award-card">
+
+                        <div class="award-card-top">
+                            <div>
+                                <h3>{{ award.name }}</h3>
+
+                                <div class="award-meta">
+                                    <span class="award-tag">
+                                        {{ award.category|replace('_', ' ')|title }}
+                                    </span>
+
+                                    <span class="award-tag">
+                                        {{ award.division }}
+                                    </span>
+
+                                    <span class="award-tag">
+                                        {{ award.determination_method|replace('_', ' ')|title }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if award.is_active %}
+                                <span class="award-status active">Active</span>
+                            {% else %}
+                                <span class="award-status inactive">Inactive</span>
+                            {% endif %}
+                        </div>
+
+                        {% if award.description %}
+                            <p class="award-card-description">
+                                {{ award.description }}
+                            </p>
+                        {% endif %}
+
+                        <div class="award-card-actions">
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('awards.toggle_award_status', award_id=award.id) }}"
+                            >
+                                {% if award.is_active %}
+                                    <button type="submit" class="awards-secondary-button">
+                                        Deactivate Award
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="awards-action-button">
+                                        Activate Award
+                                    </button>
+                                {% endif %}
+                            </form>
+
+                        </div>
+
+                        {% if award.determination_method in ['manual', 'sponsor_selection'] %}
+                            <form
+                                method="POST"
+                                action="{{ url_for('awards.select_winner', award_id=award.id) }}"
+                                class="award-selection-form"
+                            >
+
+                                <div class="awards-field full">
+                                    <label>Select Candidate</label>
+                                    <select name="candidate_id" required>
+                                        <option value="">Choose candidate</option>
+
+                                        {% for candidate in candidates %}
+                                            {% if award.division == 'Both' or candidate.division == award.division %}
+                                                <option value="{{ candidate.id }}">
+                                                    {{ candidate.full_name }}
+                                                    — {{ candidate.division }}
+                                                    {% if candidate.college %} · {{ candidate.college }}{% endif %}
+                                                </option>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                    </select>
+                                </div>
+
+                                <div class="awards-field full">
+                                    <label>Reason / Selection Notes</label>
+                                    <textarea
+                                        name="selection_reason"
+                                        placeholder="Enter the reason for selecting this candidate."
+                                        required
+                                    ></textarea>
+                                </div>
+
+                                <div class="awards-field full">
+                                    <button type="submit" class="awards-primary-button">
+                                        Submit Selection for Review
+                                    </button>
+                                </div>
+
+                            </form>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="award-empty">
+                No awards have been registered yet.
+                Use the Create an Award section to add the first award.
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

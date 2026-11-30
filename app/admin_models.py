@@ -558,6 +558,7 @@ class AwardDecision(db.Model):
         ),
     )
 
+
 # ==========================================
 # AWARD VOTING
 # ==========================================
@@ -587,6 +588,11 @@ class AwardVote(db.Model):
         nullable=False
     )
 
+    division = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
     candidate_id = db.Column(
         db.Integer,
         db.ForeignKey("candidate.id"),
@@ -608,10 +614,17 @@ class AwardVote(db.Model):
         db.UniqueConstraint(
             "award_id",
             "voter_id",
-            name="uq_award_vote_voter"
+            "division",
+            name="uq_award_vote_voter_division"
         ),
+
         db.CheckConstraint(
             "voter_role IN ('event_head', 'judge')",
             name="ck_award_vote_voter_role"
+        ),
+
+        db.CheckConstraint(
+            "division IN ('Ambassador', 'Ambassadress')",
+            name="ck_award_vote_division"
         ),
     )

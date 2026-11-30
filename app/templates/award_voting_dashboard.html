@@ -1,0 +1,315 @@
+
+{% extends "base.html" %}
+
+{% block title %}Award Voting | A&A 2027{% endblock %}
+
+{% block extra_styles %}
+.voting-dashboard {
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.voting-hero {
+    padding: 38px;
+    margin-bottom: 28px;
+    background: #123b2b;
+    border: 1px solid #bd9b58;
+    color: white;
+}
+
+.voting-hero .eyebrow {
+    color: #d9bd82;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.voting-hero h1 {
+    margin: 9px 0;
+    color: white;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 43px;
+}
+
+.voting-hero p {
+    max-width: 700px;
+    margin-bottom: 0;
+    color: #e0e9e2;
+    font-size: 13px;
+}
+
+.voting-notice {
+    padding: 16px 19px;
+    margin-bottom: 27px;
+    border-left: 3px solid #bd9b58;
+    background: #faf7f0;
+    color: #685d46;
+    font-size: 12px;
+}
+
+.voting-section-title {
+    margin-bottom: 17px;
+}
+
+.voting-section-title h2 {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 29px;
+}
+
+.voting-section-title p {
+    margin: 4px 0 0;
+    color: #78837b;
+    font-size: 12px;
+}
+
+.voting-award-card {
+    padding: 24px;
+    margin-bottom: 18px;
+    border: 1px solid #e3e8e1;
+    border-top: 3px solid #bd9b58;
+    background: white;
+    box-shadow: 0 8px 25px rgba(24, 52, 39, .045);
+}
+
+.voting-award-card h3 {
+    margin: 0 0 7px;
+    color: #174432;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 27px;
+}
+
+.voting-award-card .award-category {
+    color: #9a7b42;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.voting-division-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.voting-division {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid #e6e9e3;
+    background: #fafbf9;
+}
+
+.voting-division strong {
+    display: block;
+    color: #294536;
+    font-size: 12px;
+}
+
+.voting-division small {
+    display: block;
+    margin-top: 4px;
+    color: #78837b;
+    font-size: 10px;
+}
+
+.voting-status {
+    display: inline-block;
+    padding: 6px 10px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.voting-status.pending {
+    background: #f8f0dd;
+    color: #80652e;
+}
+
+.voting-status.submitted {
+    background: #e7f2e9;
+    color: #28613a;
+}
+
+.voting-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 1px solid #bd9b58;
+    background: #123b2b;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.voting-button:hover {
+    background: #bd9b58;
+    color: #123b2b;
+}
+
+.voting-complete {
+    color: #28613a;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.voting-empty {
+    padding: 45px 20px;
+    border: 1px dashed #d9dfd7;
+    background: white;
+    color: #78837b;
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .voting-hero {
+        padding: 25px 21px;
+    }
+
+    .voting-hero h1 {
+        font-size: 34px;
+    }
+
+    .voting-division-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .voting-division {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="voting-dashboard">
+
+    <section class="voting-hero">
+        <div class="eyebrow">A&A 2027 · Official Voting Portal</div>
+        <h1>Awards Voting</h1>
+        <p>
+            Welcome to the official special awards voting portal.
+            Review the available awards and submit your selections
+            for the Ambassador and Ambassadress divisions.
+        </p>
+    </section>
+
+    <div class="voting-notice">
+        <strong>Important:</strong>
+        Each voter is entitled to submit only one vote per award
+        for each division. Once submitted, a vote is final and
+        cannot be changed or resubmitted. Your voting activity
+        is recorded in the system.
+    </div>
+
+    <div class="voting-section-title">
+        <h2>Your Assigned Ballots</h2>
+        <p>Select an award and complete the ballot for each division.</p>
+    </div>
+
+    {% if voting_awards %}
+
+        {% for item in voting_awards %}
+
+            {% set award = item.award %}
+
+            <section class="voting-award-card">
+
+                <div class="award-category">
+                    {{ award.category|replace('_', ' ')|title }}
+                </div>
+
+                <h3>{{ award.name }}</h3>
+
+                {% if award.description %}
+                    <p>{{ award.description }}</p>
+                {% else %}
+                    <p>
+                        Select your preferred candidate for this special award.
+                    </p>
+                {% endif %}
+
+                <div class="voting-division-grid">
+
+                    {% for ballot in item.divisions %}
+
+                        <div class="voting-division">
+
+                            <div>
+                                <strong>{{ ballot.division }}</strong>
+
+                                {% if ballot.submitted %}
+                                    <small>Your ballot has been submitted.</small>
+                                {% else %}
+                                    <small>Your ballot is awaiting submission.</small>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                {% if ballot.submitted %}
+
+                                    <span class="voting-status submitted">
+                                        Submitted
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="voting-status pending">
+                                        Pending
+                                    </span>
+
+                                    <a
+                                        class="voting-button"
+                                        href="{{ url_for(
+                                            'awards.vote',
+                                            award_id=award.id,
+                                            division=ballot.division
+                                        ) }}"
+                                    >
+                                        Open Ballot
+                                    </a>
+
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="voting-empty">
+            <h3>No Voting Assignments Available</h3>
+            <p>
+                There are currently no active awards assigned
+                to your voting role.
+            </p>
+            <p>
+                Please contact the Organizing Committee if you
+                believe this is an error.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

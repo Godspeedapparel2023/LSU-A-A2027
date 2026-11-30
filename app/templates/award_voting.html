@@ -1,0 +1,296 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ award.name }} | A&A 2027{% endblock %}
+
+{% block extra_styles %}
+.award-ballot {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.ballot-hero {
+    padding: 35px;
+    margin-bottom: 25px;
+    background: #123b2b;
+    border: 1px solid #bd9b58;
+    color: white;
+}
+
+.ballot-eyebrow {
+    color: #d9bd82;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.ballot-hero h1 {
+    margin: 10px 0;
+    color: white;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 40px;
+}
+
+.ballot-hero p {
+    margin: 0;
+    color: #e0e9e2;
+    font-size: 13px;
+}
+
+.ballot-notice {
+    padding: 17px 20px;
+    margin-bottom: 25px;
+    background: #faf6ec;
+    border-left: 4px solid #bd9b58;
+    color: #685d46;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ballot-heading {
+    margin-bottom: 18px;
+}
+
+.ballot-heading h2 {
+    margin: 0;
+    color: #173f2e;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 29px;
+}
+
+.ballot-heading p {
+    margin: 5px 0 0;
+    color: #78837b;
+    font-size: 12px;
+}
+
+.candidate-ballot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.candidate-ballot-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #e1e7df;
+    background: white;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.candidate-ballot-option:hover {
+    border-color: #bd9b58;
+    background: #fcfbf7;
+}
+
+.candidate-ballot-option:has(input:checked) {
+    border: 2px solid #bd9b58;
+    background: #f8f6ef;
+}
+
+.candidate-ballot-option input[type="radio"] {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: #174432;
+    cursor: pointer;
+}
+
+.candidate-ballot-info {
+    min-width: 0;
+}
+
+.candidate-ballot-info strong {
+    display: block;
+    color: #173f2e;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.candidate-ballot-info span {
+    display: block;
+    margin-top: 5px;
+    color: #78837b;
+    font-size: 11px;
+}
+
+.ballot-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #e4e8e2;
+}
+
+.ballot-back {
+    color: #53685b;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ballot-submit {
+    min-height: 45px;
+    padding: 12px 24px;
+    border: 1px solid #bd9b58;
+    background: #123b2b;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.ballot-submit:hover {
+    background: #bd9b58;
+    color: #123b2b;
+}
+
+.ballot-empty {
+    padding: 40px 20px;
+    border: 1px dashed #d9dfd7;
+    background: white;
+    color: #78837b;
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .ballot-hero {
+        padding: 25px 20px;
+    }
+
+    .ballot-hero h1 {
+        font-size: 33px;
+    }
+
+    .candidate-ballot-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ballot-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ballot-submit {
+        width: 100%;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="award-ballot">
+
+    <section class="ballot-hero">
+        <div class="ballot-eyebrow">
+            A&A 2027 · Official Awards Voting
+        </div>
+
+        <h1>{{ award.name }}</h1>
+
+        <p>
+            {{ division }} Division
+        </p>
+    </section>
+
+    <div class="ballot-notice">
+        <strong>Important Voting Guidelines</strong><br>
+        You are entitled to submit one vote for this award in the
+        {{ division }} division. Once submitted, your vote is final
+        and cannot be changed, withdrawn, or resubmitted.
+        Please review your selection carefully before proceeding.
+    </div>
+
+    <div class="ballot-heading">
+        <h2>Select Your Candidate</h2>
+        <p>
+            Choose only one candidate from the list below.
+        </p>
+    </div>
+
+    {% if candidates %}
+
+        <form method="POST"
+              action="{{ url_for(
+                  'awards.vote',
+                  award_id=award.id,
+                  division=division
+              ) }}">
+
+            <div class="candidate-ballot-grid">
+
+                {% for candidate in candidates %}
+
+                    <label class="candidate-ballot-option">
+
+                        <input
+                            type="radio"
+                            name="candidate_id"
+                            value="{{ candidate.id }}"
+                            required
+                        >
+
+                        <div class="candidate-ballot-info">
+
+                            <strong>
+                                {{ candidate.full_name }}
+                            </strong>
+
+                            <span>
+                                {{ candidate.college }}
+                            </span>
+
+                        </div>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="ballot-actions">
+
+                <a class="ballot-back"
+                   href="{{ url_for('awards.voting_dashboard') }}">
+                    ← Back to Voting Dashboard
+                </a>
+
+                <button
+                    type="submit"
+                    class="ballot-submit"
+                    onclick="return confirm(
+                        'Are you sure you want to submit your vote? This action is final and cannot be changed.'
+                    );"
+                >
+                    Submit Final Vote
+                </button>
+
+            </div>
+
+        </form>
+
+    {% else %}
+
+        <div class="ballot-empty">
+            <h3>No Candidates Available</h3>
+            <p>
+                There are currently no published candidates
+                available for this division.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
