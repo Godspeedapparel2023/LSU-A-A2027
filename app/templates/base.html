@@ -4,7 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}A&A 2027 | Official Pageant Platform{% endblock %}</title>
+
+    <!-- Main A&A 2027 Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -18,8 +27,14 @@
             --white: #ffffff;
         }
 
-        * { box-sizing: border-box; }
-        html { min-height: 100%; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
 
         body {
             margin: 0;
@@ -29,11 +44,13 @@
             font-family: Inter, Arial, sans-serif;
         }
 
-        a { color: inherit; }
+        a {
+            color: inherit;
+        }
 
         .site-header {
             position: relative;
-            z-index: 10;
+            z-index: 100;
             background: var(--white);
             border-bottom: 1px solid var(--line);
         }
@@ -103,7 +120,9 @@
             transition: color .2s ease;
         }
 
-        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover {
+            color: var(--gold);
+        }
 
         .nav-user {
             padding-left: 16px;
@@ -113,7 +132,10 @@
             white-space: nowrap;
         }
 
-        .logout-form { display: inline; margin: 0; }
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
 
         .logout-button {
             border: 1px solid #d9e0da;
@@ -166,7 +188,8 @@
             color: #765b21;
         }
 
-        .flash.danger, .flash.error {
+        .flash.danger,
+        .flash.error {
             border-color: #edcccc;
             background: #fff3f3;
             color: #8b3434;
@@ -181,8 +204,8 @@
         .site-footer {
             border-top: 1px solid var(--line);
             padding: 18px 3%;
-            background: var(--white);
-            color: var(--muted);
+            background: var(--green-dark);
+            color: #e5e1d5;
             text-align: center;
             font-size: 10px;
             letter-spacing: .5px;
@@ -207,9 +230,17 @@
         }
 
         @media (max-width: 560px) {
-            .page-shell { padding-top: 20px; }
-            .nav-links { gap: 12px 15px; }
-            .brand-copy strong { font-size: 16px; }
+            .page-shell {
+                padding-top: 20px;
+            }
+
+            .nav-links {
+                gap: 12px 15px;
+            }
+
+            .brand-copy strong {
+                font-size: 16px;
+            }
         }
 
         {% block extra_styles %}{% endblock %}
@@ -219,10 +250,13 @@
 </head>
 
 <body>
+
     <header class="site-header">
         <div class="nav-wrap">
+
             <a class="brand" href="{{ url_for('main.home') }}">
                 <span class="brand-mark">A&amp;A</span>
+
                 <span class="brand-copy">
                     <strong>Ambassador &amp; Ambassadress</strong>
                     <small>LA SALLE UNIVERSITY · 2027</small>
@@ -230,12 +264,14 @@
             </a>
 
             <nav class="nav-links" aria-label="Main navigation">
+
                 <a href="{{ url_for('main.home') }}">Home</a>
 
                 {% if current_user.is_authenticated %}
                     {% set user_role = normalize_role(current_user.role) %}
 
                     {% if user_role == 'superadmin' %}
+
                         <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
                         <a href="{{ url_for('content.candidates') }}">Candidates</a>
                         <a href="{{ url_for('admin.judges') }}">Judges</a>
@@ -246,6 +282,7 @@
                         <a href="{{ url_for('awards.management') }}">Awards</a>
 
                     {% elif user_role == 'master' %}
+
                         <a href="{{ url_for('main.master_dashboard') }}">Dashboard</a>
                         <a href="{{ url_for('admin.judges') }}">Judges</a>
                         <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
@@ -255,25 +292,39 @@
                         <a href="{{ url_for('awards.management') }}">Awards</a>
 
                     {% elif user_role == 'content_manager' %}
+
                         <a href="{{ url_for('content.candidates') }}">Candidates</a>
 
                     {% elif user_role == 'judge' %}
+
                         <a href="{{ url_for('judge.dashboard') }}">Judge Dashboard</a>
                         <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
 
                     {% elif user_role == 'event_head' %}
+
                         <a href="{{ url_for('main.dashboard') }}">My Attendance</a>
                         <a href="{{ url_for('awards.voting_dashboard') }}">Voting</a>
+
                     {% endif %}
 
                     <span class="nav-user">{{ current_user.name }}</span>
 
-                    <form class="logout-form" method="POST" action="{{ url_for('auth.logout') }}">
-                        <button class="logout-button" type="submit">Log out</button>
+                    <form class="logout-form"
+                          method="POST"
+                          action="{{ url_for('auth.logout') }}">
+
+                        <button class="logout-button" type="submit">
+                            Log out
+                        </button>
+
                     </form>
+
                 {% else %}
+
                     <a href="{{ url_for('auth.login') }}">Staff Login</a>
+
                 {% endif %}
+
             </nav>
         </div>
     </header>
@@ -281,9 +332,13 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             <div class="flash-wrap" role="status" aria-live="polite">
+
                 {% for category, message in messages %}
-                    <div class="flash {{ category }}">{{ message }}</div>
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
                 {% endfor %}
+
             </div>
         {% endif %}
     {% endwith %}
@@ -297,5 +352,6 @@
     </footer>
 
     {% block scripts %}{% endblock %}
+
 </body>
 </html>
