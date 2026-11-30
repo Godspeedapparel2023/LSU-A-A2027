@@ -119,7 +119,11 @@ def dashboard():
         assigned_workshops = get_event_head_workshops()
 
         if not assigned_workshops:
-            abort(403)
+            flash(
+                "Your Event Head account is active, but no workshop has been assigned yet. Please contact the Super Administrator.",
+                "warning"
+            )
+            return redirect(url_for("main.home"))
 
         return redirect(
             url_for(
