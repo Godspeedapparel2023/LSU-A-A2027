@@ -9,7 +9,6 @@ from app import db
 # ==========================================
 
 class PageantSetting(db.Model):
-
     __tablename__ = "pageant_setting"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -21,15 +20,8 @@ class PageantSetting(db.Model):
         index=True
     )
 
-    setting_value = db.Column(
-        db.Text,
-        nullable=True
-    )
-
-    description = db.Column(
-        db.String(255),
-        nullable=True
-    )
+    setting_value = db.Column(db.Text, nullable=True)
+    description = db.Column(db.String(255), nullable=True)
 
     updated_by_id = db.Column(
         db.Integer,
@@ -55,7 +47,6 @@ class PageantSetting(db.Model):
 # ==========================================
 
 class ResultsPublication(db.Model):
-
     __tablename__ = "results_publication"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -79,10 +70,7 @@ class ResultsPublication(db.Model):
         nullable=True
     )
 
-    approved_at = db.Column(
-        db.DateTime,
-        nullable=True
-    )
+    approved_at = db.Column(db.DateTime, nullable=True)
 
     published_by_id = db.Column(
         db.Integer,
@@ -90,10 +78,7 @@ class ResultsPublication(db.Model):
         nullable=True
     )
 
-    published_at = db.Column(
-        db.DateTime,
-        nullable=True
-    )
+    published_at = db.Column(db.DateTime, nullable=True)
 
     unpublished_by_id = db.Column(
         db.Integer,
@@ -101,15 +86,9 @@ class ResultsPublication(db.Model):
         nullable=True
     )
 
-    unpublished_at = db.Column(
-        db.DateTime,
-        nullable=True
-    )
+    unpublished_at = db.Column(db.DateTime, nullable=True)
 
-    notes = db.Column(
-        db.Text,
-        nullable=True
-    )
+    notes = db.Column(db.Text, nullable=True)
 
     created_at = db.Column(
         db.DateTime,
@@ -160,7 +139,6 @@ class ResultsPublication(db.Model):
 # ==========================================
 
 class SystemAuditLog(db.Model):
-
     __tablename__ = "system_audit_log"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -172,15 +150,8 @@ class SystemAuditLog(db.Model):
         index=True
     )
 
-    actor_name = db.Column(
-        db.String(120),
-        nullable=True
-    )
-
-    actor_role = db.Column(
-        db.String(30),
-        nullable=True
-    )
+    actor_name = db.Column(db.String(120), nullable=True)
+    actor_role = db.Column(db.String(30), nullable=True)
 
     action = db.Column(
         db.String(100),
@@ -194,35 +165,13 @@ class SystemAuditLog(db.Model):
         index=True
     )
 
-    entity_type = db.Column(
-        db.String(100),
-        nullable=True
-    )
+    entity_type = db.Column(db.String(100), nullable=True)
+    entity_id = db.Column(db.String(100), nullable=True)
 
-    entity_id = db.Column(
-        db.String(100),
-        nullable=True
-    )
-
-    description = db.Column(
-        db.Text,
-        nullable=False
-    )
-
-    previous_value = db.Column(
-        db.Text,
-        nullable=True
-    )
-
-    new_value = db.Column(
-        db.Text,
-        nullable=True
-    )
-
-    ip_address = db.Column(
-        db.String(64),
-        nullable=True
-    )
+    description = db.Column(db.Text, nullable=False)
+    previous_value = db.Column(db.Text, nullable=True)
+    new_value = db.Column(db.Text, nullable=True)
+    ip_address = db.Column(db.String(64), nullable=True)
 
     created_at = db.Column(
         db.DateTime,
@@ -236,17 +185,21 @@ class SystemAuditLog(db.Model):
         foreign_keys=[actor_id]
     )
 
+
 # ==========================================
 # AWARDS MANAGEMENT
 # ==========================================
 
 class Award(db.Model):
-
     __tablename__ = "award"
 
     id = db.Column(db.Integer, primary_key=True)
 
-    name = db.Column(db.String(150), nullable=False, unique=True)
+    name = db.Column(
+        db.String(150),
+        nullable=False,
+        unique=True
+    )
 
     category = db.Column(
         db.String(30),
@@ -329,7 +282,7 @@ class Award(db.Model):
         db.CheckConstraint(
             "determination_method IN "
             "('manual', 'component_score', 'activity_score', "
-            "'final_ranking', 'sponsor_selection')",
+            "'final_ranking', 'sponsor_selection', 'voting')",
             name="ck_award_determination_method"
         ),
     )
@@ -340,7 +293,6 @@ class Award(db.Model):
 # ==========================================
 
 class AwardResult(db.Model):
-
     __tablename__ = "award_result"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -360,7 +312,6 @@ class AwardResult(db.Model):
     )
 
     score = db.Column(db.Numeric(10, 4), nullable=True)
-
     rank = db.Column(db.Integer, nullable=True)
 
     status = db.Column(
@@ -378,7 +329,6 @@ class AwardResult(db.Model):
     )
 
     award = db.relationship("Award")
-
     candidate = db.relationship("Candidate")
 
     __table_args__ = (
@@ -408,7 +358,6 @@ class AwardResult(db.Model):
 # ==========================================
 
 class AwardSelection(db.Model):
-
     __tablename__ = "award_selection"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -456,7 +405,6 @@ class AwardSelection(db.Model):
     approved_at = db.Column(db.DateTime, nullable=True)
 
     award = db.relationship("Award")
-
     candidate = db.relationship("Candidate")
 
     selected_by = db.relationship(
@@ -483,7 +431,6 @@ class AwardSelection(db.Model):
 # ==========================================
 
 class AwardDecision(db.Model):
-
     __tablename__ = "award_decision"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -552,8 +499,7 @@ class AwardDecision(db.Model):
             name="ck_award_decision_type"
         ),
         db.CheckConstraint(
-            "decision_status IN "
-            "('pending', 'approved', 'rejected')",
+            "decision_status IN ('pending', 'approved', 'rejected')",
             name="ck_award_decision_status"
         ),
     )
@@ -564,7 +510,6 @@ class AwardDecision(db.Model):
 # ==========================================
 
 class AwardVote(db.Model):
-
     __tablename__ = "award_vote"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -617,12 +562,10 @@ class AwardVote(db.Model):
             "division",
             name="uq_award_vote_voter_division"
         ),
-
         db.CheckConstraint(
             "voter_role IN ('event_head', 'judge')",
             name="ck_award_vote_voter_role"
         ),
-
         db.CheckConstraint(
             "division IN ('Ambassador', 'Ambassadress')",
             name="ck_award_vote_division"
