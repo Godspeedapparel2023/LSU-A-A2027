@@ -29,6 +29,10 @@ def create_app():
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(Config)
 
+    # Make role normalization available to every Jinja template.
+    from app.permissions import normalize_role
+    app.jinja_env.globals["normalize_role"] = normalize_role
+
     os.makedirs(app.instance_path, exist_ok=True)
 
     os.makedirs(
