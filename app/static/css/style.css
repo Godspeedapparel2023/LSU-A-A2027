@@ -1446,3 +1446,35 @@ footer {
         display: none;
     }
 }
+/* ==========================================
+   FIX: CANDIDATE PROFILE BUTTON VISIBILITY
+   ========================================== */
+
+.candidatecard a,
+.candidatecard a:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 13px 22px;
+    margin-top: 12px;
+
+    background: #092D22 !important;
+    color: #FFFFFF !important;
+
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-decoration: none !important;
+    text-transform: uppercase;
+
+    border: 1px solid #C6A66A;
+    transition: all .25s ease;
+}
+
+.candidatecard a:hover {
+    background: #C6A66A !important;
+    color: #092D22 !important;
+    border-color: #C6A66A;
+}
