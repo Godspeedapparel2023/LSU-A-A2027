@@ -1,116 +1,348 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}A&A 2027 | Official Pageant Platform{% endblock %}</title>
 
-    <title>{% block title %}A&A 2027 | Ambassador & Ambassadress{% endblock %}</title>
+    <style>
+        :root {
+            --green: #173d30;
+            --green-dark: #102c22;
+            --gold: #b89a5b;
+            --ink: #26352d;
+            --muted: #758078;
+            --line: #e7ebe7;
+            --paper: #f7f8f5;
+            --white: #ffffff;
+        }
 
-    <meta name="description" content="The official A&A 2027 Ambassador and Ambassadress pageant of La Salle University.">
-    <meta name="theme-color" content="#092D22">
+        * {
+            box-sizing: border-box;
+        }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        html {
+            min-height: 100%;
+        }
 
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: Inter, Arial, sans-serif;
+        }
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        a {
+            color: inherit;
+        }
+
+        .site-header {
+            position: relative;
+            z-index: 10;
+            background: var(--white);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav-wrap {
+            width: min(1440px, 94%);
+            min-height: 76px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--gold);
+            color: var(--green);
+            font-family: Georgia, serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .brand-copy strong {
+            display: block;
+            color: var(--green);
+            font-family: Georgia, serif;
+            font-size: 18px;
+            letter-spacing: .4px;
+        }
+
+        .brand-copy small {
+            display: block;
+            margin-top: 3px;
+            color: var(--gold);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px 20px;
+        }
+
+        .nav-links a {
+            color: #435349;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-user {
+            padding-left: 16px;
+            border-left: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .logout-button {
+            border: 1px solid #d9e0da;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: var(--white);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            border-color: var(--gold);
+            color: #8a6b31;
+        }
+
+        .page-shell {
+            width: min(1440px, 94%);
+            min-height: calc(100vh - 150px);
+            margin: 0 auto;
+            padding: 28px 0 56px;
+        }
+
+        .flash-wrap {
+            width: min(1440px, 94%);
+            margin: 18px auto 0;
+        }
+
+        .flash {
+            margin: 8px 0;
+            padding: 12px 15px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white);
+            color: var(--ink);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .flash.success {
+            border-color: #cfe3d2;
+            background: #f0f8f1;
+            color: #285b36;
+        }
+
+        .flash.warning {
+            border-color: #ead9ad;
+            background: #fff9eb;
+            color: #765b21;
+        }
+
+        .flash.danger,
+        .flash.error {
+            border-color: #edcccc;
+            background: #fff3f3;
+            color: #8b3434;
+        }
+
+        .flash.info {
+            border-color: #cddfea;
+            background: #f1f7fb;
+            color: #315b76;
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--line);
+            padding: 18px 3%;
+            background: var(--white);
+            color: var(--muted);
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: .5px;
+        }
+
+        @media (max-width: 900px) {
+            .nav-wrap {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+                width: 100%;
+            }
+
+            .nav-user {
+                padding-left: 0;
+                border-left: 0;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-shell {
+                padding-top: 20px;
+            }
+
+            .nav-links {
+                gap: 12px 15px;
+            }
+
+            .brand-copy strong {
+                font-size: 16px;
+            }
+        }
+
+        {% block extra_styles %}{% endblock %}
+    </style>
+
+    {% block head %}{% endblock %}
 </head>
 
 <body>
+    <header class="site-header">
+        <div class="nav-wrap">
 
-{% set user_role = normalize_role(current_user.role) if current_user.is_authenticated else '' %}
+            <a class="brand" href="{{ url_for('main.home') }}">
+                <span class="brand-mark">A&amp;A</span>
 
-<header class="topbar">
+                <span class="brand-copy">
+                    <strong>Ambassador &amp; Ambassadress</strong>
+                    <small>LA SALLE UNIVERSITY · 2027</small>
+                </span>
+            </a>
 
-    <a class="brand" href="{{ url_for('main.home') }}">
-        A&A <span>2027</span>
-    </a>
+            <nav class="nav-links" aria-label="Main navigation">
 
-    <nav>
+                <a href="{{ url_for('main.home') }}">Home</a>
 
-        {% if current_user.is_authenticated %}
+                {% if current_user.is_authenticated %}
 
-            {% if user_role == 'superadmin' %}
+                    {% set user_role = normalize_role(current_user.role) %}
 
-                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('content.candidates') }}">Candidates</a>
-                <a href="{{ url_for('admin.judges') }}">Judges</a>
-                <a href="{{ url_for('account_management.accounts') }}">Accounts</a>
-                <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                    {% if user_role == 'superadmin' %}
 
-            {% elif user_role == 'master' %}
+                        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('content.candidates') }}">Candidates</a>
+                        <a href="{{ url_for('admin.judges') }}">Judges</a>
+                        <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                        <a href="{{ url_for('admin.competitions') }}">Competitions</a>
+                        <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
+                        <a href="{{ url_for('admin.scoring_review') }}">Score Review</a>
 
-                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('admin.judges') }}">Judges</a>
-                <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
-                <a href="{{ url_for('main.master_attendance') }}">Attendance</a>
-                <a href="{{ url_for('main.master_results') }}">Results</a>
+                    {% elif user_role == 'master' %}
 
-            {% elif user_role == 'content_manager' %}
+                        <a href="{{ url_for('main.master_dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('admin.judges') }}">Judges</a>
+                        <a href="{{ url_for('admin.event_heads') }}">Event Heads</a>
+                        <a href="{{ url_for('main.workshop_attendance', workshop=1) }}">Attendance</a>
+                        <a href="{{ url_for('admin.activity_scores') }}">Activity Scores</a>
+                        <a href="{{ url_for('main.master_results') }}">Results</a>
 
-                <a href="{{ url_for('content.candidates') }}">Candidates</a>
+                    {% elif user_role == 'content_manager' %}
 
-            {% elif user_role == 'judge' %}
+                        <a href="{{ url_for('content.candidates') }}">Candidates</a>
 
-                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                    {% elif user_role == 'judge' %}
 
-            {% elif user_role == 'event_head' %}
+                        <a href="{{ url_for('judge.dashboard') }}">Judge Dashboard</a>
 
-                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('main.master_attendance') }}">My Attendance</a>
+                    {% elif user_role == 'event_head' %}
 
-            {% endif %}
+                        <a href="{{ url_for('main.dashboard') }}">My Attendance</a>
 
-            <form method="post"
-                  action="{{ url_for('auth.logout') }}"
-                  class="inline">
+                    {% endif %}
 
-                <button class="linkbtn" type="submit">
-                    Log out
-                </button>
+                    <span class="nav-user">{{ current_user.name }}</span>
 
-            </form>
+                    <form class="logout-form"
+                          method="POST"
+                          action="{{ url_for('auth.logout') }}">
 
-        {% endif %}
+                        <button class="logout-button" type="submit">
+                            Log out
+                        </button>
 
-    </nav>
+                    </form>
 
-</header>
+                {% else %}
 
-<main class="container">
+                    <a href="{{ url_for('auth.login') }}">Staff Login</a>
+
+                {% endif %}
+
+            </nav>
+        </div>
+    </header>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
 
-        {% for category, message in messages %}
+        {% if messages %}
 
-            <div class="alert {{ category }}">
-                {{ message }}
+            <div class="flash-wrap" role="status" aria-live="polite">
+
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
             </div>
 
-        {% endfor %}
+        {% endif %}
 
     {% endwith %}
 
-    {% block content %}{% endblock %}
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
 
-</main>
+    <footer class="site-footer">
+        A&amp;A 2027 · Official Ambassador &amp; Ambassadress Platform · La Salle University
+    </footer>
 
-<footer>
-
-    <div class="footer-brand">
-        A&A <span>2027</span>
-    </div>
-
-    <p>AMBASSADOR & AMBASSADRESS</p>
-    <p>LA SALLE UNIVERSITY</p>
-
-    <small>
-        © 2027 A&A. All Rights Reserved.
-    </small>
-
-</footer>
+    {% block scripts %}{% endblock %}
 
 </body>
 </html>
