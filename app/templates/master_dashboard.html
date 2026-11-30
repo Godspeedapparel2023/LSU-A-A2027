@@ -82,7 +82,9 @@
 
             <div class="workspace-grid">
 
-                <a href="{{ url_for('admin.scoring') }}"
+                <!-- MODULE 01 -->
+
+                <a href="{{ url_for('admin.scoring_review') }}"
                    class="workspace-card">
 
                     <span class="workspace-number">01</span>
@@ -94,6 +96,8 @@
                     <span class="workspace-link">Open Score Review →</span>
                 </a>
 
+
+                <!-- MODULE 02 -->
 
                 <a href="{{ url_for('admin.judges') }}"
                    class="workspace-card">
@@ -108,6 +112,8 @@
                 </a>
 
 
+                <!-- MODULE 03 -->
+
                 <a href="{{ url_for('admin.competitions') }}"
                    class="workspace-card">
 
@@ -120,6 +126,8 @@
                     <span class="workspace-link">Manage Components →</span>
                 </a>
 
+
+                <!-- MODULE 04 -->
 
                 <a href="{{ url_for('main.workshop_attendance') }}"
                    class="workspace-card attendance-card">
