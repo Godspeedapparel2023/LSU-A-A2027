@@ -42,6 +42,7 @@ def dashboard():
         judge_id=current_user.id
     ).all()
 
+    mcc_assignments = []
     workshop_assignments = []
     final_assignments = []
 
@@ -52,7 +53,10 @@ def dashboard():
         if not component or not component.is_active:
             continue
 
-        if component.group_name == "workshop":
+        if component.group_name == "mcc":
+            mcc_assignments.append(component)
+
+        elif component.group_name == "workshop":
             workshop_assignments.append(component)
 
         elif component.group_name == "final_night":
@@ -60,10 +64,10 @@ def dashboard():
 
     return render_template(
         "judge_dashboard.html",
+        mcc_assignments=mcc_assignments,
         workshop_assignments=workshop_assignments,
         final_assignments=final_assignments
     )
-
 
 # ==========================================
 # VERIFY JUDGE ASSIGNMENT

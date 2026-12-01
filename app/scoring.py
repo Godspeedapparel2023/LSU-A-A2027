@@ -128,12 +128,13 @@ def get_activity_score(candidate_id, activity):
     return float(record.score)
 
 
+
 def calculate_activity_group(candidate_id, group_name):
     """
     Calculates the weighted score for MCC or Main Activities.
 
-    Each activity score is on a 0–100 scale.
-    Activity weights are applied within their group.
+    Workshop sessions use submitted judge score sheets.
+    Other activities use approved CandidateActivityScore records.
     """
 
     activities = QualifyingActivity.query.filter_by(
@@ -152,7 +153,7 @@ def calculate_activity_group(candidate_id, group_name):
         }
 
     total_weight = sum(
-        activity.weight_percent
+        float(activity.weight_percent)
         for activity in activities
     )
 
@@ -172,10 +173,61 @@ def calculate_activity_group(candidate_id, group_name):
 
     for activity in activities:
 
-        score = get_activity_score(
-            candidate_id,
-            activity
-        )
+        score = None
+        score_reason = None
+
+        # Workshop 1–4: use actual judge score sheets.
+        if (
+            group_name == "main"
+            and activity.activity_type == "session"
+        ):
+            workshop_label = activity.name.partition("–")[0].strip()
+            workshop_number = workshop_label.replace(
+                "Workshop", ""
+            ).strip()
+
+            components = CompetitionComponent.query.filter_by(
+                group_name="workshop",
+                is_active=True
+             ).all()
+
+            component = next(
+                (
+                    item for item in components
+                    if item.name.startswith(
+                        f"Workshop Session {workshop_number}:"
+                    )
+                ),
+                 None
+            )
+            
+            if not component:
+                score_reason = (
+                    f"No active scoring component found for "
+                    f"{activity.name}."
+                )
+            else:
+                result = calculate_component_score(
+                    candidate_id,
+                    component
+                )
+
+                if result["complete"]:
+                    score = result["score"]
+                else:
+                    score_reason = result["reason"]
+
+        # All other activities retain the approved-score workflow.
+        else:
+            score = get_activity_score(
+                candidate_id,
+                activity
+            )
+
+            if score is None:
+                score_reason = (
+                    f"Missing approved score for {activity.name}."
+                )
 
         activity_results.append({
             "activity": activity.name,
@@ -188,13 +240,11 @@ def calculate_activity_group(candidate_id, group_name):
                 "complete": False,
                 "score": None,
                 "activities": activity_results,
-                "reason": (
-                    f"Missing approved score for {activity.name}."
-                )
+                "reason": score_reason
             }
 
         weighted_total += (
-            score * activity.weight_percent / 100.0
+            score * float(activity.weight_percent) / 100.0
         )
 
     return {
@@ -203,6 +253,7 @@ def calculate_activity_group(candidate_id, group_name):
         "activities": activity_results,
         "reason": None
     }
+
 
 
 # =========================================================

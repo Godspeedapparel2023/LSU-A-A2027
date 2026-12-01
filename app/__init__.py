@@ -203,9 +203,8 @@ def seed_initial_data():
                     is_active=True
                 )
             )
-        else:
-            existing.group_name = group
-            existing.is_active = True
+        # Existing components are intentionally left unchanged.
+        # This preserves Super Admin edits and archived status.
 
     db.session.commit()
 
@@ -227,7 +226,7 @@ def seed_scoring_configuration():
 
     # ==========================================
     # TOP 3 QUALIFYING GROUP WEIGHTS
-    # PDF PAGE 19
+    # Create defaults only; preserve admin edits.
     # ==========================================
 
     group_weights = {
@@ -237,14 +236,11 @@ def seed_scoring_configuration():
     }
 
     for group_name, weight in group_weights.items():
-
         existing = QualifyingGroupWeight.query.filter_by(
             group_name=group_name
         ).first()
 
-        if existing:
-            existing.weight_percent = weight
-        else:
+        if not existing:
             db.session.add(
                 QualifyingGroupWeight(
                     group_name=group_name,
@@ -263,7 +259,7 @@ def seed_scoring_configuration():
     ]
 
     # ==========================================
-    # MAIN ACTIVITIES
+    # MCC MAIN ACTIVITIES
     # ==========================================
 
     main_activities = [
@@ -275,8 +271,12 @@ def seed_scoring_configuration():
         ("main", "Advocacy Campaign", 45.0, "single", 6),
     ]
 
-    activities = mcc_activities + main_activities
-        # Rename existing Talent Exposure activity without losing linked scores
+    # ==========================================
+    # RENAME TALENT EXPOSURE
+    # Preserve the existing activity record and
+    # its linked scores.
+    # ==========================================
+
     old_talent = QualifyingActivity.query.filter_by(
         group_name="main",
         name="Talent Exposure"
@@ -290,21 +290,26 @@ def seed_scoring_configuration():
     if old_talent and not new_talent:
         old_talent.name = "Talent Night"
     elif old_talent and new_talent:
-        old_talent.is_active = False
+        print(
+            "WARNING: Both Talent Exposure and Talent Night exist. "
+            "Neither record was automatically deactivated or deleted."
+        )
+
+    # ==========================================
+    # CREATE MISSING ACTIVITIES ONLY
+    # Preserve existing weights, types, order,
+    # and activation status.
+    # ==========================================
+
+    activities = mcc_activities + main_activities
 
     for group_name, name, weight, activity_type, order in activities:
-
         existing = QualifyingActivity.query.filter_by(
             group_name=group_name,
             name=name
         ).first()
 
-        if existing:
-            existing.weight_percent = weight
-            existing.activity_type = activity_type
-            existing.sort_order = order
-            existing.is_active = True
-        else:
+        if not existing:
             db.session.add(
                 QualifyingActivity(
                     group_name=group_name,
@@ -317,27 +322,8 @@ def seed_scoring_configuration():
             )
 
     # ==========================================
-    # DEACTIVATE OUTDATED ACTIVITIES
-    # ==========================================
-
-    outdated_activities = [
-        ("main", "Workshops"),
-        ("main", "Closed-Door Interview"),
-        ("mcc", "House Promotional Video"),
-    ]
-
-    for group_name, name in outdated_activities:
-
-        old_activity = QualifyingActivity.query.filter_by(
-            group_name=group_name,
-            name=name
-        ).first()
-
-        if old_activity:
-            old_activity.is_active = False
-
-    # ==========================================
     # FINAL NIGHT COMPONENT WEIGHTS
+    # Create defaults only.
     # ==========================================
 
     final_night_weights = {
@@ -348,7 +334,6 @@ def seed_scoring_configuration():
     }
 
     for component_name, weight in final_night_weights.items():
-
         component = CompetitionComponent.query.filter_by(
             name=component_name
         ).first()
@@ -360,9 +345,7 @@ def seed_scoring_configuration():
             component_id=component.id
         ).first()
 
-        if existing:
-            existing.weight_percent = weight
-        else:
+        if not existing:
             db.session.add(
                 ComponentWeight(
                     component_id=component.id,
@@ -372,11 +355,10 @@ def seed_scoring_configuration():
 
     # ==========================================
     # WORKSHOP JUDGING CRITERIA
-    # PDF PAGES 10–13
+    # Create missing criteria only.
     # ==========================================
 
     workshop_rubrics = {
-
         "Workshop Session 1: Faith Formation - Lasallian Spirituality": [
             (
                 "Engagement and Reflection",
@@ -399,7 +381,6 @@ def seed_scoring_configuration():
                 25
             ),
         ],
-
         "Workshop Session 2: Leadership and Personal Development": [
             (
                 "Self-Awareness and Personal Development",
@@ -422,7 +403,6 @@ def seed_scoring_configuration():
                 10
             ),
         ],
-
         "Workshop Session 3: Culture, Community, and Environmental Stewardship": [
             (
                 "Participation, Collaboration, and Reflection",
@@ -445,7 +425,6 @@ def seed_scoring_configuration():
                 15
             ),
         ],
-
         "Workshop Session 4: Communication and Representation": [
             (
                 "Attendance & Punctuality",
@@ -475,12 +454,7 @@ def seed_scoring_configuration():
         ],
     }
 
-    # ==========================================
-    # APPLY WORKSHOP RUBRICS
-    # ==========================================
-
     for component_name, criteria_list in workshop_rubrics.items():
-
         component = CompetitionComponent.query.filter_by(
             name=component_name
         ).first()
@@ -488,35 +462,16 @@ def seed_scoring_configuration():
         if not component:
             continue
 
-        active_criterion_names = {
-            item[0] for item in criteria_list
-        }
-
-        existing_criteria = ScoringCriterion.query.filter_by(
-            component_id=component.id
-        ).all()
-
-        for old_criterion in existing_criteria:
-            if old_criterion.name not in active_criterion_names:
-                old_criterion.is_active = False
-
         for order, (criterion_name, description, points) in enumerate(
             criteria_list,
             start=1
         ):
-
             criterion = ScoringCriterion.query.filter_by(
                 component_id=component.id,
                 name=criterion_name
             ).first()
 
-            if criterion:
-                criterion.description = description
-                criterion.weight_percent = float(points)
-                criterion.max_score = float(points)
-                criterion.sort_order = order
-                criterion.is_active = True
-            else:
+            if not criterion:
                 db.session.add(
                     ScoringCriterion(
                         component_id=component.id,
@@ -529,15 +484,77 @@ def seed_scoring_configuration():
                     )
                 )
 
+
+    # ==========================================
+    # FINAL NIGHT JUDGING RUBRICS
+    # Create missing criteria only.
+    # ==========================================
+
+    final_night_rubrics = {
+        "Production Number": [
+            ("Energy and Enthusiasm", 10),
+            ("Performance and Stage Presence", 40),
+            ("Confidence and Poise", 30),
+            ("Overall Impact", 20),
+        ],
+        "Professional Attire": [
+            ("Adherence to Dress Code", 10),
+            ("Presentation and Grooming", 30),
+            ("Confidence and Poise", 40),
+            ("Overall Impact", 20),
+        ],
+        "Evening Gown and Suit": [
+            ("Elegance and Sophistication", 40),
+            ("Incorporation of College Identity", 20),
+            ("Creativity and Originality", 30),
+            ("Overall Impact", 10),
+        ],
+        "Preliminary Q&A": [
+            ("Content of Answer", 40),
+            ("Clarity and Coherence", 30),
+            ("Confidence and Presence", 20),
+            ("Time Management", 10),
+        ],
+        "Final Q&A": [
+            ("Depth and Substance of Answer", 40),
+            ("Impact and Delivery", 30),
+            ("Ambassadorship Quality", 30),
+        ],
+    }
+
+    for component_name, criteria_list in final_night_rubrics.items():
+        component = CompetitionComponent.query.filter_by(
+            name=component_name
+        ).first()
+
+        if not component:
+            continue
+
+        for order, (criterion_name, points) in enumerate(
+            criteria_list, start=1
+        ):
+            criterion = ScoringCriterion.query.filter_by(
+                component_id=component.id,
+                name=criterion_name
+            ).first()
+
+            if not criterion:
+                db.session.add(
+                    ScoringCriterion(
+                        component_id=component.id,
+                        name=criterion_name,
+                        description=criterion_name,
+                        weight_percent=float(points),
+                        max_score=float(points),
+                        sort_order=order,
+                        is_active=True
+                    )
+                )
+
+
     # ==========================================
     # FINAL Q&A
-    # PDF PAGES 19–20
-    #
-    # Top 3 qualifying score = 40%
-    # Final Q&A score = 60%
-    #
-    # Final Q&A criteria will be configured
-    # separately.
+    # Configured separately.
     # ==========================================
 
     db.session.commit()

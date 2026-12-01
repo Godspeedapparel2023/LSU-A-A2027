@@ -136,7 +136,7 @@ def add_competition():
         flash("Competition component name is required.", "danger")
         return redirect(url_for("admin.competitions"))
 
-    if group_name not in {"workshop", "final_night"}:
+    if group_name not in {"mcc", "workshop", "final_night"}:
         flash("Select a valid competition category.", "danger")
         return redirect(url_for("admin.competitions"))
 
@@ -181,7 +181,7 @@ def edit_competition(component_id):
         component.group_name
     ).strip().lower()
 
-    if not name or group_name not in {"workshop", "final_night"}:
+    if not name or group_name not in {"mcc", "workshop", "final_night"}:
         flash("Enter a valid name and competition category.", "danger")
         return redirect(url_for("admin.competitions"))
 

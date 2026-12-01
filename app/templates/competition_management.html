@@ -749,6 +749,7 @@
                     COMPETITION CATEGORY
                     <select name="group_name" required>
                         <option value="">Select category</option>
+                        <option value="mcc">MCC Activities</option>
                         <option value="workshop">Workshop</option>
                         <option value="final_night">Final Night</option>
                     </select>
@@ -761,6 +762,357 @@
             </button>
 
         </form>
+
+    </section>
+
+    <!-- MCC COMPONENTS -->
+
+    <section class="cm-group">
+
+        <div class="cm-group-heading">
+            <div>
+                <p class="cm-eyebrow">DIVISION 01</p>
+                <h2>MCC Activities</h2>
+                <p>Components conducted during the mcc phase.</p>
+            </div>
+
+            <span class="cm-group-count">
+                {{ components | selectattr('group_name', 'equalto', 'mcc') | list | length }}
+                COMPONENTS
+            </span>
+        </div>
+
+        {% set mcc_components = components | selectattr('group_name', 'equalto', 'mcc') | list %}
+
+        {% for component in mcc_components %}
+
+        <article class="cm-component-card">
+
+            <div class="cm-component-header">
+                <div>
+                    <span class="cm-component-label">MCC COMPONENT</span>
+                    <h3>{{ component.name }}</h3>
+
+                    {% if component.is_active %}
+                        <span class="cm-status cm-status-active">● ACTIVE</span>
+                    {% else %}
+                        <span class="cm-status cm-status-inactive">● ARCHIVED</span>
+                    {% endif %}
+                </div>
+
+                <span class="cm-component-id">
+                    #{{ "%02d" | format(component.id) }}
+                </span>
+            </div>
+
+            <!-- EDIT COMPONENT -->
+
+            <div class="cm-component-edit">
+
+                <form method="POST"
+                      action="{{ url_for('admin.edit_competition', component_id=component.id) }}">
+
+                    <div class="cm-edit-grid">
+
+                        <label>
+                            COMPONENT NAME
+                            <input
+                                type="text"
+                                name="name"
+                                value="{{ component.name }}"
+                                maxlength="180"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            CATEGORY
+                            <select name="group_name" required>
+                                <option value="mcc"
+                                    {% if component.group_name == 'mcc' %}selected{% endif %}>
+                                    MCC
+                                </option>
+                                <option value="final_night"
+                                    {% if component.group_name == 'final_night' %}selected{% endif %}>
+                                    Final Night
+                                </option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                    <div class="cm-component-actions">
+                        <button type="submit" class="cm-button cm-button-secondary">
+                            SAVE COMPONENT DETAILS
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="cm-component-actions">
+                    <form method="POST"
+                          action="{{ url_for('admin.competition_status', component_id=component.id) }}"
+                          onsubmit="return confirm('Are you sure you want to change this component status?');">
+
+                        <button type="submit" class="cm-button cm-button-danger">
+                            {% if component.is_active %}
+                                ARCHIVE COMPONENT
+                            {% else %}
+                                REACTIVATE COMPONENT
+                            {% endif %}
+                        </button>
+
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- SCORING CRITERIA -->
+
+            <div class="cm-criteria">
+
+                <div class="cm-criteria-heading">
+                    <div>
+                        <p class="cm-eyebrow">SCORING CONFIGURATION</p>
+                        <h4>Scoring Criteria</h4>
+                    </div>
+
+                    {% set active_weight = namespace(total=0) %}
+                    {% for criterion in component.criteria %}
+                        {% if criterion.is_active %}
+                            {% set active_weight.total = active_weight.total + criterion.weight_percent %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <span class="cm-weight-total">
+                        {{ "%.2f" | format(active_weight.total) }}% / 100%
+                    </span>
+                </div>
+
+                {% if component.criteria %}
+
+                <div class="cm-criterion-list">
+
+                    {% for criterion in component.criteria | sort(attribute='sort_order') %}
+
+                    <div class="cm-criterion-item">
+
+                        <div class="cm-criterion-info">
+
+                            <strong>
+                                {{ criterion.sort_order }}. {{ criterion.name }}
+                            </strong>
+
+                            {% if criterion.description %}
+                                <p>{{ criterion.description }}</p>
+                            {% endif %}
+
+                            <small>
+                                Weight: {{ "%.2f" | format(criterion.weight_percent) }}%
+                                · Maximum score: {{ criterion.max_score }}
+                            </small>
+
+                            {% if criterion.is_active %}
+                                <span class="cm-status cm-status-active">● ACTIVE</span>
+                            {% else %}
+                                <span class="cm-status cm-status-inactive">● ARCHIVED</span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="cm-criterion-actions">
+
+                            <details>
+                                <summary class="cm-detail-summary">EDIT</summary>
+
+                                <form method="POST"
+                                      action="{{ url_for('admin.edit_criterion', criterion_id=criterion.id) }}"
+                                      class="cm-detail-form">
+
+                                    <label>
+                                        CRITERION NAME
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value="{{ criterion.name }}"
+                                            required
+                                        >
+                                    </label>
+
+                                    <label>
+                                        DESCRIPTION
+                                        <textarea name="description" rows="2">{{ criterion.description or '' }}</textarea>
+                                    </label>
+
+                                    <div class="cm-form-grid">
+
+                                        <label>
+                                            WEIGHT (%)
+                                            <input
+                                                type="number"
+                                                name="weight_percent"
+                                                min="0.01"
+                                                max="100"
+                                                step="0.01"
+                                                value="{{ criterion.weight_percent }}"
+                                                required
+                                            >
+                                        </label>
+
+                                        <label>
+                                            MAXIMUM SCORE
+                                            <input
+                                                type="number"
+                                                name="max_score"
+                                                min="0.01"
+                                                step="0.01"
+                                                value="{{ criterion.max_score }}"
+                                                required
+                                            >
+                                        </label>
+
+                                        <label>
+                                            DISPLAY ORDER
+                                            <input
+                                                type="number"
+                                                name="sort_order"
+                                                min="1"
+                                                value="{{ criterion.sort_order }}"
+                                                required
+                                            >
+                                        </label>
+
+                                    </div>
+
+                                    <button type="submit" class="cm-button cm-button-primary">
+                                        SAVE CRITERION
+                                    </button>
+
+                                </form>
+
+                            </details>
+
+                            <form method="POST"
+                                  action="{{ url_for('admin.criterion_status', criterion_id=criterion.id) }}"
+                                  onsubmit="return confirm('Change this criterion status?');">
+
+                                <button type="submit" class="cm-button cm-button-danger">
+                                    {% if criterion.is_active %}
+                                        ARCHIVE
+                                    {% else %}
+                                        REACTIVATE
+                                    {% endif %}
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="cm-empty">
+                    <h3>No Scoring Criteria Yet</h3>
+                    <p>No scoring criteria have been configured for this component.</p>
+                </div>
+
+                {% endif %}
+
+                <!-- ADD CRITERION -->
+
+                <details class="cm-add-criterion">
+
+                    <summary>ADD SCORING CRITERION</summary>
+
+                    <form method="POST"
+                          action="{{ url_for('admin.add_criterion', component_id=component.id) }}"
+                          class="cm-detail-form">
+
+                        <label>
+                            CRITERION NAME
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="Enter criterion name"
+                                maxlength="180"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            DESCRIPTION
+                            <textarea
+                                name="description"
+                                rows="2"
+                                placeholder="Describe what judges should assess"
+                            ></textarea>
+                        </label>
+
+                        <div class="cm-form-grid">
+
+                            <label>
+                                WEIGHT (%)
+                                <input
+                                    type="number"
+                                    name="weight_percent"
+                                    min="0.01"
+                                    max="100"
+                                    step="0.01"
+                                    placeholder="e.g. 40"
+                                    required
+                                >
+                            </label>
+
+                            <label>
+                                MAXIMUM SCORE
+                                <input
+                                    type="number"
+                                    name="max_score"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="100"
+                                    required
+                                >
+                            </label>
+
+                            <label>
+                                DISPLAY ORDER
+                                <input
+                                    type="number"
+                                    name="sort_order"
+                                    min="1"
+                                    value="1"
+                                    required
+                                >
+                            </label>
+
+                        </div>
+
+                        <button type="submit" class="cm-button cm-button-primary">
+                            SAVE SCORING CRITERION
+                        </button>
+
+                    </form>
+
+                </details>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="cm-empty">
+            <h3>No MCC Components Yet</h3>
+            <p>Add your first MCC component using the form above.</p>
+        </div>
+
+        {% endfor %}
 
     </section>
 
@@ -827,6 +1179,10 @@
                         <label>
                             CATEGORY
                             <select name="group_name" required>
+                                <option value="mcc"
+                                    {% if component.group_name == 'mcc' %}selected{% endif %}>
+                                    MCC Activities
+                                </option>
                                 <option value="workshop"
                                     {% if component.group_name == 'workshop' %}selected{% endif %}>
                                     Workshop
@@ -1178,6 +1534,10 @@
                         <label>
                             CATEGORY
                             <select name="group_name" required>
+                                <option value="mcc"
+                                    {% if component.group_name == 'mcc' %}selected{% endif %}>
+                                    MCC Activities
+                                </option>
                                 <option value="workshop"
                                     {% if component.group_name == 'workshop' %}selected{% endif %}>
                                     Workshop

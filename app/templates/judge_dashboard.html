@@ -17,6 +17,65 @@
             </p>
         </div>
 
+        <!-- MCC ACTIVITIES -->
+        <div class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">QUALIFYING PHASE</p>
+                    <h2>MCC Activities</h2>
+                    <p>Your assigned MCC evaluation sheets.</p>
+                </div>
+            </div>
+
+            {% if mcc_assignments %}
+
+                <div class="judge-component-grid">
+
+                    {% for component in mcc_assignments %}
+
+                        <article class="judge-component-card">
+
+                            <div class="component-card-top">
+                                <span class="component-label">MCC ACTIVITY</span>
+                                <span class="component-status">Assigned</span>
+                            </div>
+
+                            <h3>{{ component.name }}</h3>
+
+                            <p>
+                                Open this component to view the candidates
+                                and complete your individual score sheets.
+                            </p>
+
+                            <a
+                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
+                                class="btn btn-primary"
+                            >
+                                Open Evaluation
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="judge-empty-state">
+                    <h3>No MCC Assignments</h3>
+                    <p>
+                        You currently have no assigned MCC components.
+                        Please contact the Master Tabulator.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- WORKSHOPS -->
         <div class="dashboard-section">
 
             <div class="section-heading">
@@ -74,7 +133,7 @@
 
         </div>
 
-
+        <!-- FINAL NIGHT -->
         <div class="dashboard-section">
 
             <div class="section-heading">
@@ -132,6 +191,7 @@
 
         </div>
 
+        <!-- REMINDER -->
         <div class="judge-notice">
             <strong>Important Reminder</strong>
             <p>
