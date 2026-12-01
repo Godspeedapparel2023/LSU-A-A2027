@@ -360,7 +360,32 @@
 .sr-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     padding-top: 18px;
+}
+
+.sr-actions form {
+    margin: 0;
+}
+
+.sr-delete-button {
+    min-height: 42px;
+    padding: 0 20px;
+    color: #8b2929;
+    background: #fff;
+    border: 1px solid #b85a5a;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s ease;
+}
+
+.sr-delete-button:hover {
+    color: #fff;
+    background: #8b2929;
 }
 
 .sr-lock-button {
@@ -486,10 +511,13 @@
     }
 
     .sr-actions {
-        justify-content: stretch;
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .sr-lock-button {
+    .sr-actions form,
+    .sr-lock-button,
+    .sr-delete-button {
         width: 100%;
     }
 }
@@ -653,25 +681,42 @@
 
                             </details>
 
-                            {% if submission.status == 'submitted' and not submission.locked_at %}
-
-                                <div class="sr-actions">
-                                    <form method="POST"
-                                          action="{{ url_for('admin.lock_score', submission_id=submission.id) }}"
-                                          onsubmit="return confirm('Lock this submitted score sheet? This action will prevent further editing once judge-side locking is enforced.');">
-
-                                        <button type="submit" class="sr-lock-button">
-                                            LOCK SCORE SHEET
-                                        </button>
-
-                                    </form>
-                                </div>
-
-                            {% elif submission.locked_at %}
+                            {% if submission.locked_at %}
 
                                 <div class="sr-locked-notice">
                                     <span>&#10022;</span>
-                                    This score sheet has been locked.
+                                    This score sheet has been locked. Locked submissions cannot be deleted.
+                                </div>
+
+                            {% else %}
+
+                                <div class="sr-actions">
+
+                                    {% if submission.status == 'submitted' %}
+                                        <form method="POST"
+                                              action="{{ url_for('admin.lock_score', submission_id=submission.id) }}"
+                                              onsubmit="return confirm('Lock this submitted score sheet? This action will prevent further editing once judge-side locking is enforced.');">
+
+                                            <button type="submit" class="sr-lock-button">
+                                                LOCK SCORE SHEET
+                                            </button>
+
+                                        </form>
+                                    {% endif %}
+
+                                    {% if current_user.is_authenticated and current_user.role == 'superadmin' %}
+                                        <form method="POST"
+                                              action="{{ url_for('admin.delete_score_submission', submission_id=submission.id) }}"
+                                              onsubmit="return confirm('PERMANENT DELETION\n\nCandidate: {{ submission.candidate.full_name|e }}\nJudge: {{ submission.judge.name|e }}\nComponent: {{ submission.component.name|e }}\n\nThis will permanently delete this submission and all its score entries. Continue only if this is a test submission.');">
+
+                                            <input type="hidden" name="confirm_delete" value="yes">
+                                            <button type="submit" class="sr-delete-button">
+                                                DELETE TEST SUBMISSION
+                                            </button>
+
+                                        </form>
+                                    {% endif %}
+
                                 </div>
 
                             {% endif %}
