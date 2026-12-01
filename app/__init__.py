@@ -271,11 +271,26 @@ def seed_scoring_configuration():
         ("main", "Workshop 2 – Leadership and Personal Development", 10.0, "session", 2),
         ("main", "Workshop 3 – Culture, Community, and Environmental Stewardship", 10.0, "session", 3),
         ("main", "Workshop 4 – Communication and Representation", 10.0, "session", 4),
-        ("main", "Talent Exposure", 15.0, "single", 5),
+        ("main", "Talent Night", 15.0, "single", 5),
         ("main", "Advocacy Campaign", 45.0, "single", 6),
     ]
 
     activities = mcc_activities + main_activities
+        # Rename existing Talent Exposure activity without losing linked scores
+    old_talent = QualifyingActivity.query.filter_by(
+        group_name="main",
+        name="Talent Exposure"
+    ).first()
+
+    new_talent = QualifyingActivity.query.filter_by(
+        group_name="main",
+        name="Talent Night"
+    ).first()
+
+    if old_talent and not new_talent:
+        old_talent.name = "Talent Night"
+    elif old_talent and new_talent:
+        old_talent.is_active = False
 
     for group_name, name, weight, activity_type, order in activities:
 
