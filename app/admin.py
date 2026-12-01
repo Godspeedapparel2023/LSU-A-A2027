@@ -472,6 +472,91 @@ def lock_score(submission_id):
 
 
 # ==========================================
+# DELETE UNLOCKED SCORE SUBMISSION
+# SUPER ADMIN ONLY
+# ==========================================
+
+@admin_bp.route(
+    "/admin/scoring/<int:submission_id>/delete",
+    methods=["POST"]
+)
+@roles_required("superadmin")
+def delete_score_submission(submission_id):
+
+    submission = db.session.get(ScoreSubmission, submission_id)
+
+    if not submission:
+        flash("Score submission not found.", "danger")
+        return redirect(url_for("admin.scoring_review"))
+
+    if submission.locked_at:
+        flash("Locked score sheets cannot be deleted.", "danger")
+        return redirect(url_for("admin.scoring_review"))
+
+    if request.form.get("confirm_delete") != "yes":
+        flash("Deletion was not confirmed.", "warning")
+        return redirect(url_for("admin.scoring_review"))
+
+    candidate_name = (
+        submission.candidate.full_name
+        if submission.candidate else "Unknown Candidate"
+    )
+    judge_name = (
+        submission.judge.name
+        if submission.judge else "Unknown Judge"
+    )
+    component_name = (
+        submission.component.name
+        if submission.component else "Unknown Component"
+    )
+
+    details = {
+        "submission_id": submission.id,
+        "candidate": candidate_name,
+        "judge": judge_name,
+        "component": component_name,
+        "status": submission.status,
+        "score_entries": len(submission.scores)
+    }
+
+    try:
+        audit_log = SystemAuditLog(
+            actor_id=current_user.id,
+            actor_name=current_user.name or "Super Admin",
+            actor_role=current_user.role,
+            action="DELETE_SCORE_SUBMISSION",
+            module="SCORING",
+            entity_type="ScoreSubmission",
+            entity_id=str(submission.id),
+            description=(
+                f"Deleted unlocked score submission for {candidate_name}, "
+                f"entered by {judge_name}, under {component_name}."
+            ),
+            previous_value=json.dumps(details),
+            new_value=None,
+            ip_address=request.remote_addr
+        )
+
+        db.session.add(audit_log)
+        db.session.delete(submission)
+        db.session.commit()
+
+        flash(
+            "Score submission deleted successfully. The deletion was recorded in the audit log.",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+        flash(
+            "Unable to delete the score submission. No changes were saved.",
+            "danger"
+        )
+
+    return redirect(url_for("admin.scoring_review"))
+
+
+# ==========================================
 # JUDGE MANAGEMENT
 # ==========================================
 
