@@ -27,6 +27,32 @@ main_bp = Blueprint("main", __name__)
 
 
 # ==========================================
+# HEU / BEU CONFIGURATION
+# ==========================================
+
+HEU_COLLEGES = {
+    "College of Arts and Sciences",
+    "College of Business and Accountancy",
+    "College of Computer Science Engineering and Architecture",
+    "College of Criminal Justice Education",
+    "College of Nursing",
+    "College of Teacher Education",
+    "College of Tourism and Hospitality Management",
+}
+
+BEU_COLLEGES = {
+    "Ben",
+    "Jai",
+    "Migz",
+    "Myu",
+    "Rafi",
+    "Rech",
+    "Scubi",
+    "Sol",
+}
+
+
+# ==========================================
 # ROLE HELPERS
 # ==========================================
 
@@ -39,6 +65,7 @@ def is_admin_or_master():
 
 
 def get_event_head_workshops():
+
     assignments = EventHeadWorkshopAssignment.query.filter_by(
         event_head_id=current_user.id,
         is_active=True
@@ -65,9 +92,54 @@ def home():
         Candidate.full_name
     ).all()
 
+    # Separate candidates by educational division.
+    heu_candidates = [
+        candidate for candidate in candidates
+        if candidate.college in HEU_COLLEGES
+    ]
+
+    beu_candidates = [
+        candidate for candidate in candidates
+        if candidate.college in BEU_COLLEGES
+    ]
+
+    # Separate candidates by gender category.
+    heu_ambassadors = [
+        candidate for candidate in heu_candidates
+        if candidate.division == "Ambassador"
+    ]
+
+    heu_ambassadresses = [
+        candidate for candidate in heu_candidates
+        if candidate.division == "Ambassadress"
+    ]
+
+    beu_ambassadors = [
+        candidate for candidate in beu_candidates
+        if candidate.division == "Ambassador"
+    ]
+
+    beu_ambassadresses = [
+        candidate for candidate in beu_candidates
+        if candidate.division == "Ambassadress"
+    ]
+
     return render_template(
         "home.html",
-        candidates=candidates
+        candidates=candidates,
+
+        heu_candidates=heu_candidates,
+        beu_candidates=beu_candidates,
+
+        heu_ambassadors=heu_ambassadors,
+        heu_ambassadresses=heu_ambassadresses,
+
+        beu_ambassadors=beu_ambassadors,
+        beu_ambassadresses=beu_ambassadresses,
+
+        total_candidates=len(candidates),
+        total_heu=len(heu_candidates),
+        total_beu=len(beu_candidates)
     )
 
 
@@ -116,6 +188,7 @@ def dashboard():
         return redirect(url_for("judge.dashboard"))
 
     if role == "event_head":
+
         assigned_workshops = get_event_head_workshops()
 
         if not assigned_workshops:
@@ -123,6 +196,7 @@ def dashboard():
                 "Your Event Head account is active, but no workshop has been assigned yet. Please contact the Super Administrator.",
                 "warning"
             )
+
             return redirect(url_for("main.home"))
 
         return redirect(
@@ -237,6 +311,7 @@ def workshop_attendance():
 
     # Event Heads can access only workshops assigned to them.
     if role == "event_head":
+
         assigned_workshops = get_event_head_workshops()
 
         if workshop_number not in assigned_workshops:
@@ -273,6 +348,7 @@ def workshop_attendance():
             )
 
         except ValueError:
+
             flash("Invalid attendance date.", "danger")
 
             return redirect(
