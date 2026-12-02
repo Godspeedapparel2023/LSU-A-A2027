@@ -30,6 +30,111 @@ judge_bp = Blueprint("judge", __name__)
 
 
 # ==========================================
+# WORKSHOP 1 HEU / BEU CONFIGURATION
+# ==========================================
+
+WORKSHOP_ONE_NAME = (
+    "Workshop Session 1: Faith Formation - Lasallian Spirituality"
+)
+
+HEU_COLLEGES = {
+    "College of Arts and Sciences",
+    "College of Business and Accountancy",
+    "College of Computer Science Engineering and Architecture",
+    "College of Criminal Justice Education",
+    "College of Nursing",
+    "College of Teacher Education",
+    "College of Tourism and Hospitality Management",
+}
+
+BEU_COLLEGES = {
+    "Ben",
+    "Jai",
+    "Migz",
+    "Myu",
+    "Rafi",
+    "Rech",
+    "Scubi",
+    "Sol",
+}
+
+
+# ==========================================
+# JUDGE ASSIGNMENT HELPERS
+# ==========================================
+
+def get_assignment_and_component(component_id):
+
+    assignment = JudgeAssignment.query.filter_by(
+        judge_id=current_user.id,
+        component_id=component_id
+    ).first()
+
+    if not assignment:
+        abort(403)
+
+    component = db.session.get(
+        CompetitionComponent,
+        component_id
+    )
+
+    if not component or not component.is_active:
+        abort(404)
+
+    # Workshop 1 must have an explicit division scope.
+    if (
+        component.name == WORKSHOP_ONE_NAME
+        and assignment.division_scope not in ("HEU", "BEU")
+    ):
+        abort(403)
+
+    return assignment, component
+
+
+def candidate_is_allowed(candidate, assignment, component):
+
+    # Other components retain their existing candidate access.
+    if component.name != WORKSHOP_ONE_NAME:
+        return True
+
+    if assignment.division_scope == "HEU":
+        return candidate.college in HEU_COLLEGES
+
+    if assignment.division_scope == "BEU":
+        return candidate.college in BEU_COLLEGES
+
+    return False
+
+
+def get_assigned_candidates(assignment, component):
+
+    query = Candidate.query.filter_by(
+        is_archived=False
+    )
+
+    if component.name == WORKSHOP_ONE_NAME:
+
+        if assignment.division_scope == "HEU":
+            query = query.filter(
+                Candidate.college.in_(HEU_COLLEGES)
+            )
+
+        elif assignment.division_scope == "BEU":
+            query = query.filter(
+                Candidate.college.in_(BEU_COLLEGES)
+            )
+
+        else:
+            abort(403)
+
+    return query.order_by(
+        Candidate.division,
+        Candidate.candidate_number,
+        Candidate.full_name
+    ).all()
+
+
+# ==========================================
 # JUDGE DASHBOARD
 # ==========================================
 
@@ -69,51 +174,24 @@ def dashboard():
         final_assignments=final_assignments
     )
 
-# ==========================================
-# VERIFY JUDGE ASSIGNMENT
-# ==========================================
-
-def get_assigned_component(component_id):
-
-    assignment = JudgeAssignment.query.filter_by(
-        judge_id=current_user.id,
-        component_id=component_id
-    ).first()
-
-    if not assignment:
-        abort(403)
-
-    component = db.session.get(
-        CompetitionComponent,
-        component_id
-    )
-
-    if not component or not component.is_active:
-        abort(404)
-
-    return component
-
 
 # ==========================================
 # VIEW ASSIGNED CANDIDATES
 # ==========================================
 
-@judge_bp.route(
-    "/judge/component/<int:component_id>"
-)
+@judge_bp.route("/judge/component/<int:component_id>")
 @login_required
 @roles_required("judge")
 def component_candidates(component_id):
 
-    component = get_assigned_component(component_id)
+    assignment, component = get_assignment_and_component(
+        component_id
+    )
 
-    candidates = Candidate.query.filter_by(
-        is_archived=False
-    ).order_by(
-        Candidate.division,
-        Candidate.candidate_number,
-        Candidate.full_name
-    ).all()
+    candidates = get_assigned_candidates(
+        assignment,
+        component
+    )
 
     submissions = {
         submission.candidate_id: submission
@@ -143,12 +221,23 @@ def component_candidates(component_id):
 @roles_required("judge")
 def score_candidate(component_id, candidate_id):
 
-    component = get_assigned_component(component_id)
+    assignment, component = get_assignment_and_component(
+        component_id
+    )
 
     candidate = Candidate.query.filter_by(
         id=candidate_id,
         is_archived=False
     ).first_or_404()
+
+    # Enforce division access even if a judge manually enters
+    # another candidate's score-sheet URL.
+    if not candidate_is_allowed(
+        candidate,
+        assignment,
+        component
+    ):
+        abort(403)
 
     criteria = ScoringCriterion.query.filter_by(
         component_id=component.id,

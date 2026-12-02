@@ -720,6 +720,7 @@ def delete_judge(judge_id):
 # JUDGE ASSIGNMENTS
 # ==========================================
 
+
 @admin_bp.route("/assignments/add", methods=["POST"])
 @roles_required("superadmin")
 def add_assignment():
@@ -739,34 +740,66 @@ def add_assignment():
     )
 
     if not judge or not component or not component.is_active:
-
         flash(
             "Select an active judge and active component.",
             "danger"
         )
+        return redirect(url_for("admin.judges"))
 
-    elif JudgeAssignment.query.filter_by(
+    # Only Workshop 1 uses HEU/BEU assignment scopes.
+    is_workshop_one = (
+        component.name ==
+        "Workshop Session 1: Faith Formation - Lasallian Spirituality"
+    )
+
+    division_scope = None
+
+    if is_workshop_one:
+        division_scope = request.form.get(
+            "division_scope",
+            ""
+        ).strip().upper()
+
+        if division_scope not in ("HEU", "BEU"):
+            flash(
+                "Select either HEU or BEU for Workshop 1.",
+                "danger"
+            )
+            return redirect(url_for("admin.judges"))
+
+    existing_assignment = JudgeAssignment.query.filter_by(
         judge_id=judge.id,
         component_id=component.id
-    ).first():
+    ).first()
 
+    if existing_assignment:
         flash(
             "This judge is already assigned to that component.",
             "warning"
         )
+        return redirect(url_for("admin.judges"))
 
-    else:
+    db.session.add(
+        JudgeAssignment(
+            judge_id=judge.id,
+            component_id=component.id,
+            division_scope=division_scope
+        )
+    )
 
-        db.session.add(
-            JudgeAssignment(
-                judge_id=judge.id,
-                component_id=component.id
-            )
+    try:
+        db.session.commit()
+        flash(
+            "Judge assignment added successfully.",
+            "success"
         )
 
-        db.session.commit()
-
-        flash("Judge assignment added successfully.", "success")
+    except IntegrityError:
+        db.session.rollback()
+        flash(
+            "Unable to add the assignment. Please check for duplicates.",
+            "danger"
+        )
 
     return redirect(url_for("admin.judges"))
 

@@ -1,26 +1,289 @@
-{% extends 'base.html' %}{% block title %}Judge Management | A&A 2027{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Judge Management | A&A 2027{% endblock %}
+
 {% block content %}
-<div class="pagehead"><div><p class="eyebrow">ADMINISTRATION</p><h1>Judge Management</h1><p class="muted">Create judge accounts and assign them to specific scoring components.</p></div></div>
-<div class="stats"><div class="stat"><strong>{{ judges|length }}</strong><span>Total judges</span></div><div class="stat"><strong>{{ judges|selectattr('is_active')|list|length }}</strong><span>Active judges</span></div><div class="stat"><strong>{{ components|length }}</strong><span>Scoring components</span></div></div>
+
+<div class="pagehead">
+    <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Judge Management</h1>
+        <p class="muted">
+            Create judge accounts and assign judges to specific scoring components.
+        </p>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <strong>{{ judges|length }}</strong>
+        <span>Total judges</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ judges|selectattr('is_active')|list|length }}</strong>
+        <span>Active judges</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ components|length }}</strong>
+        <span>Scoring components</span>
+    </div>
+</div>
+
+
 {% if current_user.role == 'superadmin' %}
-<section class="panel"><h2>Add judge</h2><form method="post" action="{{ url_for('admin.add_judge') }}" class="formgrid">
-<label>Full name<input name="name" required></label><label>Email<input type="email" name="email" required></label>
-<label>Temporary password<input type="password" name="password" minlength="12" required><small>At least 12 characters.</small></label>
-<div class="end"><button class="primary">+ Add judge</button></div></form></section>
+
+<section class="panel">
+    <h2>Add judge</h2>
+
+    <form method="post"
+          action="{{ url_for('admin.add_judge') }}"
+          class="formgrid">
+
+        <label>
+            Full name
+            <input name="name" required>
+        </label>
+
+        <label>
+            Email
+            <input type="email" name="email" required>
+        </label>
+
+        <label>
+            Temporary password
+            <input type="password"
+                   name="password"
+                   minlength="12"
+                   required>
+            <small>At least 12 characters.</small>
+        </label>
+
+        <div class="end">
+            <button class="primary">+ Add judge</button>
+        </div>
+
+    </form>
+</section>
+
 {% endif %}
-<section class="panel"><h2>Judge accounts</h2>{% if judges %}<div class="tablewrap"><table><thead><tr><th>Judge</th><th>Email</th><th>Status</th><th>Assignments</th><th>Actions</th></tr></thead><tbody>
-{% for judge in judges %}<tr><td><strong>{{ judge.name }}</strong></td><td>{{ judge.email }}</td><td><span class="pill {{ 'green' if judge.is_active else 'red' }}">{{ 'Active' if judge.is_active else 'Inactive' }}</span></td>
-<td>{% for a in judge.assignments %}<div class="assignment">{{ a.component.name }}{% if current_user.role == 'superadmin' %}<form method="post" action="{{ url_for('admin.delete_assignment', assignment_id=a.id) }}" class="inline"><button class="iconbtn danger" title="Remove assignment" onclick="return confirm('Remove this assignment?')">×</button></form>{% endif %}</div>{% else %}<span class="muted">No assignments</span>{% endfor %}</td>
-<td class="actions">{% if current_user.role == 'superadmin' %}
-<details><summary>Edit</summary><form method="post" action="{{ url_for('admin.edit_judge', judge_id=judge.id) }}" class="mini"><input name="name" value="{{ judge.name }}" required><input type="email" name="email" value="{{ judge.email }}" required><input type="password" name="password" placeholder="New password (optional)"><button class="secondary">Save changes</button></form></details>
-<form method="post" action="{{ url_for('admin.judge_status', judge_id=judge.id) }}" class="inline"><button class="secondary">{{ 'Deactivate' if judge.is_active else 'Activate' }}</button></form>
-<form method="post" action="{{ url_for('admin.delete_judge', judge_id=judge.id) }}" class="inline"><button class="textdanger" onclick="return confirm('Permanently delete this judge and their assignments?')">Delete</button></form>
-{% else %}<span class="muted">View only</span>{% endif %}</td></tr>{% endfor %}
-</tbody></table></div>{% else %}<p class="muted">No judge accounts have been added yet.</p>{% endif %}</section>
+
+
+<section class="panel">
+    <h2>Judge accounts</h2>
+
+    {% if judges %}
+
+    <div class="tablewrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Judge</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Assignments</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for judge in judges %}
+
+            <tr>
+                <td>
+                    <strong>{{ judge.name }}</strong>
+                </td>
+
+                <td>{{ judge.email }}</td>
+
+                <td>
+                    <span class="pill {{ 'green' if judge.is_active else 'red' }}">
+                        {{ 'Active' if judge.is_active else 'Inactive' }}
+                    </span>
+                </td>
+
+                <td>
+                    {% for a in judge.assignments %}
+
+                    <div class="assignment">
+                        {{ a.component.name }}
+
+                        {% if a.component.name == 'Workshop Session 1: Faith Formation - Lasallian Spirituality' %}
+                            <span class="pill">
+                                {{ a.division_scope or 'Scope not set' }}
+                            </span>
+                        {% endif %}
+
+                        {% if current_user.role == 'superadmin' %}
+                        <form method="post"
+                              action="{{ url_for('admin.delete_assignment', assignment_id=a.id) }}"
+                              class="inline">
+
+                            <button class="iconbtn danger"
+                                    title="Remove assignment"
+                                    onclick="return confirm('Remove this assignment?')">
+                                &times;
+                            </button>
+
+                        </form>
+                        {% endif %}
+                    </div>
+
+                    {% else %}
+
+                    <span class="muted">No assignments</span>
+
+                    {% endfor %}
+                </td>
+
+                <td class="actions">
+
+                    {% if current_user.role == 'superadmin' %}
+
+                    <details>
+                        <summary>Edit</summary>
+
+                        <form method="post"
+                              action="{{ url_for('admin.edit_judge', judge_id=judge.id) }}"
+                              class="mini">
+
+                            <input name="name"
+                                   value="{{ judge.name }}"
+                                   required>
+
+                            <input type="email"
+                                   name="email"
+                                   value="{{ judge.email }}"
+                                   required>
+
+                            <input type="password"
+                                   name="password"
+                                   placeholder="New password (optional)">
+
+                            <button class="secondary">
+                                Save changes
+                            </button>
+
+                        </form>
+                    </details>
+
+                    <form method="post"
+                          action="{{ url_for('admin.judge_status', judge_id=judge.id) }}"
+                          class="inline">
+
+                        <button class="secondary">
+                            {{ 'Deactivate' if judge.is_active else 'Activate' }}
+                        </button>
+
+                    </form>
+
+                    <form method="post"
+                          action="{{ url_for('admin.delete_judge', judge_id=judge.id) }}"
+                          class="inline">
+
+                        <button class="textdanger"
+                                onclick="return confirm('Permanently delete this judge and their assignments?')">
+                            Delete
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                    <span class="muted">View only</span>
+
+                    {% endif %}
+
+                </td>
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <p class="muted">No judge accounts have been added yet.</p>
+
+    {% endif %}
+
+</section>
+
+
 {% if current_user.role == 'superadmin' %}
-<section class="panel"><h2>Assign judge to a scoring component</h2><form method="post" action="{{ url_for('admin.add_assignment') }}" class="formgrid">
-<label>Active judge<select name="judge_id" required>{% for j in judges if j.is_active %}<option value="{{ j.id }}">{{ j.name }}</option>{% endfor %}</select></label>
-<label>Component<select name="component_id" required>{% for c in components if c.is_active %}<option value="{{ c.id }}">{{ c.group_name|replace('_',' ')|title }} · {{ c.name }}</option>{% endfor %}</select></label>
-<div class="end"><button class="primary">+ Add assignment</button></div></form></section>
+
+<section class="panel">
+
+    <h2>Assign judge to a scoring component</h2>
+
+    <form method="post"
+          action="{{ url_for('admin.add_assignment') }}"
+          class="formgrid">
+
+        <label>
+            Active judge
+
+            <select name="judge_id" required>
+
+                {% for j in judges if j.is_active %}
+
+                <option value="{{ j.id }}">
+                    {{ j.name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </label>
+
+
+        <label>
+            Component
+
+            <select name="component_id" required>
+
+                {% for c in components if c.is_active %}
+
+                <option value="{{ c.id }}">
+                    {{ c.group_name|replace('_',' ')|title }} · {{ c.name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </label>
+
+
+        <label>
+            Workshop 1 division scope
+
+            <select name="division_scope">
+                <option value="HEU">HEU</option>
+                <option value="BEU">BEU</option>
+            </select>
+
+            <small>
+                This selection applies only to Workshop 1.
+                Other components retain their existing candidate access.
+            </small>
+        </label>
+
+
+        <div class="end">
+            <button class="primary">
+                + Add assignment
+            </button>
+        </div>
+
+    </form>
+
+</section>
+
 {% endif %}
+
 {% endblock %}

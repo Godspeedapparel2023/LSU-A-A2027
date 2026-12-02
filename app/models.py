@@ -357,6 +357,13 @@ class JudgeAssignment(db.Model):
         nullable=False
     )
 
+    # HEU or BEU scope for Workshop 1.
+    # NULL for all other competition components.
+    division_scope = db.Column(
+        db.String(3),
+        nullable=True
+    )
+
     assigned_at = db.Column(
         db.DateTime,
         default=datetime.utcnow,
@@ -374,10 +381,32 @@ class JudgeAssignment(db.Model):
     component = db.relationship("CompetitionComponent")
 
     __table_args__ = (
-        db.UniqueConstraint(
+        # A judge may have only one shared (NULL scope) assignment
+        # for a given component.
+        db.Index(
+            "uq_judge_assignment_shared",
             "judge_id",
             "component_id",
-            name="uq_judge_component"
+            unique=True,
+            postgresql_where=db.text("division_scope IS NULL"),
+            sqlite_where=db.text("division_scope IS NULL")
+        ),
+
+        # A judge may have one HEU and one BEU assignment
+        # for the same component, but no duplicate within either scope.
+        db.Index(
+            "uq_judge_assignment_scoped",
+            "judge_id",
+            "component_id",
+            "division_scope",
+            unique=True,
+            postgresql_where=db.text("division_scope IS NOT NULL"),
+            sqlite_where=db.text("division_scope IS NOT NULL")
+        ),
+
+        db.CheckConstraint(
+            "division_scope IS NULL OR division_scope IN ('HEU', 'BEU')",
+            name="ck_judge_assignment_division_scope"
         ),
     )
 
