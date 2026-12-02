@@ -262,9 +262,11 @@
         <label>
             Workshop 1 division scope
 
-            <select name="division_scope">
-                <option value="HEU">HEU</option>
-                <option value="BEU">BEU</option>
+            <select name="division_scope" required>
+                <option value="">Select Educational Unit</option>
+                <option value="HEU">HEU Only</option>
+                <option value="BEU">BEU Only</option>
+                <option value="BOTH">Both HEU &amp; BEU</option>
             </select>
 
             <small>

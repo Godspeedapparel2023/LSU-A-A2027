@@ -721,10 +721,10 @@ def delete_judge(judge_id):
 # ==========================================
 
 
+
 @admin_bp.route("/assignments/add", methods=["POST"])
 @roles_required("superadmin")
 def add_assignment():
-
     judge_id = request.form.get("judge_id", type=int)
     component_id = request.form.get("component_id", type=int)
 
@@ -734,65 +734,92 @@ def add_assignment():
         is_active=True
     ).first()
 
-    component = db.session.get(
-        CompetitionComponent,
-        component_id
-    )
+    component = db.session.get(CompetitionComponent, component_id)
 
     if not judge or not component or not component.is_active:
-        flash(
-            "Select an active judge and active component.",
-            "danger"
-        )
+        flash("Select an active judge and active component.", "danger")
         return redirect(url_for("admin.judges"))
 
-    # Only Workshop 1 uses HEU/BEU assignment scopes.
-    is_workshop_one = (
-        component.name ==
+    workshop_one_name = (
         "Workshop Session 1: Faith Formation - Lasallian Spirituality"
     )
+    is_workshop_one = component.name == workshop_one_name
 
-    division_scope = None
-
+    # Workshop 1 supports HEU, BEU, or Both.
     if is_workshop_one:
-        division_scope = request.form.get(
-            "division_scope",
-            ""
+        selected_scope = request.form.get(
+            "division_scope", ""
         ).strip().upper()
 
-        if division_scope not in ("HEU", "BEU"):
+        if selected_scope not in {"HEU", "BEU", "BOTH"}:
             flash(
-                "Select either HEU or BEU for Workshop 1.",
+                "Select HEU, BEU, or Both for Workshop 1.",
                 "danger"
             )
             return redirect(url_for("admin.judges"))
 
-    existing_assignment = JudgeAssignment.query.filter_by(
+        requested_scopes = (
+            ["HEU", "BEU"] if selected_scope == "BOTH"
+            else [selected_scope]
+        )
+
+    else:
+        # All other components retain their existing shared assignment.
+        requested_scopes = [None]
+
+    existing_assignments = JudgeAssignment.query.filter_by(
         judge_id=judge.id,
         component_id=component.id
-    ).first()
+    ).all()
 
-    if existing_assignment:
+    # An old unscoped Workshop 1 assignment is ambiguous.
+    if is_workshop_one and any(
+        assignment.division_scope is None
+        for assignment in existing_assignments
+    ):
         flash(
-            "This judge is already assigned to that component.",
+            "This judge has an existing unscoped Workshop 1 assignment. "
+            "Review or remove that assignment before assigning HEU, BEU, or Both.",
             "warning"
         )
         return redirect(url_for("admin.judges"))
 
-    db.session.add(
-        JudgeAssignment(
-            judge_id=judge.id,
-            component_id=component.id,
-            division_scope=division_scope
+    existing_scopes = {
+        assignment.division_scope
+        for assignment in existing_assignments
+    }
+
+    scopes_to_add = [
+        scope for scope in requested_scopes
+        if scope not in existing_scopes
+    ]
+
+    if not scopes_to_add:
+        flash(
+            "This judge already has the selected assignment.",
+            "warning"
         )
-    )
+        return redirect(url_for("admin.judges"))
 
     try:
+        for scope in scopes_to_add:
+            db.session.add(
+                JudgeAssignment(
+                    judge_id=judge.id,
+                    component_id=component.id,
+                    division_scope=scope
+                )
+            )
+
         db.session.commit()
-        flash(
-            "Judge assignment added successfully.",
-            "success"
-        )
+
+        if is_workshop_one and selected_scope == "BOTH":
+            flash(
+                "Judge assigned to both HEU and BEU for Workshop 1.",
+                "success"
+            )
+        else:
+            flash("Judge assignment added successfully.", "success")
 
     except IntegrityError:
         db.session.rollback()
@@ -800,29 +827,6 @@ def add_assignment():
             "Unable to add the assignment. Please check for duplicates.",
             "danger"
         )
-
-    return redirect(url_for("admin.judges"))
-
-
-@admin_bp.route(
-    "/assignments/<int:assignment_id>/delete",
-    methods=["POST"]
-)
-@roles_required("superadmin")
-def delete_assignment(assignment_id):
-
-    assignment = db.session.get(
-        JudgeAssignment,
-        assignment_id
-    )
-
-    if assignment:
-        db.session.delete(assignment)
-        db.session.commit()
-        flash("Judge assignment removed.", "success")
-
-    else:
-        flash("Judge assignment not found.", "danger")
 
     return redirect(url_for("admin.judges"))
 

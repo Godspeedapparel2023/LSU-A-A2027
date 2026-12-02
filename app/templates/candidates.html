@@ -6,10 +6,6 @@
 {% block content %}
 
 <style>
-/* =========================================
-   A&A 2027 — CANDIDATE CONTENT
-========================================= */
-
 .candidate-page {
     color: #183b32;
 }
@@ -143,6 +139,46 @@
     border: 1px solid #ead8d5;
 }
 
+.candidate-page .filterbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 24px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #f8f9f5;
+    border: 1px solid #e8e6dc;
+}
+
+.candidate-page .filterbar label {
+    font-size: 12px;
+}
+
+.candidate-page .filteractions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.candidate-page .filteractions a {
+    display: inline-block;
+    text-decoration: none;
+    color: #174536;
+    background: #fff;
+    border: 1px solid #dce4dc;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.candidate-page .recordcount {
+    color: #78847e;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
 .candidate-page .candidategrid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -205,6 +241,7 @@
     border-radius: 30px;
     font-size: 11px;
     font-weight: 800;
+    margin: 0 4px 4px 0;
 }
 
 .candidate-page .pill.green {
@@ -215,6 +252,11 @@
 .candidate-page .pill.amber {
     background: #f8f0df;
     color: #936a23;
+}
+
+.candidate-page .pill.unit {
+    background: #edf0e9;
+    color: #42574e;
 }
 
 .candidate-page details {
@@ -247,8 +289,21 @@
     margin: 0;
 }
 
+.candidate-page .empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    background: #fafbf8;
+    border: 1px dashed #dce2dc;
+    border-radius: 10px;
+    color: #78847e;
+}
+
 @media (max-width: 1000px) {
     .candidate-page .candidategrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .candidate-page .filterbar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -259,7 +314,8 @@
     }
 
     .candidate-page .formgrid,
-    .candidate-page .candidategrid {
+    .candidate-page .candidategrid,
+    .candidate-page .filterbar {
         grid-template-columns: 1fr;
     }
 
@@ -275,6 +331,10 @@
     .candidate-page .end button {
         width: 100%;
     }
+
+    .candidate-page .filteractions {
+        flex-wrap: wrap;
+    }
 }
 </style>
 
@@ -286,11 +346,12 @@
             <h1>Candidate Profiles</h1>
             <p class="muted">
                 Manage candidate information, biographies, advocacy titles,
-                and official photos.
+                and official photos across HEU and BEU.
             </p>
         </div>
     </div>
 
+    <!-- ADD CANDIDATE -->
     <section class="panel">
         <h2>Add Candidate</h2>
 
@@ -305,12 +366,40 @@
             </label>
 
             <label>
-                College
-                <input name="college" required placeholder="e.g. CTE">
+                Educational Unit
+                <select name="educational_unit"
+                        class="unit-selector"
+                        data-college-target="addCollege"
+                        required>
+                    <option value="">Select Educational Unit</option>
+                    <option value="HEU">HEU</option>
+                    <option value="BEU">BEU</option>
+                </select>
             </label>
 
             <label>
-                Division
+                College / School
+                <select name="college"
+                        id="addCollege"
+                        class="college-selector"
+                        required
+                        disabled>
+                    <option value="">Select Educational Unit First</option>
+                    {% for college in heu_colleges %}
+                    <option value="{{ college }}" data-unit="HEU">
+                        {{ college }}
+                    </option>
+                    {% endfor %}
+                    {% for college in beu_colleges %}
+                    <option value="{{ college }}" data-unit="BEU">
+                        {{ college }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Category
                 <select name="division" required>
                     <option value="Ambassador">Ambassador</option>
                     <option value="Ambassadress">Ambassadress</option>
@@ -329,7 +418,8 @@
 
             <label>
                 Official Photo
-                <input type="file" name="photo"
+                <input type="file"
+                       name="photo"
                        accept=".jpg,.jpeg,.png,.webp">
             </label>
 
@@ -347,18 +437,84 @@
         </form>
     </section>
 
+    <!-- CANDIDATE RECORDS -->
     <section class="panel">
         <h2>Candidate Records</h2>
+
+        <!-- FILTERS -->
+        <form method="get"
+              action="{{ url_for('content.candidates') }}"
+              class="filterbar">
+
+            <label>
+                Educational Unit
+                <select name="unit">
+                    <option value="ALL"
+                        {{ 'selected' if selected_unit == 'ALL' }}>
+                        All Educational Units
+                    </option>
+                    <option value="HEU"
+                        {{ 'selected' if selected_unit == 'HEU' }}>
+                        HEU
+                    </option>
+                    <option value="BEU"
+                        {{ 'selected' if selected_unit == 'BEU' }}>
+                        BEU
+                    </option>
+                </select>
+            </label>
+
+            <label>
+                Candidate Category
+                <select name="division">
+                    <option value="ALL"
+                        {{ 'selected' if selected_division == 'ALL' }}>
+                        All Categories
+                    </option>
+                    <option value="Ambassador"
+                        {{ 'selected' if selected_division == 'Ambassador' }}>
+                        Ambassador
+                    </option>
+                    <option value="Ambassadress"
+                        {{ 'selected' if selected_division == 'Ambassadress' }}>
+                        Ambassadress
+                    </option>
+                </select>
+            </label>
+
+            <div class="filteractions">
+                <button type="submit" class="primary">
+                    Apply Filters
+                </button>
+                <a href="{{ url_for('content.candidates') }}">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+
+        <p class="recordcount">
+            Showing {{ candidates|length }} candidate record(s)
+            {% if selected_unit != 'ALL' %}
+                · {{ selected_unit }}
+            {% endif %}
+            {% if selected_division != 'ALL' %}
+                · {{ selected_division }}
+            {% endif %}
+        </p>
 
         {% if candidates %}
         <div class="candidategrid">
 
             {% for c in candidates %}
+            {% set candidate_unit = candidate_unit_by_id.get(c.id) %}
+
             <article class="candidatecard">
 
                 {% if c.photo_filename %}
-                <img src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}"
-                     alt="Candidate photo">
+                <img
+                    src="{{ url_for('static', filename='uploads/candidates/' ~ c.photo_filename) }}"
+                    alt="Candidate photo">
                 {% else %}
                 <div class="placeholder">A&A 2027</div>
                 {% endif %}
@@ -375,33 +531,77 @@
                         {{ c.advocacy_title or 'No advocacy title added' }}
                     </p>
 
+                    {% if candidate_unit %}
+                    <span class="pill unit">{{ candidate_unit }}</span>
+                    {% else %}
+                    <span class="pill amber">Unit not recognized</span>
+                    {% endif %}
+
                     <span class="pill {{ 'green' if c.is_published else 'amber' }}">
                         {{ 'Published' if c.is_published else 'Draft' }}
                     </span>
 
+                    <!-- EDIT PROFILE -->
                     <details>
                         <summary>Edit Profile</summary>
 
                         <form method="post"
                               enctype="multipart/form-data"
                               action="{{ url_for('content.edit_candidate', candidate_id=c.id) }}"
-                              class="mini">
+                              class="mini candidate-edit-form">
 
                             <label>
                                 Full Name
                                 <input name="full_name"
-                                       value="{{ c.full_name }}" required>
+                                       value="{{ c.full_name }}"
+                                       required>
                             </label>
 
                             <label>
-                                College
-                                <input name="college"
-                                       value="{{ c.college }}" required>
+                                Educational Unit
+                                <select name="educational_unit"
+                                        class="unit-selector"
+                                        data-college-target="college-{{ c.id }}"
+                                        required>
+                                    <option value="HEU"
+                                        {{ 'selected' if candidate_unit == 'HEU' }}>
+                                        HEU
+                                    </option>
+                                    <option value="BEU"
+                                        {{ 'selected' if candidate_unit == 'BEU' }}>
+                                        BEU
+                                    </option>
+                                </select>
                             </label>
 
                             <label>
-                                Division
-                                <select name="division">
+                                College / School
+                                <select name="college"
+                                        id="college-{{ c.id }}"
+                                        class="college-selector"
+                                        data-current-college="{{ c.college }}"
+                                        required>
+                                    {% for college in heu_colleges %}
+                                    <option value="{{ college }}"
+                                            data-unit="HEU"
+                                            {{ 'selected' if c.college == college }}>
+                                        {{ college }}
+                                    </option>
+                                    {% endfor %}
+
+                                    {% for college in beu_colleges %}
+                                    <option value="{{ college }}"
+                                            data-unit="BEU"
+                                            {{ 'selected' if c.college == college }}>
+                                        {{ college }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+
+                            <label>
+                                Category
+                                <select name="division" required>
                                     <option value="Ambassador"
                                         {{ 'selected' if c.division == 'Ambassador' }}>
                                         Ambassador
@@ -427,12 +627,14 @@
 
                             <label>
                                 Biography
-                                <textarea name="biography" rows="4">{{ c.biography or '' }}</textarea>
+                                <textarea name="biography"
+                                          rows="4">{{ c.biography or '' }}</textarea>
                             </label>
 
                             <label>
                                 Replace Photo
-                                <input type="file" name="photo"
+                                <input type="file"
+                                       name="photo"
                                        accept=".jpg,.jpeg,.png,.webp">
                             </label>
 
@@ -443,6 +645,7 @@
                         </form>
                     </details>
 
+                    <!-- ACTIONS -->
                     <div class="rowactions">
 
                         <form method="post"
@@ -471,15 +674,84 @@
 
                 </div>
             </article>
+
             {% endfor %}
 
         </div>
+
         {% else %}
-        <p class="muted">No candidate profiles yet.</p>
+        <div class="empty-state">
+            <h3>No Candidate Records Found</h3>
+            <p>
+                There are no candidates matching the selected filters.
+                Try changing the educational unit or category.
+            </p>
+        </div>
         {% endif %}
 
     </section>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function updateCollegeOptions(unitSelect, collegeSelect, preserveValue) {
+        const selectedUnit = unitSelect.value;
+        const previousValue = preserveValue || collegeSelect.value;
+        let matchingOptionFound = false;
+
+        Array.from(collegeSelect.options).forEach(function (option) {
+            if (!option.value) return;
+
+            const matches = option.dataset.unit === selectedUnit;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches && option.value === previousValue) {
+                matchingOptionFound = true;
+            }
+        });
+
+        collegeSelect.disabled = !selectedUnit;
+
+        if (matchingOptionFound) {
+            collegeSelect.value = previousValue;
+        } else {
+            const firstAvailable = Array.from(collegeSelect.options).find(
+                option =>
+                    option.value &&
+                    option.dataset.unit === selectedUnit
+            );
+
+            collegeSelect.value = firstAvailable
+                ? firstAvailable.value
+                : "";
+        }
+    }
+
+    document.querySelectorAll(".unit-selector").forEach(function (unitSelect) {
+        const targetId = unitSelect.dataset.collegeTarget;
+        const collegeSelect = document.getElementById(targetId);
+
+        if (!collegeSelect) return;
+
+        const initialCollege =
+            collegeSelect.dataset.currentCollege || collegeSelect.value;
+
+        updateCollegeOptions(
+            unitSelect,
+            collegeSelect,
+            initialCollege
+        );
+
+        unitSelect.addEventListener("change", function () {
+            updateCollegeOptions(unitSelect, collegeSelect, "");
+        });
+    });
+
+});
+</script>
 
 {% endblock %}
