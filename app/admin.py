@@ -830,6 +830,43 @@ def add_assignment():
 
     return redirect(url_for("admin.judges"))
 
+@admin_bp.route(
+    "/assignments/<int:assignment_id>/delete",
+    methods=["POST"]
+)
+@roles_required("superadmin")
+def delete_assignment(assignment_id):
+
+    assignment = db.session.get(
+        JudgeAssignment,
+        assignment_id
+    )
+
+    if not assignment:
+        flash(
+            "Judge assignment not found.",
+            "danger"
+        )
+        return redirect(url_for("admin.judges"))
+
+    try:
+        db.session.delete(assignment)
+        db.session.commit()
+
+        flash(
+            "Judge assignment removed successfully.",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+
+        flash(
+            "Unable to remove the judge assignment.",
+            "danger"
+        )
+
+    return redirect(url_for("admin.judges"))
 
 # ==========================================
 # EVENT HEAD MANAGEMENT
