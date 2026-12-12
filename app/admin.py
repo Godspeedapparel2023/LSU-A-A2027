@@ -28,7 +28,12 @@ from app.models import (
     TopThreeTieDecision
 )
 from app.permissions import roles_required
-from app.scoring import calculate_all_results
+from app.scoring import (
+    calculate_all_results,
+    calculate_one_judge_component_score,
+    get_candidate_educational_unit,
+    round_score
+)
 
 from app.admin_models import (
     Award,
@@ -412,7 +417,277 @@ def criterion_status(criterion_id):
     return redirect(url_for("admin.competitions"))
 
 
+
+
 # ==========================================
+# SCORE GRID — READ-ONLY TABULATION VIEW
+# SUPERADMIN AND MASTER TABULATOR
+# ==========================================
+
+
+@admin_bp.route("/admin/score-grid")
+@roles_required("superadmin", "master")
+def score_grid():
+
+    components = CompetitionComponent.query.filter_by(
+        is_active=True
+    ).order_by(CompetitionComponent.name).all()
+
+    selected_component_id = request.args.get(
+        "component_id", type=int
+    )
+    selected_unit = request.args.get("unit", "ALL").upper()
+    selected_division = request.args.get("division", "ALL")
+    selected_judge_id = request.args.get("judge_id", "ALL")
+
+    if selected_unit not in ("ALL", "HEU", "BEU"):
+        selected_unit = "ALL"
+
+    if selected_division not in (
+        "ALL", "Ambassador", "Ambassadress"
+    ):
+        selected_division = "ALL"
+
+    component = next(
+        (
+            item for item in components
+            if item.id == selected_component_id
+        ),
+        None
+    )
+
+    if component is None and components:
+        component = components[0]
+
+    criteria = []
+    judge_columns = []
+    grid_rows = []
+
+    summary = {
+        "candidates": 0,
+        "complete": 0,
+        "in_progress": 0,
+        "unassigned": 0
+    }
+
+    if component:
+
+        criteria = ScoringCriterion.query.filter_by(
+            component_id=component.id,
+            is_active=True
+        ).order_by(
+            ScoringCriterion.sort_order
+        ).all()
+
+        candidate_query = Candidate.query.filter_by(
+            is_archived=False
+        )
+
+        if selected_division != "ALL":
+            candidate_query = candidate_query.filter_by(
+                division=selected_division
+            )
+
+        candidates = candidate_query.order_by(
+            Candidate.division,
+            Candidate.college,
+            Candidate.full_name
+        ).all()
+
+        if component.group_name == "workshop":
+            candidates = [
+                c for c in candidates
+                if (
+                    selected_unit == "ALL"
+                    or get_candidate_educational_unit(c)
+                    == selected_unit
+                )
+            ]
+
+        assignments = JudgeAssignment.query.filter_by(
+            component_id=component.id
+        ).all()
+
+        assignments = [
+            a for a in assignments
+            if a.judge and a.judge.is_active
+        ]
+
+        candidate_assignments = {}
+
+        for candidate in candidates:
+
+            if component.group_name == "workshop":
+                scope = get_candidate_educational_unit(candidate)
+
+                applicable = [
+                    a for a in assignments
+                    if (
+                        a.division_scope is None
+                        or a.division_scope == scope
+                    )
+                ]
+            else:
+                applicable = assignments
+
+            candidate_assignments[candidate.id] = applicable
+
+        judge_map = {}
+
+        for applicable in candidate_assignments.values():
+            for assignment in applicable:
+                judge_map[assignment.judge_id] = assignment.judge
+
+        all_judges = sorted(
+            judge_map.values(),
+            key=lambda j: (j.name or "").lower()
+        )
+
+        # Filter visible judge columns without changing
+        # the candidate's actual required judge count.
+        if selected_judge_id != "ALL":
+            try:
+                selected_judge_id_int = int(selected_judge_id)
+                judge_columns = [
+                    j for j in all_judges
+                    if j.id == selected_judge_id_int
+                ]
+            except (ValueError, TypeError):
+                selected_judge_id = "ALL"
+                judge_columns = all_judges
+        else:
+            judge_columns = all_judges
+
+        submissions = ScoreSubmission.query.filter_by(
+            component_id=component.id
+        ).all()
+
+        submission_map = {
+            (s.candidate_id, s.judge_id): s
+            for s in submissions
+        }
+
+        summary["candidates"] = len(candidates)
+
+        for candidate in candidates:
+
+            applicable = candidate_assignments[candidate.id]
+            applicable_by_judge = {
+                a.judge_id: a for a in applicable
+            }
+
+            cells = {}
+            valid_scores = []
+            submitted_count = 0
+            invalid_count = 0
+            required_count = len(applicable)
+
+            for assignment in applicable:
+
+                submission = submission_map.get(
+                    (candidate.id, assignment.judge_id)
+                )
+
+                cell = {
+                    "status": "pending",
+                    "criterion_scores": {},
+                    "total": None,
+                    "label": "Pending"
+                }
+
+                if submission:
+
+                    if submission.status != "submitted":
+                        cell["status"] = "draft"
+                        cell["label"] = "Draft"
+
+                    else:
+                        entries = {
+                            entry.criterion_id: entry.score
+                            for entry in submission.scores
+                        }
+
+                        for criterion in criteria:
+                            value = entries.get(criterion.id)
+
+                            cell["criterion_scores"][criterion.id] = (
+                                value
+                            )
+
+                        total = calculate_one_judge_component_score(
+                            submission
+                        )
+
+                        if total is None:
+                            cell["status"] = "invalid"
+                            cell["label"] = "Invalid"
+                            invalid_count += 1
+
+                        else:
+                            cell["status"] = "submitted"
+                            cell["total"] = total
+                            cell["label"] = f"{total:.4f}"
+
+                            valid_scores.append(total)
+                            submitted_count += 1
+
+                cells[assignment.judge_id] = cell
+
+            # Add N/A cells for judges not assigned to this candidate.
+            for judge in judge_columns:
+                if judge.id not in cells:
+                    cells[judge.id] = {
+                        "status": "not_assigned",
+                        "criterion_scores": {},
+                        "total": None,
+                        "label": "N/A"
+                    }
+
+            if required_count == 0:
+                status = "unassigned"
+                summary["unassigned"] += 1
+
+            elif (
+                submitted_count == required_count
+                and invalid_count == 0
+            ):
+                status = "complete"
+                summary["complete"] += 1
+
+            else:
+                status = "in_progress"
+                summary["in_progress"] += 1
+
+            average = (
+                sum(valid_scores) / len(valid_scores)
+                if valid_scores else None
+            )
+
+            grid_rows.append({
+                "candidate": candidate,
+                "cells": cells,
+                "average": round_score(average)
+                    if average is not None else None,
+                "submitted": submitted_count,
+                "required": required_count,
+                "status": status
+            })
+
+    return render_template(
+        "score_grid.html",
+        components=components,
+        component=component,
+        criteria=criteria,
+        all_judges=all_judges if component else [],
+        judge_columns=judge_columns,
+        selected_unit=selected_unit,
+        selected_division=selected_division,
+        selected_judge_id=selected_judge_id,
+        grid_rows=grid_rows,
+        summary=summary
+    )
+
+
 # SCORE SUBMISSION REVIEW
 # ==========================================
 
@@ -740,20 +1015,16 @@ def add_assignment():
         flash("Select an active judge and active component.", "danger")
         return redirect(url_for("admin.judges"))
 
-    workshop_one_name = (
-        "Workshop Session 1: Faith Formation - Lasallian Spirituality"
-    )
-    is_workshop_one = component.name == workshop_one_name
+    is_workshop = component.group_name == "workshop"
 
-    # Workshop 1 supports HEU, BEU, or Both.
-    if is_workshop_one:
+    if is_workshop:
         selected_scope = request.form.get(
             "division_scope", ""
         ).strip().upper()
 
         if selected_scope not in {"HEU", "BEU", "BOTH"}:
             flash(
-                "Select HEU, BEU, or Both for Workshop 1.",
+                "Select HEU, BEU, or Both for the workshop assignment.",
                 "danger"
             )
             return redirect(url_for("admin.judges"))
@@ -762,9 +1033,8 @@ def add_assignment():
             ["HEU", "BEU"] if selected_scope == "BOTH"
             else [selected_scope]
         )
-
     else:
-        # All other components retain their existing shared assignment.
+        selected_scope = None
         requested_scopes = [None]
 
     existing_assignments = JudgeAssignment.query.filter_by(
@@ -772,14 +1042,16 @@ def add_assignment():
         component_id=component.id
     ).all()
 
-    # An old unscoped Workshop 1 assignment is ambiguous.
-    if is_workshop_one and any(
+    # Do not mix a legacy shared workshop assignment with scoped
+    # assignments for the same judge and component.
+    if is_workshop and any(
         assignment.division_scope is None
         for assignment in existing_assignments
     ):
         flash(
-            "This judge has an existing unscoped Workshop 1 assignment. "
-            "Review or remove that assignment before assigning HEU, BEU, or Both.",
+            "This judge already has a shared assignment for this workshop. "
+            "Review or remove that assignment before adding a division-scoped "
+            "assignment.",
             "warning"
         )
         return redirect(url_for("admin.judges"))
@@ -813,9 +1085,9 @@ def add_assignment():
 
         db.session.commit()
 
-        if is_workshop_one and selected_scope == "BOTH":
+        if is_workshop:
             flash(
-                "Judge assigned to both HEU and BEU for Workshop 1.",
+                f"Judge assigned to {selected_scope} for {component.name}.",
                 "success"
             )
         else:
@@ -829,6 +1101,7 @@ def add_assignment():
         )
 
     return redirect(url_for("admin.judges"))
+
 
 @admin_bp.route(
     "/assignments/<int:assignment_id>/delete",

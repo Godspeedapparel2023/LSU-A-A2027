@@ -1,0 +1,591 @@
+{% extends "base.html" %}
+
+{% block title %}Judge Scoring Matrix | A&A 2027{% endblock %}
+
+{% block content %}
+<section class="matrix-page">
+    <div class="matrix-container">
+
+        <a href="{{ url_for('judge.dashboard') }}" class="matrix-back">
+            ← Back to Judge Dashboard
+        </a>
+
+        <header class="matrix-hero">
+            <div>
+                <p class="matrix-eyebrow">A&A 2027 • OFFICIAL JUDGE PORTAL</p>
+                <h1>Scoring Matrix</h1>
+                <p>{{ component.name }} · {{ current_user.name }}</p>
+            </div>
+            <div class="matrix-mark">A&A<small>2027</small></div>
+        </header>
+
+        {% set total = candidates|length %}
+        {% set completed = namespace(count=0) %}
+        {% set drafts = namespace(count=0) %}
+
+        {% for candidate in candidates %}
+            {% set sub = submissions.get(candidate.id) %}
+            {% if sub and (sub.status == "submitted" or sub.locked_at) %}
+                {% set completed.count = completed.count + 1 %}
+            {% elif sub %}
+                {% set drafts.count = drafts.count + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="matrix-stats">
+            <div><span>ASSIGNED CANDIDATES</span><strong>{{ total }}</strong></div>
+            <div><span>SUBMITTED</span><strong>{{ completed.count }}</strong></div>
+            <div><span>DRAFTS</span><strong>{{ drafts.count }}</strong></div>
+            <div><span>NOT STARTED</span><strong>{{ total - completed.count - drafts.count }}</strong></div>
+        </div>
+
+        <div class="matrix-progress">
+            <div class="progress-heading">
+                <strong>Scoring progress</strong>
+                <span>{{ completed.count }} of {{ total }} submitted</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ (completed.count / total * 100) if total else 0 }}%">
+                </div>
+            </div>
+        </div>
+
+        <div class="matrix-instructions">
+            <strong>Instructions</strong>
+            Enter a score in each criterion column. The weighted total is calculated automatically.
+            Save Drafts to retain unfinished work. Submit All Scores validates and submits all
+            remaining editable candidates. Previously submitted or locked records cannot be edited.
+        </div>
+
+        <form method="POST" id="matrixForm"
+              onsubmit="return confirmMatrixSubmission(event)">
+
+            <div class="matrix-toolbar">
+                <input type="search" id="candidateSearch"
+                       placeholder="Search candidate name or college...">
+
+                <select id="statusFilter">
+                    <option value="all">All statuses</option>
+                    <option value="not_started">Not started</option>
+                    <option value="draft">Draft</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="locked">Locked</option>
+                </select>
+
+                <span class="matrix-hint">Scroll horizontally to view all criteria →</span>
+            </div>
+
+            <div class="matrix-table-wrap">
+                <table class="matrix-table" id="scoringTable">
+                    <thead>
+                        <tr>
+                            <th class="candidate-column">CANDIDATE</th>
+                            {% for criterion in criteria %}
+                                <th class="criterion-column">
+                                    {{ criterion.name }}
+                                    <small>MAX {{ criterion.max_score }} · {{ criterion.weight_percent }}%</small>
+                                </th>
+                            {% endfor %}
+                            <th class="total-column">WEIGHTED TOTAL</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for candidate in candidates %}
+                            {% set sub = submissions.get(candidate.id) %}
+                            {% if sub and sub.locked_at %}
+                                {% set status = "locked" %}
+                                {% set readonly = true %}
+                            {% elif sub and sub.status == "submitted" %}
+                                {% set status = "submitted" %}
+                                {% set readonly = true %}
+                            {% elif sub %}
+                                {% set status = "draft" %}
+                                {% set readonly = false %}
+                            {% else %}
+                                {% set status = "not_started" %}
+                                {% set readonly = false %}
+                            {% endif %}
+
+                            <tr class="candidate-row"
+                                data-search="{{ (candidate.full_name ~ ' ' ~ (candidate.college or '') ~ ' ' ~ (candidate.division or ''))|lower }}"
+                                data-status="{{ status }}">
+
+                                <td class="candidate-column">
+                                    <strong>{{ candidate.full_name }}</strong>
+                                    <small>
+                                        No. {{ candidate.candidate_number or "—" }}
+                                        · {{ candidate.division or "—" }}
+                                    </small>
+                                    <small>{{ candidate.college or "—" }}</small>
+                                </td>
+
+                                {% for criterion in criteria %}
+                                    <td>
+                                        <div class="cell-input-wrap">
+                                            <input
+                                                class="matrix-score"
+                                                type="number"
+                                                name="score_{{ candidate.id }}_{{ criterion.id }}"
+                                                min="0"
+                                                max="{{ criterion.max_score }}"
+                                                step="0.01"
+                                                data-max="{{ criterion.max_score }}"
+                                                data-weight="{{ criterion.weight_percent }}"
+                                                value="{{ scores_by_candidate.get(candidate.id, {}).get(criterion.id, '') }}"
+                                                {% if readonly %}readonly{% endif %}
+                                                {% if not readonly %}aria-label="{{ candidate.full_name }} - {{ criterion.name }}"{% endif %}
+                                            >
+                                            <span>/ {{ criterion.max_score }}</span>
+                                        </div>
+                                    </td>
+                                {% endfor %}
+
+                                <td class="weighted-total">—</td>
+
+                                <td>
+                                    <span class="matrix-status status-{{ status }}">
+                                        {% if status == "locked" %}Locked
+                                        {% elif status == "submitted" %}Submitted
+                                        {% elif status == "draft" %}Draft
+                                        {% else %}Not Started{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if candidates %}
+                <div class="matrix-actions">
+                    <span class="matrix-action-note">
+                        Draft saving does not finalize your scores.
+                    </span>
+                    <button type="submit" name="action" value="save_all"
+                            class="matrix-save">
+                        Save Drafts
+                    </button>
+                    <button type="submit" name="action" value="submit_all"
+                            class="matrix-submit">
+                        Submit All Scores
+                    </button>
+                </div>
+            {% else %}
+                <div class="matrix-empty">
+                    No candidates are assigned to this component.
+                </div>
+            {% endif %}
+        </form>
+
+    </div>
+</section>
+
+<style>
+.matrix-page {
+    padding: 38px 0 75px;
+    color: #20372d;
+}
+.matrix-container {
+    width: min(1500px, calc(100% - 42px));
+    margin: auto;
+}
+.matrix-back {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #164b38;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+.matrix-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 30px 36px;
+    background: linear-gradient(120deg, #08291f, #15543e);
+    color: white;
+    border-bottom: 4px solid #c6a66a;
+}
+.matrix-eyebrow {
+    color: #d5bd87;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.matrix-hero h1 {
+    margin: 5px 0;
+    color: white;
+    font: 500 clamp(32px, 4vw, 46px) "Cormorant Garamond", Georgia, serif;
+}
+.matrix-hero p:last-child {
+    margin: 0;
+    color: #d8e2dc;
+    font-size: 13px;
+}
+.matrix-mark {
+    border: 1px solid #c6a66a;
+    color: #d9c18c;
+    padding: 13px;
+    font: 24px Georgia, serif;
+    text-align: center;
+}
+.matrix-mark small {
+    display: block;
+    font: 9px Inter, sans-serif;
+    letter-spacing: 3px;
+}
+.matrix-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 22px 0;
+}
+.matrix-stats > div {
+    padding: 17px 20px;
+    background: white;
+    border: 1px solid #e8e4da;
+}
+.matrix-stats span {
+    display: block;
+    color: #85877f;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.matrix-stats strong {
+    display: block;
+    margin-top: 7px;
+    color: #0b382b;
+    font: 30px Georgia, serif;
+}
+.matrix-progress {
+    padding: 18px 20px;
+    background: white;
+    border: 1px solid #e8e4da;
+    margin-bottom: 18px;
+}
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+.progress-track {
+    height: 8px;
+    background: #eeeae1;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: #176344;
+    transition: width .2s ease;
+}
+.matrix-instructions {
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    background: #f8f5ed;
+    border-left: 4px solid #c6a66a;
+    color: #666b64;
+    font-size: 12px;
+    line-height: 1.7;
+}
+.matrix-instructions strong {
+    display: block;
+    color: #0b382b;
+    margin-bottom: 3px;
+}
+.matrix-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.matrix-toolbar input,
+.matrix-toolbar select {
+    min-height: 40px;
+    border: 1px solid #ddd8cc;
+    border-radius: 5px;
+    padding: 8px 12px;
+    background: white;
+    color: #263b31;
+}
+.matrix-toolbar input {
+    flex: 1;
+    min-width: 180px;
+}
+.matrix-hint {
+    color: #888;
+    font-size: 11px;
+}
+.matrix-table-wrap {
+    overflow: auto;
+    max-height: 68vh;
+    background: white;
+    border: 1px solid #e5e1d7;
+}
+.matrix-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+.matrix-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 15px 12px;
+    background: #0b382b;
+    color: white;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+.matrix-table th small {
+    display: block;
+    margin-top: 6px;
+    color: #d9c18c;
+    font-size: 9px;
+    letter-spacing: 0;
+}
+.matrix-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #eeeae2;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.matrix-table tbody tr:hover {
+    background: #faf9f5;
+}
+.matrix-table .candidate-column {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 230px;
+    text-align: left;
+    background: #fff;
+}
+.matrix-table thead .candidate-column {
+    z-index: 3;
+    background: #0b382b;
+}
+.candidate-column strong,
+.candidate-column small {
+    display: block;
+}
+.candidate-column strong {
+    color: #183d2e;
+    font-size: 12px;
+}
+.candidate-column small {
+    margin-top: 4px;
+    color: #85877f;
+    font-size: 10px;
+}
+.criterion-column {
+    min-width: 150px;
+}
+.total-column {
+    min-width: 125px;
+}
+.cell-input-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.matrix-score {
+    width: 76px;
+    padding: 9px 5px;
+    border: 1px solid #dcd7cb;
+    border-radius: 5px;
+    color: #123e2e;
+    text-align: center;
+    font-weight: 700;
+    background: #fff;
+}
+.matrix-score:focus {
+    outline: 2px solid #c6a66a;
+    border-color: #c6a66a;
+}
+.matrix-score[readonly] {
+    border-color: transparent;
+    background: #f4f3ef;
+    color: #777;
+}
+.cell-input-wrap span {
+    color: #999;
+    font-size: 10px;
+}
+.weighted-total {
+    color: #0b382b;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.matrix-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+}
+.status-not_started {
+    background: #f0f0ed;
+    color: #777;
+}
+.status-draft {
+    background: #fff1d8;
+    color: #946819;
+}
+.status-submitted {
+    background: #e4f2e9;
+    color: #176344;
+}
+.status-locked {
+    background: #e9edf2;
+    color: #44546a;
+}
+.matrix-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0;
+}
+.matrix-action-note {
+    margin-right: auto;
+    color: #888;
+    font-size: 11px;
+}
+.matrix-actions button {
+    padding: 12px 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.matrix-save {
+    border: 1px solid #0b382b;
+    color: #0b382b;
+    background: white;
+}
+.matrix-submit {
+    border: 1px solid #0b382b;
+    color: white;
+    background: #0b382b;
+}
+.matrix-empty {
+    padding: 40px;
+    background: white;
+    text-align: center;
+    color: #777;
+}
+@media (max-width: 700px) {
+    .matrix-container {
+        width: calc(100% - 24px);
+    }
+    .matrix-hero {
+        padding: 22px;
+    }
+    .matrix-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .matrix-toolbar {
+        flex-wrap: wrap;
+    }
+    .matrix-toolbar input {
+        flex-basis: 100%;
+    }
+    .matrix-hint {
+        display: none;
+    }
+    .matrix-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .matrix-action-note {
+        margin: 0 0 5px;
+    }
+}
+</style>
+
+<script>
+function updateMatrixTotals() {
+    document.querySelectorAll(".candidate-row").forEach(row => {
+        let total = 0;
+        let hasScore = false;
+
+        row.querySelectorAll(".matrix-score").forEach(input => {
+            if (input.value.trim() === "") return;
+
+            const score = Number(input.value);
+            const max = Number(input.dataset.max);
+            const weight = Number(input.dataset.weight);
+
+            if (
+                Number.isFinite(score) &&
+                max > 0 &&
+                score >= 0 &&
+                score <= max
+            ) {
+                total += (score / max) * weight;
+                hasScore = true;
+            }
+        });
+
+        const output = row.querySelector(".weighted-total");
+        output.textContent = hasScore ? total.toFixed(4) : "—";
+    });
+}
+
+function confirmMatrixSubmission(event) {
+    const action = event.submitter ? event.submitter.value : "";
+
+    if (action === "submit_all") {
+        return confirm(
+            "Submit all remaining candidate score sheets? " +
+            "Every editable candidate must have a valid score for every criterion. " +
+            "Submitted sheets cannot be edited afterward."
+        );
+    }
+
+    return true;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    updateMatrixTotals();
+
+    document.querySelectorAll(".matrix-score").forEach(input => {
+        input.addEventListener("input", updateMatrixTotals);
+    });
+
+    const search = document.getElementById("candidateSearch");
+    const filter = document.getElementById("statusFilter");
+
+    function filterRows() {
+        const term = search.value.toLowerCase().trim();
+        const status = filter.value;
+
+        document.querySelectorAll(".candidate-row").forEach(row => {
+            const matchesText = row.dataset.search.includes(term);
+            const matchesStatus =
+                status === "all" || row.dataset.status === status;
+
+            row.style.display =
+                matchesText && matchesStatus ? "" : "none";
+        });
+    }
+
+    search.addEventListener("input", filterRows);
+    filter.addEventListener("change", filterRows);
+});
+</script>
+{% endblock %}

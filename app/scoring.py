@@ -25,6 +25,36 @@ FINAL_QA_WEIGHT = 60.0
 
 FINAL_QA_COMPONENT_NAME = "Final Q&A"
 
+HEU_COLLEGES = {
+    "College of Arts and Sciences",
+    "College of Business and Accountancy",
+    "College of Computer Science Engineering and Architecture",
+    "College of Criminal Justice Education",
+    "College of Nursing",
+    "College of Teacher Education",
+    "College of Tourism and Hospitality Management",
+}
+
+BEU_COLLEGES = {
+    "Ben",
+    "Jai",
+    "Migz",
+    "Myu",
+    "Rafi",
+    "Rech",
+    "Scubi",
+    "Sol",
+}
+
+
+def get_candidate_educational_unit(candidate):
+    if candidate.college in HEU_COLLEGES:
+        return "HEU"
+    if candidate.college in BEU_COLLEGES:
+        return "BEU"
+    return None
+
+
 REQUIRED_DIVISIONS = [
     "Ambassador",
     "Ambassadress",
@@ -325,20 +355,46 @@ def calculate_one_judge_component_score(submission):
 
 def calculate_component_score(candidate_id, component):
     """
-    Calculates the average score from all active judges assigned
-    to the component.
+    Calculates the average score from active judges applicable
+    to this candidate and component.
 
-    Every active assigned judge must submit a complete score sheet
-    before the component is considered complete.
+    For workshops, HEU/BEU-scoped assignments only apply to
+    candidates in the matching educational unit. Legacy shared
+    assignments continue to apply to all candidates.
     """
+
+    candidate = db.session.get(Candidate, candidate_id)
+
+    if not candidate:
+        return {
+            "complete": False,
+            "score": None,
+            "submitted_judges": 0,
+            "required_judges": 0,
+            "reason": "Candidate record not found."
+        }
 
     assignments = JudgeAssignment.query.filter_by(
         component_id=component.id
     ).all()
 
+    if component.group_name == "workshop":
+        candidate_scope = get_candidate_educational_unit(candidate)
+
+        applicable_assignments = [
+            assignment
+            for assignment in assignments
+            if (
+                assignment.division_scope is None
+                or assignment.division_scope == candidate_scope
+            )
+        ]
+    else:
+        applicable_assignments = assignments
+
     active_assignments = [
         assignment
-        for assignment in assignments
+        for assignment in applicable_assignments
         if assignment.judge and assignment.judge.is_active
     ]
 
@@ -348,7 +404,7 @@ def calculate_component_score(candidate_id, component):
             "score": None,
             "submitted_judges": 0,
             "required_judges": 0,
-            "reason": "No active judges are assigned."
+            "reason": "No active judges are assigned to this candidate."
         }
 
     judge_scores = []
