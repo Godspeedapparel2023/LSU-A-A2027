@@ -1478,3 +1478,526 @@ footer {
     color: #092D22 !important;
     border-color: #C6A66A;
 }
+/* ==========================================================
+   A&A 2027 — LASALLIAN LUXURY THEME OVERRIDES
+   Emerald Green • Black • White • Champagne Gold
+   ========================================================== */
+
+:root {
+    --aa-emerald: #064E3B;
+    --aa-emerald-dark: #032C22;
+    --aa-emerald-light: #0B7052;
+    --aa-black: #000000;
+    --aa-white: #FFFFFF;
+    --aa-gold: #C6A66A;
+    --aa-paper: #F7F8F6;
+    --aa-muted: #747D77;
+    --aa-line: #E3E8E4;
+    --aa-soft-green: #EAF2ED;
+    --aa-shadow: 0 12px 35px rgba(3,44,34,.07);
+    --aa-radius: 12px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--aa-paper) !important;
+    color: #17231D !important;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4,
+.page-title,
+.section-title {
+    font-family: "Cormorant Garamond", Georgia, serif !important;
+    color: var(--aa-emerald-dark) !important;
+    letter-spacing: -.3px;
+}
+
+h1 {
+    font-weight: 600 !important;
+}
+
+h2, h3 {
+    font-weight: 500 !important;
+}
+
+a {
+    transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+
+/* GLOBAL NAVIGATION */
+
+.site-header,
+.topbar {
+    background: var(--aa-emerald-dark) !important;
+    color: var(--aa-white) !important;
+    border-bottom: 2px solid var(--aa-gold) !important;
+    box-shadow: 0 5px 25px rgba(0,0,0,.13) !important;
+}
+
+.site-header a,
+.topbar a,
+.topbar nav a,
+.nav-links a {
+    color: #F8FAF8 !important;
+}
+
+.site-header a:hover,
+.topbar a:hover,
+.nav-links a:hover {
+    color: var(--aa-gold) !important;
+}
+
+.brand,
+.brand-copy strong,
+.brand-mark {
+    color: var(--aa-white) !important;
+}
+
+.brand-copy small {
+    color: var(--aa-gold) !important;
+}
+
+.brand-mark {
+    border-color: var(--aa-gold) !important;
+}
+
+.nav-user {
+    color: #D9E5DE !important;
+    border-color: rgba(255,255,255,.2) !important;
+}
+
+.logout-button {
+    background: transparent !important;
+    color: var(--aa-white) !important;
+    border: 1px solid var(--aa-gold) !important;
+}
+
+.logout-button:hover {
+    background: var(--aa-gold) !important;
+    color: var(--aa-emerald-dark) !important;
+}
+
+/* PAGE BACKGROUNDS */
+
+.page-shell,
+.container {
+    color: #17231D;
+}
+
+.pagehead {
+    border-bottom-color: var(--aa-line) !important;
+}
+
+.eyebrow {
+    color: #987744 !important;
+    letter-spacing: 2.5px !important;
+}
+
+/* CARDS AND PANELS */
+
+.panel,
+.card,
+.stat,
+.dashboard-card,
+.content-card,
+.result-card,
+.candidate-card,
+.metric-card,
+.section-card {
+    border-color: var(--aa-line) !important;
+    border-radius: var(--aa-radius) !important;
+    box-shadow: var(--aa-shadow) !important;
+}
+
+.panel,
+.card,
+.dashboard-card,
+.content-card,
+.result-card,
+.candidate-card,
+.metric-card,
+.section-card {
+    background: var(--aa-white) !important;
+}
+
+.panel:hover,
+.card:hover,
+.dashboard-card:hover,
+.candidate-card:hover {
+    box-shadow: 0 17px 40px rgba(3,44,34,.12) !important;
+}
+
+/* DASHBOARD STATISTICS */
+
+.stat {
+    background: linear-gradient(145deg, #FFFFFF, #F0F5F1) !important;
+    border-top: 3px solid var(--aa-gold) !important;
+}
+
+.stat strong,
+.stat h2,
+.stat h3 {
+    color: var(--aa-emerald) !important;
+}
+
+/* BUTTONS */
+
+button,
+.primary,
+.btn-primary,
+.submit-btn,
+.action-btn {
+    transition: all .2s ease;
+}
+
+.primary,
+.btn-primary,
+button.primary,
+button[type="submit"],
+.submit-btn {
+    background: var(--aa-emerald) !important;
+    border: 1px solid var(--aa-emerald) !important;
+    color: var(--aa-white) !important;
+    border-radius: 7px !important;
+}
+
+.primary:hover,
+.btn-primary:hover,
+button.primary:hover,
+button[type="submit"]:hover,
+.submit-btn:hover {
+    background: var(--aa-emerald-dark) !important;
+    border-color: var(--aa-gold) !important;
+    transform: translateY(-1px);
+}
+
+.secondary,
+.btn-secondary {
+    background: var(--aa-white) !important;
+    color: var(--aa-emerald) !important;
+    border: 1px solid var(--aa-emerald) !important;
+    border-radius: 7px !important;
+}
+
+.secondary:hover,
+.btn-secondary:hover {
+    background: var(--aa-soft-green) !important;
+}
+
+.textdanger,
+.btn-danger,
+button.danger {
+    background: #A83232 !important;
+    color: white !important;
+}
+
+/* FORMS */
+
+input,
+select,
+textarea {
+    border: 1px solid #D5DED7 !important;
+    border-radius: 7px !important;
+    background: #FFFFFF !important;
+    color: #17231D !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--aa-emerald) !important;
+    box-shadow: 0 0 0 3px rgba(6,78,59,.12) !important;
+    outline: none !important;
+}
+
+label {
+    color: #34483D !important;
+}
+
+/* TABLES */
+
+table {
+    border-collapse: collapse;
+}
+
+th {
+    background: var(--aa-emerald-dark) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255,255,255,.12) !important;
+}
+
+td {
+    border-color: var(--aa-line) !important;
+}
+
+tbody tr:nth-child(even) {
+    background: #F5F8F5;
+}
+
+tbody tr:hover {
+    background: var(--aa-soft-green);
+}
+
+/* STATUS LABELS AND TABS */
+
+.badge,
+.status-badge {
+    border-radius: 30px;
+}
+
+.matrix-division-tab {
+    border-color: var(--aa-line) !important;
+    color: var(--aa-emerald) !important;
+    background: #FFFFFF !important;
+}
+
+.matrix-division-tab.active {
+    background: var(--aa-emerald) !important;
+    border-color: var(--aa-emerald) !important;
+    color: #FFFFFF !important;
+}
+
+.matrix-division-tab:hover {
+    border-color: var(--aa-gold) !important;
+}
+
+/* FLASH MESSAGES */
+
+.flash.success {
+    background: #EDF7F0 !important;
+    border-color: #BBD8C5 !important;
+    color: #205C39 !important;
+}
+
+.flash.warning {
+    background: #FFF9EC !important;
+    border-color: #E8D5A9 !important;
+}
+
+.flash.danger,
+.flash.error {
+    background: #FFF2F2 !important;
+    border-color: #E8C5C5 !important;
+}
+
+/* FOOTER */
+
+.site-footer {
+    background: var(--aa-emerald-dark) !important;
+    color: #E8F0EB !important;
+    border-top: 2px solid var(--aa-gold) !important;
+}
+
+/* SCORING MATRIX — PRESERVE READABILITY */
+
+.matrix-container,
+.matrix-wrapper,
+.score-grid-container {
+    background: #FFFFFF;
+    border-color: var(--aa-line);
+}
+
+.matrix-division-tabs {
+    border-bottom-color: var(--aa-line);
+}
+
+.matrix-division-tab:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--aa-gold);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .page-shell,
+    .container {
+        width: 94% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .nav-wrap {
+        width: 94% !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .panel,
+    .card,
+    .dashboard-card {
+        padding: 18px !important;
+    }
+
+    h1 {
+        font-size: 38px !important;
+    }
+
+    table {
+        font-size: 12px;
+    }
+}
+
+
+/* ==========================================================
+   A&A 2027 � JUDGE MATRIX CONTRAST FIX
+   Keep hero headings readable on the emerald background.
+   ========================================================== */
+
+.matrix-hero h1,
+.matrix-hero h2,
+.matrix-hero h3 {
+    color: #FFFFFF !important;
+}
+
+.matrix-hero .matrix-eyebrow {
+    color: #F0D99F !important;
+}
+
+.matrix-hero p:last-child {
+    color: #E8F0EB !important;
+}
+
+.matrix-hero .matrix-mark,
+.matrix-hero .matrix-mark small {
+    color: #F0D99F !important;
+}
+
+/* Ensure the hero retains its dark emerald background. */
+.matrix-hero {
+    background: linear-gradient(120deg, #08291F, #15543E) !important;
+}
+
+
+/* A&A 2027 — SITE-WIDE READABILITY PATCH */
+
+:root {
+  --aa-text-primary: #203229;
+  --aa-text-secondary: #53645A;
+  --aa-text-on-dark: #FFFFFF;
+  --aa-text-on-dark-muted: #E5EEE8;
+  --aa-gold-readable: #F0D99F;
+}
+
+/* General page text */
+body, .page-shell, .container, .page-content {
+  color: var(--aa-text-primary);
+}
+
+.muted, .text-muted, .help-text, .form-text, .description,
+small, .subtitle, .meta, .secondary-text {
+  color: var(--aa-text-secondary);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #66756C !important;
+  opacity: 1 !important;
+}
+
+/* Dark emerald hero and banner surfaces */
+:where(
+  .pageant-hero, .pageant-closing, .matrix-hero, .sg-hero, .sr-hero,
+  .cm-hero, .awards-hero, .ballot-hero, .voting-hero,
+  .staff-login-decoration, .site-footer, .topbar, .activity-card-header,
+  .division-header, .division-heading, .results-hero, .admin-hero,
+  .dashboard-hero, .master-hero, .judge-hero
+) {
+  color: var(--aa-text-on-dark) !important;
+}
+
+:where(
+  .pageant-hero, .pageant-closing, .matrix-hero, .sg-hero, .sr-hero,
+  .cm-hero, .awards-hero, .ballot-hero, .voting-hero,
+  .staff-login-decoration, .site-footer, .topbar, .activity-card-header,
+  .division-header, .division-heading, .results-hero, .admin-hero,
+  .dashboard-hero, .master-hero, .judge-hero
+) :where(h1,h2,h3,h4,h5,h6,p,li,label,strong,em,b,small,a,.eyebrow,.muted,.subtitle,.description) {
+  color: var(--aa-text-on-dark) !important;
+}
+
+/* Champagne accents */
+:where(
+  .pageant-hero, .pageant-closing, .matrix-hero, .sg-hero, .sr-hero,
+  .cm-hero, .awards-hero, .ballot-hero, .voting-hero,
+  .staff-login-decoration, .site-footer, .topbar, .activity-card-header,
+  .division-header, .division-heading, .results-hero, .admin-hero,
+  .dashboard-hero, .master-hero, .judge-hero
+) :where(.eyebrow,.hero-edition,.hero-signature,.matrix-eyebrow,.matrix-mark,.brand span,.brand-copy small) {
+  color: var(--aa-gold-readable) !important;
+}
+
+/* Public homepage hero */
+.pageant-hero h1,
+.pageant-hero h1 span,
+.pageant-hero .hero-description,
+.pageant-hero .hero-bottom,
+.pageant-hero .hero-signature,
+.pageant-hero .hero-edition {
+  color: #FFFFFF !important;
+}
+
+.pageant-hero h1 span {
+  color: var(--aa-gold-readable) !important;
+}
+
+/* Hero headings */
+.matrix-hero h1, .matrix-hero h2, .matrix-hero h3,
+.sg-hero h1, .sg-hero h2, .sg-hero h3,
+.sr-hero h1, .sr-hero h2, .sr-hero h3,
+.cm-hero h1, .cm-hero h2, .cm-hero h3,
+.awards-hero h1, .awards-hero h2, .awards-hero h3,
+.ballot-hero h1, .ballot-hero h2, .ballot-hero h3,
+.voting-hero h1, .voting-hero h2, .voting-hero h3 {
+  color: #FFFFFF !important;
+}
+
+/* Tables */
+:where(.account-table,.audit-table,.candidate-table,.matrix-table,.sg-table,
+       .activity-table,.attendance-table,.results-table,.ranking-table,
+       .report-table,.tie-table) thead th,
+:where(.account-table,.audit-table,.candidate-table,.matrix-table,.sg-table,
+       .activity-table,.attendance-table,.results-table,.ranking-table,
+       .report-table,.tie-table) th {
+  color: #FFFFFF !important;
+}
+
+/* Forms and keyboard focus */
+input, select, textarea {
+  color: #203229;
+}
+
+input:disabled, select:disabled, textarea:disabled {
+  color: #53645A !important;
+  -webkit-text-fill-color: #53645A;
+  opacity: 1;
+}
+
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid #B58A3A !important;
+  outline-offset: 2px;
+}
+
+/* Muted content inside dark banners */
+:where(
+  .pageant-hero, .pageant-closing, .matrix-hero, .sg-hero, .sr-hero,
+  .cm-hero, .awards-hero, .ballot-hero, .voting-hero,
+  .staff-login-decoration, .site-footer, .topbar, .activity-card-header,
+  .division-header, .division-heading, .results-hero, .admin-hero,
+  .dashboard-hero, .master-hero, .judge-hero
+) small,
+:where(
+  .pageant-hero, .pageant-closing, .matrix-hero, .sg-hero, .sr-hero,
+  .cm-hero, .awards-hero, .ballot-hero, .voting-hero,
+  .staff-login-decoration, .site-footer, .topbar, .activity-card-header,
+  .division-header, .division-heading, .results-hero, .admin-hero,
+  .dashboard-hero, .master-hero, .judge-hero
+) .muted {
+  color: var(--aa-text-on-dark-muted) !important;
+}
+
