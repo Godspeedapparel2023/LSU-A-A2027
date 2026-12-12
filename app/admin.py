@@ -494,14 +494,10 @@ def score_grid():
             Candidate.full_name
         ).all()
 
-        if component.group_name == "workshop":
+        if selected_unit != "ALL":
             candidates = [
                 c for c in candidates
-                if (
-                    selected_unit == "ALL"
-                    or get_candidate_educational_unit(c)
-                    == selected_unit
-                )
+                if get_candidate_educational_unit(c) == selected_unit
             ]
 
         assignments = JudgeAssignment.query.filter_by(
@@ -517,18 +513,14 @@ def score_grid():
 
         for candidate in candidates:
 
-            if component.group_name == "workshop":
-                scope = get_candidate_educational_unit(candidate)
-
-                applicable = [
-                    a for a in assignments
-                    if (
-                        a.division_scope is None
-                        or a.division_scope == scope
-                    )
-                ]
-            else:
-                applicable = assignments
+            scope = get_candidate_educational_unit(candidate)
+            applicable = [
+                assignment for assignment in assignments
+                if (
+                    assignment.division_scope is None
+                    or assignment.division_scope == scope
+                )
+            ]
 
             candidate_assignments[candidate.id] = applicable
 
@@ -1015,43 +1007,23 @@ def add_assignment():
         flash("Select an active judge and active component.", "danger")
         return redirect(url_for("admin.judges"))
 
-    is_workshop = component.group_name == "workshop"
+    selected_scope = request.form.get("division_scope", "").strip().upper()
+    if selected_scope not in {"HEU", "BEU", "BOTH"}:
+        flash("Select HEU, BEU, or Both for this competition assignment.", "danger")
+        return redirect(url_for("admin.judges"))
 
-    if is_workshop:
-        selected_scope = request.form.get(
-            "division_scope", ""
-        ).strip().upper()
-
-        if selected_scope not in {"HEU", "BEU", "BOTH"}:
-            flash(
-                "Select HEU, BEU, or Both for the workshop assignment.",
-                "danger"
-            )
-            return redirect(url_for("admin.judges"))
-
-        requested_scopes = (
-            ["HEU", "BEU"] if selected_scope == "BOTH"
-            else [selected_scope]
-        )
-    else:
-        selected_scope = None
-        requested_scopes = [None]
+    requested_scopes = ["HEU", "BEU"] if selected_scope == "BOTH" else [selected_scope]
 
     existing_assignments = JudgeAssignment.query.filter_by(
         judge_id=judge.id,
         component_id=component.id
     ).all()
 
-    # Do not mix a legacy shared workshop assignment with scoped
-    # assignments for the same judge and component.
-    if is_workshop and any(
-        assignment.division_scope is None
-        for assignment in existing_assignments
-    ):
+    # Preserve legacy shared records; never silently mix shared and scoped rows.
+    if any(assignment.division_scope is None for assignment in existing_assignments):
         flash(
-            "This judge already has a shared assignment for this workshop. "
-            "Review or remove that assignment before adding a division-scoped "
-            "assignment.",
+            "This judge already has a legacy shared assignment for this component. "
+            "It is preserved; review it before adding a division-specific assignment.",
             "warning"
         )
         return redirect(url_for("admin.judges"))
@@ -1085,13 +1057,10 @@ def add_assignment():
 
         db.session.commit()
 
-        if is_workshop:
-            flash(
-                f"Judge assigned to {selected_scope} for {component.name}.",
-                "success"
-            )
-        else:
-            flash("Judge assignment added successfully.", "success")
+        flash(
+            f"Judge assigned to {selected_scope} for {component.name}.",
+            "success"
+        )
 
     except IntegrityError:
         db.session.rollback()

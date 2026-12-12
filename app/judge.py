@@ -55,16 +55,19 @@ BEU_COLLEGES = {
 }
 
 
-def is_workshop_component(component):
-    return bool(component and component.group_name == "workshop")
-
-
 def get_candidate_scope(candidate):
     if candidate.college in HEU_COLLEGES:
         return "HEU"
     if candidate.college in BEU_COLLEGES:
         return "BEU"
     return None
+
+
+def get_assignment_scopes(assignments):
+    scopes = {assignment.division_scope for assignment in assignments}
+    if not scopes.issubset({"HEU", "BEU", None}):
+        abort(403)
+    return scopes
 
 
 # ==========================================
@@ -89,70 +92,29 @@ def get_assignment_and_component(component_id):
     if not component or not component.is_active:
         abort(404)
 
-    if is_workshop_component(component):
-        valid_scopes = {"HEU", "BEU", None}
-
-        if any(
-            assignment.division_scope not in valid_scopes
-            for assignment in assignments
-        ):
-            abort(403)
-
+    get_assignment_scopes(assignments)
     return assignments, component
 
 
 def candidate_is_allowed(candidate, assignments, component):
-
-    if not is_workshop_component(component):
+    scopes = get_assignment_scopes(assignments)
+    if None in scopes:
         return True
-
-    assigned_scopes = {
-        assignment.division_scope
-        for assignment in assignments
-    }
-
-    # Preserve access for existing legacy shared assignments.
-    if None in assigned_scopes:
-        return True
-
-    candidate_scope = get_candidate_scope(candidate)
-
-    return candidate_scope in assigned_scopes
+    return get_candidate_scope(candidate) in scopes
 
 
 def get_assigned_candidates(assignments, component):
-
-    query = Candidate.query.filter_by(
-        is_archived=False
-    )
-
-    if is_workshop_component(component):
-
-        assigned_scopes = {
-            assignment.division_scope
-            for assignment in assignments
-        }
-
-        # Legacy shared assignments continue to see all candidates.
-        if None not in assigned_scopes:
-
-            if not assigned_scopes.issubset({"HEU", "BEU"}):
-                abort(403)
-
-            allowed_colleges = set()
-
-            if "HEU" in assigned_scopes:
-                allowed_colleges.update(HEU_COLLEGES)
-
-            if "BEU" in assigned_scopes:
-                allowed_colleges.update(BEU_COLLEGES)
-
-            if not allowed_colleges:
-                abort(403)
-
-            query = query.filter(
-                Candidate.college.in_(allowed_colleges)
-            )
+    query = Candidate.query.filter_by(is_archived=False)
+    scopes = get_assignment_scopes(assignments)
+    if None not in scopes:
+        colleges = set()
+        if "HEU" in scopes:
+            colleges.update(HEU_COLLEGES)
+        if "BEU" in scopes:
+            colleges.update(BEU_COLLEGES)
+        if not colleges:
+            abort(403)
+        query = query.filter(Candidate.college.in_(colleges))
 
     return query.order_by(
         Candidate.division,
@@ -169,42 +131,32 @@ def get_assigned_candidates(assignments, component):
 @login_required
 @roles_required("judge")
 def dashboard():
-
-    assignments = JudgeAssignment.query.filter_by(
-        judge_id=current_user.id
-    ).all()
-
-    # Dictionaries prevent duplicate component cards
-    # when a judge has separate HEU and BEU assignments.
-    mcc_assignments = {}
-    workshop_assignments = {}
-    final_assignments = {}
-
+    assignments = JudgeAssignment.query.filter_by(judge_id=current_user.id).all()
+    workspaces = {"HEU": {}, "BEU": {}}
+    shared = {}
     for assignment in assignments:
-
         component = assignment.component
-
         if not component or not component.is_active:
             continue
+        if assignment.division_scope is None:
+            shared[component.id] = component
+        elif assignment.division_scope in {"HEU", "BEU"}:
+            workspaces[assignment.division_scope][component.id] = component
 
-        if component.group_name == "mcc":
-            mcc_assignments[component.id] = component
+    def ordered(items):
+        return sorted(items.values(), key=lambda c: (c.group_name or "", c.name or ""))
 
-        elif component.group_name == "workshop":
-            workshop_assignments[component.id] = component
-
-        elif component.group_name == "final_night":
-            final_assignments[component.id] = component
-
+    workspace_data = [
+        {"division": unit, "components": ordered(workspaces[unit])}
+        for unit in ("HEU", "BEU")
+    ]
     return render_template(
         "judge_dashboard.html",
-        mcc_assignments=list(mcc_assignments.values()),
-        workshop_assignments=list(workshop_assignments.values()),
-        final_assignments=list(final_assignments.values())
+        workspaces=workspace_data,
+        shared_assignments=ordered(shared)
     )
 
 
-# ==========================================
 # VIEW ASSIGNED CANDIDATES
 # ==========================================
 
@@ -225,6 +177,27 @@ def component_candidates(component_id):
         assignments,
         component
     )
+
+    # MATRIX_DIVISION_TABS_INSTALLED
+    # Keep both divisions in the page so switching tabs never discards
+    # unsaved browser inputs. The POST handler processes only the active tab.
+    available_divisions = sorted({
+        get_candidate_scope(candidate)
+        for candidate in candidates
+        if get_candidate_scope(candidate) in {"HEU", "BEU"}
+    })
+    if not available_divisions:
+        abort(403)
+
+    selected_division = (
+        request.form.get("division_scope", "").strip().upper()
+        if request.method == "POST"
+        else request.args.get("division", "").strip().upper()
+    )
+    if not selected_division:
+        selected_division = "HEU" if "HEU" in available_divisions else available_divisions[0]
+    if selected_division not in available_divisions:
+        abort(403)
 
     criteria = ScoringCriterion.query.filter_by(
         component_id=component.id,
@@ -279,6 +252,8 @@ def component_candidates(component_id):
         validation_errors = []
 
         for candidate in candidates:
+            if get_candidate_scope(candidate) != selected_division:
+                continue
 
             submission = submissions.get(candidate.id)
 
@@ -430,7 +405,8 @@ def component_candidates(component_id):
         return redirect(
             url_for(
                 "judge.component_candidates",
-                component_id=component.id
+                component_id=component.id,
+                division=selected_division
             )
         )
 
@@ -440,7 +416,10 @@ def component_candidates(component_id):
         candidates=candidates,
         criteria=criteria,
         submissions=submissions,
-        scores_by_candidate=scores_by_candidate
+        scores_by_candidate=scores_by_candidate,
+        available_divisions=available_divisions,
+        selected_division=selected_division,
+        candidate_scope_by_id={candidate.id: get_candidate_scope(candidate) for candidate in candidates}
     )
 
 

@@ -32,7 +32,19 @@
             {% endif %}
         {% endfor %}
 
-        <div class="matrix-stats">
+                <div class="matrix-division-tabs" role="tablist" aria-label="Educational unit">
+            {% for unit in available_divisions %}
+                <button type="button"
+                        class="matrix-division-tab{% if unit == selected_division %} active{% endif %}"
+                        data-division-tab="{{ unit }}"
+                        role="tab"
+                        aria-selected="{{ 'true' if unit == selected_division else 'false' }}">
+                    {{ unit }}
+                </button>
+            {% endfor %}
+        </div>
+
+<div class="matrix-stats">
             <div><span>ASSIGNED CANDIDATES</span><strong>{{ total }}</strong></div>
             <div><span>SUBMITTED</span><strong>{{ completed.count }}</strong></div>
             <div><span>DRAFTS</span><strong>{{ drafts.count }}</strong></div>
@@ -60,6 +72,7 @@
 
         <form method="POST" id="matrixForm"
               onsubmit="return confirmMatrixSubmission(event)">
+            <input type="hidden" name="division_scope" id="activeDivisionScope" value="{{ selected_division }}">
 
             <div class="matrix-toolbar">
                 <input type="search" id="candidateSearch"
@@ -110,6 +123,7 @@
                             {% endif %}
 
                             <tr class="candidate-row"
+                                data-division="{{ candidate_scope_by_id.get(candidate.id, '') }}"
                                 data-search="{{ (candidate.full_name ~ ' ' ~ (candidate.college or '') ~ ' ' ~ (candidate.division or ''))|lower }}"
                                 data-status="{{ status }}">
 
@@ -184,6 +198,30 @@
 </section>
 
 <style>
+.matrix-division-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0 4px;
+    border-bottom: 1px solid #e8e4da;
+}
+.matrix-division-tab {
+    border: 1px solid #d9d2c2;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: #f5f2ea;
+    color: #254536;
+    padding: 12px 28px;
+    min-width: 125px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.matrix-division-tab.active {
+    background: #0d3b2c;
+    color: #fff;
+    border-color: #c6a66a;
+    box-shadow: inset 0 3px 0 #c6a66a;
+}
 .matrix-page {
     padding: 38px 0 75px;
     color: #20372d;
@@ -563,6 +601,19 @@ function confirmMatrixSubmission(event) {
 document.addEventListener("DOMContentLoaded", () => {
     updateMatrixTotals();
 
+    const activeDivisionInput = document.getElementById("activeDivisionScope");
+    document.querySelectorAll("[data-division-tab]").forEach(tab => {
+        tab.addEventListener("click", () => {
+            activeDivisionInput.value = tab.dataset.divisionTab;
+            document.querySelectorAll("[data-division-tab]").forEach(other => {
+                const active = other === tab;
+                other.classList.toggle("active", active);
+                other.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            filterRows();
+        });
+    });
+
     document.querySelectorAll(".matrix-score").forEach(input => {
         input.addEventListener("input", updateMatrixTotals);
     });
@@ -574,18 +625,21 @@ document.addEventListener("DOMContentLoaded", () => {
         const term = search.value.toLowerCase().trim();
         const status = filter.value;
 
+        const activeDivision = document.getElementById("activeDivisionScope").value;
         document.querySelectorAll(".candidate-row").forEach(row => {
+            const matchesDivision = row.dataset.division === activeDivision;
             const matchesText = row.dataset.search.includes(term);
             const matchesStatus =
                 status === "all" || row.dataset.status === status;
 
             row.style.display =
-                matchesText && matchesStatus ? "" : "none";
+                matchesDivision && matchesText && matchesStatus ? "" : "none";
         });
     }
 
     search.addEventListener("input", filterRows);
     filter.addEventListener("change", filterRows);
+    filterRows();
 });
 </script>
 {% endblock %}

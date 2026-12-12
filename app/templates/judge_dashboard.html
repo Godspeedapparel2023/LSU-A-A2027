@@ -17,45 +17,51 @@
             </p>
         </div>
 
-        <!-- MCC ACTIVITIES -->
+        <!-- DIVISION-SPECIFIC WORKSPACES -->
+        {% for workspace in workspaces %}
+
         <div class="dashboard-section">
 
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">QUALIFYING PHASE</p>
-                    <h2>MCC Activities</h2>
-                    <p>Your assigned MCC evaluation sheets.</p>
+                    <p class="eyebrow">A&A 2027 · DIVISION WORKSPACE</p>
+                    <h2>{{ workspace.division }} Judge Workspace</h2>
+                    <p>
+                        Evaluate only the candidates assigned to your
+                        {{ workspace.division }} division.
+                    </p>
                 </div>
             </div>
 
-            {% if mcc_assignments %}
+            {% if workspace.components %}
 
                 <div class="judge-component-grid">
 
-                    {% for component in mcc_assignments %}
+                    {% for component in workspace.components %}
 
-                        <article class="judge-component-card">
+                    <article class="judge-component-card">
 
-                            <div class="component-card-top">
-                                <span class="component-label">MCC ACTIVITY</span>
-                                <span class="component-status">Assigned</span>
-                            </div>
+                        <div class="component-card-top">
+                            <span class="component-label">
+                                {{ component.group_name|replace('_', ' ')|upper }}
+                            </span>
+                            <span class="component-status">Assigned</span>
+                        </div>
 
-                            <h3>{{ component.name }}</h3>
+                        <h3>{{ component.name }}</h3>
 
-                            <p>
-                                Open this component to view the candidates
-                                and complete your individual score sheets.
-                            </p>
+                        <p>
+                            Open this component to evaluate candidates
+                            in the {{ workspace.division }} division.
+                        </p>
 
-                            <a
-                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
-                                class="btn btn-primary"
-                            >
-                                Open Evaluation
-                            </a>
+                        <a
+                            href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
+                            class="btn btn-primary">
+                            Open {{ workspace.division }} Evaluation
+                        </a>
 
-                        </article>
+                    </article>
 
                     {% endfor %}
 
@@ -64,10 +70,10 @@
             {% else %}
 
                 <div class="judge-empty-state">
-                    <h3>No MCC Assignments</h3>
+                    <h3>No {{ workspace.division }} Assignments</h3>
                     <p>
-                        You currently have no assigned MCC components.
-                        Please contact the Master Tabulator.
+                        You currently have no assigned components
+                        for this division.
                     </p>
                 </div>
 
@@ -75,121 +81,59 @@
 
         </div>
 
-        <!-- WORKSHOPS -->
+        {% endfor %}
+
+        <!-- LEGACY SHARED ASSIGNMENTS -->
+        {% if shared_assignments %}
+
         <div class="dashboard-section">
 
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">PHASE ONE</p>
-                    <h2>Workshops</h2>
-                    <p>Your assigned workshop evaluation sheets.</p>
+                    <p class="eyebrow">LEGACY ASSIGNMENTS</p>
+                    <h2>Shared Assignments</h2>
+                    <p>
+                        These assignments have no division-specific scope
+                        and retain their existing shared access.
+                    </p>
                 </div>
             </div>
 
-            {% if workshop_assignments %}
+            <div class="judge-component-grid">
 
-                <div class="judge-component-grid">
+                {% for component in shared_assignments %}
 
-                    {% for component in workshop_assignments %}
+                <article class="judge-component-card">
 
-                        <article class="judge-component-card">
+                    <div class="component-card-top">
+                        <span class="component-label">
+                            {{ component.group_name|replace('_', ' ')|upper }}
+                        </span>
+                        <span class="component-status">Shared</span>
+                    </div>
 
-                            <div class="component-card-top">
-                                <span class="component-label">WORKSHOP</span>
-                                <span class="component-status">Assigned</span>
-                            </div>
+                    <h3>{{ component.name }}</h3>
 
-                            <h3>{{ component.name }}</h3>
-
-                            <p>
-                                Open this component to view the candidates
-                                and complete your individual score sheets.
-                            </p>
-
-                            <a
-                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
-                                class="btn btn-primary"
-                            >
-                                Open Evaluation
-                            </a>
-
-                        </article>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="judge-empty-state">
-                    <h3>No Workshop Assignments</h3>
                     <p>
-                        You currently have no assigned workshop components.
-                        Please contact the Master Tabulator.
+                        This is an existing shared assignment.
+                        It provides access to all eligible candidates.
                     </p>
-                </div>
 
-            {% endif %}
+                    <a
+                        href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
+                        class="btn btn-primary">
+                        Open Evaluation
+                    </a>
 
-        </div>
+                </article>
 
-        <!-- FINAL NIGHT -->
-        <div class="dashboard-section">
+                {% endfor %}
 
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">PHASE TWO</p>
-                    <h2>Final Night</h2>
-                    <p>Your assigned final-night evaluation sheets.</p>
-                </div>
             </div>
 
-            {% if final_assignments %}
-
-                <div class="judge-component-grid">
-
-                    {% for component in final_assignments %}
-
-                        <article class="judge-component-card">
-
-                            <div class="component-card-top">
-                                <span class="component-label">FINAL NIGHT</span>
-                                <span class="component-status">Assigned</span>
-                            </div>
-
-                            <h3>{{ component.name }}</h3>
-
-                            <p>
-                                Open this component to view the candidates
-                                and complete your individual score sheets.
-                            </p>
-
-                            <a
-                                href="{{ url_for('judge.component_candidates', component_id=component.id) }}"
-                                class="btn btn-primary"
-                            >
-                                Open Evaluation
-                            </a>
-
-                        </article>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="judge-empty-state">
-                    <h3>No Final Night Assignments</h3>
-                    <p>
-                        You currently have no assigned final-night components.
-                        Please contact the Master Tabulator.
-                    </p>
-                </div>
-
-            {% endif %}
-
         </div>
+
+        {% endif %}
 
         <!-- REMINDER -->
         <div class="judge-notice">

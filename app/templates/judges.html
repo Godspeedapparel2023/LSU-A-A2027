@@ -111,11 +111,9 @@
                     <div class="assignment">
                         {{ a.component.name }}
 
-                        {% if a.component.group_name == 'workshop' %}
-                            <span class="pill">
-                                {{ a.division_scope or 'Scope not set' }}
-                            </span>
-                        {% endif %}
+                        <span class="pill">
+                            {{ a.division_scope or 'SHARED · LEGACY' }}
+                        </span>
 
                         {% if current_user.role == 'superadmin' %}
                         <form method="post"
@@ -260,7 +258,7 @@
 
 
         <label>
-            Workshop division scope
+            Competition division scope
 
             <select name="division_scope" required>
                 <option value="">Select Educational Unit</option>
@@ -270,8 +268,8 @@
             </select>
 
             <small>
-                This selection applies to Workshop Sessions 1–4.
-                Final Night and MCC assignments retain their existing behavior.
+                This selection applies to every competition component.
+                Choose BOTH to create separate HEU and BEU assignments.
             </small>
         </label>
 

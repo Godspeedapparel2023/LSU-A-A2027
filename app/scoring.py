@@ -378,19 +378,14 @@ def calculate_component_score(candidate_id, component):
         component_id=component.id
     ).all()
 
-    if component.group_name == "workshop":
-        candidate_scope = get_candidate_educational_unit(candidate)
-
-        applicable_assignments = [
-            assignment
-            for assignment in assignments
-            if (
-                assignment.division_scope is None
-                or assignment.division_scope == candidate_scope
-            )
-        ]
-    else:
-        applicable_assignments = assignments
+    candidate_scope = get_candidate_educational_unit(candidate)
+    applicable_assignments = [
+        assignment for assignment in assignments
+        if (
+            assignment.division_scope is None
+            or assignment.division_scope == candidate_scope
+        )
+    ]
 
     active_assignments = [
         assignment
